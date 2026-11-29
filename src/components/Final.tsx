@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { CERTIFICADOS, EXPERIENCIA, PERFIL, TEXTOS } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { enviarComentario, enviarMensaje, leerComentarios, type Comentario } from "../lib/servicios-externos";
-import { IcoArriba, IcoCopiar, IcoCorreo, IcoEnviar, IcoExterno, IcoFlecha, IcoGitHub, IcoLinkedIn, IcoMas, IcoPalomita } from "./iconos";
+import { IcoArriba, IcoCopiar, IcoCorreo, IcoDescargar, IcoEnviar, IcoExterno, IcoFlecha, IcoGitHub, IcoLinkedIn, IcoMas, IcoPalomita } from "./iconos";
 import { Logo } from "./Nav";
 import { Encabezado, Revelar } from "./efectos";
 
@@ -236,9 +236,9 @@ function BotonCopiar({ texto }: { texto: string }) {
   );
 }
 
-export function TarjetaMedio({ href, color, icono, titulo, valor, accion, copiar }: { href: string; color: string; icono: JSX.Element; titulo: string; valor: string; accion: string; copiar?: string }) {
+export function TarjetaMedio({ href, color, icono, titulo, valor, accion, copiar, descargar }: { href: string; color: string; icono: JSX.Element; titulo: string; valor: string; accion: string; copiar?: string; descargar?: boolean }) {
   return (
-    <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
+    <a href={href} download={descargar || undefined} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
       className="group flex min-w-0 items-center gap-4 rounded-[24px] border border-borde bg-tarjeta p-4 transition duration-300 hover:-translate-y-0.5 hover:border-ac">
       <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg text-white" style={{ background: color }}>{icono}</span>
       <span className="min-w-0 flex-1">
@@ -247,7 +247,7 @@ export function TarjetaMedio({ href, color, icono, titulo, valor, accion, copiar
       </span>
       <span className="flex shrink-0 flex-col items-end gap-2">
         {copiar && <BotonCopiar texto={copiar} />}
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-ac">{accion} <IcoExterno size={14} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-ac">{accion} {descargar ? <IcoDescargar size={14} className="transition group-hover:translate-y-0.5" /> : <IcoExterno size={14} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}</span>
       </span>
     </a>
   );
@@ -284,6 +284,7 @@ export function Contacto() {
             <Revelar><TarjetaMedio href={`mailto:${PERFIL.correo}`} color="#8b5cf6" icono={<IcoCorreo size={26} />} titulo={idioma === "es" ? "Correo" : "Email"} valor={PERFIL.correo} accion={idioma === "es" ? "Escribir" : "Write"} copiar={PERFIL.correo} /></Revelar>
             <Revelar delay={0.07}><TarjetaMedio href={PERFIL.linkedin} color="#0a66c2" icono={<IcoLinkedIn size={24} />} titulo="LinkedIn" valor="in/josejuanjuarezmartinez" accion={idioma === "es" ? "Conectar" : "Connect"} /></Revelar>
             <Revelar delay={0.14}><TarjetaMedio href={PERFIL.github} color="#24292f" icono={<IcoGitHub size={26} />} titulo="GitHub" valor="ZeroFuann-FS" accion={idioma === "es" ? "Ver código" : "See code"} /></Revelar>
+            <Revelar delay={0.21}><TarjetaMedio href={PERFIL.cv} descargar color="#111827" icono={<IcoDescargar size={24} />} titulo={idioma === "es" ? "Currículum" : "Resume"} valor={t(TEXTOS.hero.cvNota)} accion={idioma === "es" ? "Descargar" : "Download"} /></Revelar>
           </div>
 
           <Revelar delay={0.1}>

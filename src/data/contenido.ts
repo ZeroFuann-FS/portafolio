@@ -27,18 +27,18 @@ export const TEXTOS = {
     contacto: { es: "Contacto", en: "Contact" },
   },
   hero: {
-    estado: { es: "Residente en Synesia Labs · abierto a oportunidades", en: "Resident at Synesia Labs · open to opportunities" },
+    estado: { es: "Desarrollador full stack · abierto a oportunidades", en: "Full stack developer · open to opportunities" },
     linea1: { es: "Escucho el problema,", en: "I listen to the problem," },
     linea2: { es: "lo construyo con IA", en: "build it with AI" },
     linea3: { es: "y lo llevo a producción.", en: "and ship it to production." },
     bajada: {
-      es: "Así trabajo con quienes usan lo que hago: me escriben, entiendo qué pasa y lo resuelvo. Rápido, de punta a punta y con el código bajo control.",
-      en: "That's how I work with the people who use what I build: they write to me, I figure out what's wrong and I fix it. Fast, end to end, with the code under control.",
+      es: "Así trabajo con quienes usan lo que hago. Me escriben, entiendo qué pasa y lo resuelvo, rápido, de punta a punta y con el código bajo control.",
+      en: "That's how I work with the people who use what I build. They write to me, I figure out what's wrong and I fix it, fast, end to end, with the code under control.",
     },
     historia: {
       reporte: { es: "“Iba a registrar mi comida y no me dejó poner empanadas de queso”", en: "“I was logging my meal and it wouldn't let me add cheese empanadas”" },
       quien: { es: "Usuaria de Brío", en: "Brío user" },
-      respuesta: { es: "Ya lo vi: no estaban en la base y el buscador era muy estricto. Lo arreglo.", en: "Found it: they weren't in the database and the search was too strict. On it." },
+      respuesta: { es: "Ya lo vi, no estaban en la base y el buscador era muy estricto. Lo arreglo.", en: "Found it. They weren't in the database and the search was too strict. On it." },
       yo: { es: "Yo", en: "Me" },
       commit: { es: "empanadas, antojitos veracruzanos y búsqueda flexible", en: "empanadas, Veracruz street food and flexible search" },
       detalle: { es: "+28 alimentos · el buscador ya entiende “de” y “con”", en: "+28 foods · search now ignores filler words" },
@@ -48,6 +48,7 @@ export const TEXTOS = {
     meta: { es: "Camino a Forward Deployed Engineer", en: "On my way to Forward Deployed Engineer" },
     verProyectos: { es: "Ver proyectos", en: "See projects" },
     cv: { es: "Descargar CV", en: "Download CV" },
+    cvNota: { es: "CV en PDF · 1 hoja", en: "Resume (PDF, Spanish) · 1 page" },
     desliza: { es: "desliza", en: "scroll" },
   },
   numeros: [
@@ -61,16 +62,16 @@ export const TEXTOS = {
     frase: { es: "Me gusta entender el problema antes de escribir una línea de código.", en: "I like to understand the problem before writing a single line of code." },
     parrafos: [
       {
-        es: "Estudio Ingeniería en Tecnologías de la Información y Comunicaciones en el Instituto Tecnológico Superior de Misantla y hago mi residencia como Software Engineering Resident en Synesia Labs.",
-        en: "I study Information and Communication Technologies Engineering at the Instituto Tecnológico Superior de Misantla and I'm doing my professional residency as a Software Engineering Resident at Synesia Labs.",
+        es: "Soy desarrollador full stack y estudio Ingeniería en Tecnologías de la Información y Comunicaciones en el Instituto Tecnológico Superior de Misantla, donde ahora hago mi residencia profesional en ingeniería de software.",
+        en: "I'm a full stack developer studying Information and Communication Technologies Engineering at the Instituto Tecnológico Superior de Misantla, where I'm now doing my professional residency in software engineering.",
       },
       {
-        es: "Desde 2024 hago sitios para empresas reales: me siento con el cliente, entiendo cómo trabaja y entrego algo que su gente usa. Esa es la parte que más disfruto, y por eso quiero crecer como Forward Deployed Engineer.",
-        en: "Since 2024 I've built websites for real businesses: I sit down with the client, understand how they work and deliver something their people actually use. That's the part I enjoy the most, and why I want to grow as a Forward Deployed Engineer.",
+        es: "Desde 2024 hago sitios para empresas reales. Me siento con el cliente, entiendo cómo trabaja y entrego algo que su gente usa. Esa es la parte que más disfruto, y por eso quiero crecer como Forward Deployed Engineer.",
+        en: "Since 2024 I've built websites for real businesses. I sit down with the client, understand how they work and deliver something their people actually use. That's the part I enjoy the most, and why I want to grow as a Forward Deployed Engineer.",
       },
       {
-        es: "Fuera del código: gym, finanzas personales y aprender algo nuevo cada semana.",
-        en: "Outside of code: gym, personal finance and learning something new every week.",
+        es: "Fuera del código me gusta el gym, las finanzas personales y aprender algo nuevo cada semana.",
+        en: "Outside of code I enjoy the gym, personal finance and learning something new every week.",
       },
     ],
     lineaTitulo: { es: "Mi camino", en: "My path" },
@@ -80,12 +81,12 @@ export const TEXTOS = {
     { fecha: "2022", tipo: "escuela", tag: { es: "Escuela", en: "School" }, titulo: { es: "Ingeniería en TICs", en: "ICT Engineering" }, t: { es: "Entro al Instituto Tecnológico Superior de Misantla.", en: "I start at Instituto Tecnológico Superior de Misantla." } },
     { fecha: "2024", tipo: "trabajo", tag: { es: "Clientes", en: "Clients" }, titulo: { es: "Primer cliente freelance", en: "First freelance client" }, t: { es: "Grupo MANBAL me busca para su sitio; lo entrego en 2025.", en: "Grupo MANBAL hires me for its site; delivered in 2025." } },
     { fecha: "2025", tipo: "proyecto", tag: { es: "IA y negocio", en: "AI & business" }, titulo: { es: "SystCo IA · Pega", en: "SystCo AI · Pega" }, t: { es: "Visión por computadora y Certified Pega Business Architect.", en: "Computer vision and Certified Pega Business Architect." } },
-    { fecha: "2026", tipo: "proyecto", tag: { es: "Producto", en: "Product" }, titulo: { es: "Synesia Labs · Brío", en: "Synesia Labs · Brío" }, t: { es: "Residencia, certificaciones de Anthropic y lanzo Brío.", en: "Residency, Anthropic certifications and I launch Brío." } },
+    { fecha: "2026", tipo: "proyecto", tag: { es: "Producto", en: "Product" }, titulo: { es: "Residencia · Brío", en: "Residency · Brío" }, t: { es: "Residencia profesional, certificaciones de Anthropic y lanzo Brío.", en: "Professional residency, Anthropic certifications and I launch Brío." } },
     { fecha: "→", tipo: "meta", tag: { es: "Siguiente", en: "Next" }, titulo: { es: "Forward Deployed Engineer", en: "Forward Deployed Engineer" }, t: { es: "Cerca del cliente, de la idea a producción.", en: "Close to the client, from idea to production." }, meta: true },
   ],
   proyectos: {
     titulo: { es: "Proyectos destacados", en: "Featured projects" },
-    sub: { es: "Casos reales: qué problema había, qué construí y con qué.", en: "Real cases: what the problem was, what I built and how." },
+    sub: { es: "Casos reales, con el problema que había, lo que construí y con qué.", en: "Real cases, with the problem, what I built and how." },
     problema: { es: "El problema", en: "The problem" },
     solucion: { es: "Lo que construí", en: "What I built" },
     verSitio: { es: "Ver en vivo", en: "Live site" },
@@ -177,8 +178,8 @@ export const PROYECTOS: Proyecto[] = [
       en: "Tracking food, gym and habits took three paid apps, none designed for Mexican food or for people on a tight budget.",
     },
     solucion: {
-      es: "Una sola app, gratis, que funciona sin internet: registro de comida con buscador y escáner, menú semanal por reglas, lista del súper que descuenta la despensa, rutinas de gym, hábitos y avisos push.",
-      en: "One free app that works offline: food logging with search and barcode scanner, rule-based weekly menu, a shopping list that subtracts your pantry, gym routines, habits and push notifications.",
+      es: "Una sola app, gratis, que funciona sin internet. Tiene registro de comida con buscador y escáner, menú semanal por reglas, lista del súper que descuenta la despensa, rutinas de gym, hábitos y avisos push.",
+      en: "One free app that works offline, with food logging with search and barcode scanner, rule-based weekly menu, a shopping list that subtracts your pantry, gym routines, habits and push notifications.",
     },
     logros: [
       { es: "Usuarios reales que me dan comentarios y los convierto en mejoras", en: "Real users whose feedback I turn into improvements" },
@@ -201,7 +202,7 @@ export const PROYECTOS: Proyecto[] = [
       en: "A five-question diagnostic chat that compares your profile with each company and ranks them by match, with optional voice, in Spanish and English.",
     },
     logros: [
-      { es: "Voz opcional en el navegador: con voz femenina, masculina o solo texto", en: "Optional in-browser voice: female, male or text only" },
+      { es: "Voz opcional en el navegador, femenina, masculina o solo texto", en: "Optional in-browser voice, female, male or text only" },
       { es: "Resultados con porcentaje de compatibilidad y ficha en PDF", en: "Results with a match percentage and a PDF summary" },
       { es: "Bilingüe español / inglés, modo claro y oscuro", en: "Bilingual Spanish / English, light and dark mode" },
     ],
@@ -221,7 +222,7 @@ export const PROYECTOS: Proyecto[] = [
       en: "A fast site with a model-based catalog and SEO focus, mobile-friendly and live on its own domain.",
     },
     logros: [
-      { es: "En línea con dominio propio: lu-pac.com", en: "Live on its own domain: lu-pac.com" },
+      { es: "En línea con dominio propio (lu-pac.com)", en: "Live on its own domain (lu-pac.com)" },
       { es: "Catálogo organizado por modelos", en: "Catalog organized by model" },
     ],
     tec: ["React", "Vite", "Tailwind CSS", "SEO"],
@@ -253,7 +254,7 @@ export const PROYECTOS: Proyecto[] = [
 export const OTROS = [
   { nombre: "Grupo MANBAL", t: { es: "Despacho topográfico con cotizador de medición de terrenos (mi primer cliente; el negocio ya cerró)", en: "Surveying firm with a land measurement quote tool (my first client; the business has closed)" }, tec: "HTML · CSS · JavaScript", url: "https://zerofuann-fs.github.io/manbal/", img: "/img/manbal-laptop.webp" },
   { nombre: "FANA", t: { es: "Sitio informativo de ingeniería vial (el negocio ya cerró)", en: "Road engineering informational site (the business has closed)" }, tec: "HTML · CSS · JavaScript", url: "https://zerofuann-fs.github.io/fana/", img: "/img/fana-laptop.webp" },
-  { nombre: "SystCo IA", t: { es: "Estacionamiento inteligente con visión por computadora (frontend y apoyo con YOLO)", en: "Smart parking with computer vision (frontend and YOLO support)" }, tec: "Vue.js · YOLO", img: "" },
+  { nombre: "SystCo IA", t: { es: "Estacionamiento con visión por computadora (interfaz web e integración con la cámara, proyecto en equipo)", en: "Parking system with computer vision (web interface and camera integration, team project)" }, tec: "Vue.js · Laravel · Python", img: "" },
   { nombre: "Plantillas de portafolio", t: { es: "Dos plantillas libres (HTML y React) para que otros armen el suyo", en: "Two free templates (HTML and React) for others to build theirs" }, tec: "HTML · React · MIT", url: "https://github.com/ZeroFuann-FS/plantilla-portafolio-react", img: "" },
 ];
 
@@ -266,12 +267,12 @@ export type CategoriaStack = "lenguajes" | "frontend" | "backend" | "ia" | "herr
 export interface Tecnologia { id: string; n: string; icono?: string; simbolo?: string; cat: CategoriaStack; nivel: 0 | 1 | 2 | 3; uso: T }
 export const STACK: Tecnologia[] = [
   // Lenguajes
-  { id: "ts", n: "TypeScript", icono: "/stack/ts.svg", cat: "lenguajes", nivel: 0, uso: { es: "Mi lenguaje principal: Brío, Nexus-TIC y este portafolio", en: "My main language: Brío, Nexus-TIC and this portfolio" } },
+  { id: "ts", n: "TypeScript", icono: "/stack/ts.svg", cat: "lenguajes", nivel: 0, uso: { es: "Mi lenguaje principal en Brío, Nexus-TIC y este portafolio", en: "My main language in Brío, Nexus-TIC and this portfolio" } },
   { id: "js", n: "JavaScript", icono: "/stack/js.svg", cat: "lenguajes", nivel: 0, uso: { es: "MANBAL y FANA, y la base de todo lo que hago en web", en: "MANBAL and FANA, and the base of everything I do on the web" } },
   { id: "html", n: "HTML", icono: "/stack/html.svg", cat: "lenguajes", nivel: 0, uso: { es: "Todos mis sitios, con estructura pensada para SEO y accesibilidad", en: "All my sites, structured for SEO and accessibility" } },
   { id: "css", n: "CSS", icono: "/stack/css.svg", cat: "lenguajes", nivel: 0, uso: { es: "Diseños adaptables a celular en MANBAL, FANA y más", en: "Responsive layouts in MANBAL, FANA and more" } },
   { id: "php", n: "PHP", icono: "/stack/php.svg", cat: "lenguajes", nivel: 2, uso: { es: "Backends con Laravel en proyectos escolares", en: "Laravel backends in school projects" } },
-  { id: "python", n: "Python", icono: "/stack/python.svg", cat: "lenguajes", nivel: 2, uso: { es: "Apoyo en el modelo de visión por computadora de SystCo IA", en: "Support on SystCo AI's computer vision model" } },
+  { id: "python", n: "Python", icono: "/stack/python.svg", cat: "lenguajes", nivel: 2, uso: { es: "Integración con el servicio de visión de SystCo IA; ahora aprendo pandas para análisis de datos", en: "Integration with SystCo AI's vision service; now learning pandas for data analysis" } },
   { id: "java", n: "Java", icono: "/stack/java.svg", cat: "lenguajes", nivel: 2, uso: { es: "Programación orientada a objetos en la carrera", en: "Object-oriented programming at university" } },
   // Frontend
   { id: "react", n: "React", icono: "/stack/react.svg", cat: "frontend", nivel: 0, uso: { es: "Brío, Nexus-TIC, Lupac y Minea", en: "Brío, Nexus-TIC, Lupac and Minea" } },
@@ -287,11 +288,13 @@ export const STACK: Tecnologia[] = [
   { id: "nodejs", n: "Node.js", icono: "/stack/nodejs.svg", cat: "backend", nivel: 1, uso: { es: "Herramientas, scripts y funciones del servidor", en: "Tooling, scripts and server functions" } },
   { id: "laravel", n: "Laravel", icono: "/stack/laravel.svg", cat: "backend", nivel: 2, uso: { es: "Backends en PHP para proyectos escolares", en: "PHP backends for school projects" } },
   { id: "firebase", n: "Firebase", icono: "/stack/firebase.svg", cat: "backend", nivel: 2, uso: { es: "Login y datos en tiempo real en proyectos anteriores", en: "Auth and realtime data in earlier projects" } },
-  { id: "mysql", n: "MySQL", icono: "/stack/mysql.svg", cat: "backend", nivel: 2, uso: { es: "Bases de datos relacionales en la escuela", en: "Relational databases at school" } },
+  { id: "mysql", n: "MySQL", icono: "/stack/mysql.svg", cat: "backend", nivel: 2, uso: { es: "Base de datos de SystCo IA y proyectos de la escuela", en: "SystCo AI's database and school projects" } },
+  { id: "sqlserver", n: "SQL Server", simbolo: "datos", cat: "backend", nivel: 3, uso: { es: "Lo estoy aprendiendo ahora con un proyecto propio de datos", en: "Learning it now with my own data project" } },
   // IA y visión
-  { id: "claude", n: "Claude y Claude Code", icono: "/stack/claude.svg", cat: "ia", nivel: 0, uso: { es: "Mi herramienta diaria en Synesia Labs y en Brío; certificado por Anthropic", en: "My daily tool at Synesia Labs and on Brío; Anthropic certified" } },
+  { id: "claude", n: "Claude y Claude Code", icono: "/stack/claude.svg", cat: "ia", nivel: 0, uso: { es: "Mi herramienta diaria en la residencia y en Brío; certificado por Anthropic", en: "My daily tool in my residency and on Brío; Anthropic certified" } },
+  { id: "n8n", n: "n8n (automatización)", simbolo: "flujo", cat: "ia", nivel: 3, uso: { es: "Lo estoy aprendiendo para automatizar procesos con IA", en: "Learning it to automate processes with AI" } },
   { id: "prompts", n: "Prompt engineering", simbolo: "prompt", cat: "ia", nivel: 1, uso: { es: "Traducir requerimientos en instrucciones claras para la IA", en: "Turning requirements into clear instructions for AI" } },
-  { id: "yolo", n: "YOLO", simbolo: "vision", cat: "ia", nivel: 2, uso: { es: "Detección de vehículos en SystCo IA (apoyo en el modelo)", en: "Vehicle detection in SystCo AI (model support)" } },
+  { id: "yolo", n: "YOLO", simbolo: "vision", cat: "ia", nivel: 2, uso: { es: "Integré su detección de vehículos en la interfaz de SystCo IA", en: "Wired its vehicle detection into SystCo AI's interface" } },
   // Herramientas y despliegue
   { id: "git", n: "Git y GitHub", icono: "/stack/github.svg", cat: "herramientas", nivel: 1, uso: { es: "Crear y subir proyectos, historial claro y revisar cambios", en: "Creating and pushing projects, clean history, reviewing changes" } },
   { id: "vercel", n: "Vercel", icono: "/stack/vercel.svg", cat: "herramientas", nivel: 0, uso: { es: "Publico todo aquí, con deploy automático desde GitHub", en: "Where I ship everything, auto-deployed from GitHub" } },
@@ -304,15 +307,15 @@ export const STACK: Tecnologia[] = [
   { id: "arduino", n: "Arduino", icono: "/stack/arduino.svg", cat: "herramientas", nivel: 2, uso: { es: "Proyectos de IoT en la carrera y el curso HCIA-IoT", en: "IoT projects at university and the HCIA-IoT course" } },
   // Metodologías y negocio
   { id: "scrum", n: "Scrum", simbolo: "scrum", cat: "metodo", nivel: 2, uso: { es: "Trabajo por sprints en proyectos en equipo", en: "Sprint-based work in team projects" } },
-  { id: "pega", n: "Pega (visión de negocio)", simbolo: "negocio", cat: "metodo", nivel: 2, uso: { es: "Certified Pega Business Architect: alinear el software con el negocio", en: "Certified Pega Business Architect: aligning software with the business" } },
+  { id: "pega", n: "Pega (visión de negocio)", simbolo: "negocio", cat: "metodo", nivel: 2, uso: { es: "Certified Pega Business Architect, para alinear el software con el negocio", en: "Certified Pega Business Architect, aligning software with the business" } },
   { id: "clientes", n: "Trato con clientes", simbolo: "clientes", cat: "metodo", nivel: 0, uso: { es: "Levantar requerimientos y entregar de punta a punta desde 2024", en: "Gathering requirements and delivering end to end since 2024" } },
 ];
 
 export const EXPERIENCIA = [
   {
-    puesto: { es: "Software Engineering Resident", en: "Software Engineering Resident" }, lugar: "Synesia Labs",
+    puesto: { es: "Residencia profesional en ingeniería de software", en: "Software engineering residency" }, lugar: "Synesia Labs",
     fecha: { es: "Ago 2026 – Actual", en: "Aug 2026 – Present" },
-    d: { es: "Desarrollo asistido por IA con Claude Code: de requerimientos a arquitectura, prototipos rápidos, revisión de código y pruebas.", en: "AI-assisted development with Claude Code: from requirements to architecture, fast prototypes, code review and testing." },
+    d: { es: "Desarrollo asistido por IA con Claude Code, de los requerimientos a la arquitectura, con prototipos rápidos, revisión de código y pruebas.", en: "AI-assisted development with Claude Code, from requirements to architecture, with fast prototypes, code review and testing." },
     puntos: [
       { es: "Traduzco requerimientos operativos en arquitectura, lógica de negocio e interfaces", en: "I turn operational requirements into architecture, business logic and interfaces" },
       { es: "Prototipos en ciclos cortos para validar con el equipo", en: "Prototypes in short cycles to validate with the team" },
@@ -323,7 +326,7 @@ export const EXPERIENCIA = [
   {
     puesto: { es: "Desarrollador web freelance", en: "Freelance web developer" }, lugar: { es: "Autónomo", en: "Self-employed" },
     fecha: { es: "2024 – Actual", en: "2024 – Present" },
-    d: { es: "Sitios para 4 empresas, de la primera reunión a la publicación: Lupac, Minea, MANBAL y FANA.", en: "Websites for 4 companies, from the first meeting to launch: Lupac, Minea, MANBAL and FANA." },
+    d: { es: "Sitios para 4 empresas (Lupac, Minea, MANBAL y FANA), de la primera reunión a la publicación.", en: "Websites for 4 companies (Lupac, Minea, MANBAL and FANA), from the first meeting to launch." },
     puntos: [
       { es: "Levanto requerimientos directamente con cada cliente", en: "I gather requirements directly with each client" },
       { es: "Diseño, desarrollo, dominio, publicación y ajustes posteriores", en: "Design, development, domain, launch and follow-up changes" },

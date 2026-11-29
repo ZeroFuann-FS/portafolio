@@ -23,7 +23,7 @@ export function Numeros() {
 /* ---------- Sobre mí ---------- */
 const DATOS = [
   { k: { es: "Base", en: "Based in" }, v: { es: "Misantla, Veracruz", en: "Misantla, Veracruz" } },
-  { k: { es: "Ahora", en: "Now" }, v: { es: "Residente en Synesia Labs", en: "Resident at Synesia Labs" } },
+  { k: { es: "Ahora", en: "Now" }, v: { es: "Residencia en ingeniería de software", en: "Software engineering residency" } },
   { k: { es: "Idiomas", en: "Languages" }, v: { es: "Español · inglés (aprendiendo)", en: "Spanish · English (learning)" } },
   { k: { es: "Fuera del código", en: "Off the clock" }, v: { es: "Gym y finanzas personales", en: "Gym and personal finance" } },
 ];

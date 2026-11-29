@@ -33,6 +33,8 @@ const SIMBOLOS: Record<string, JSX.Element> = {
   pwa: <path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2M9 8l3 3 3-3" />,
   scrum: <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4" />,
   negocio: <path d="M3 20h18M6 16V9M11 16V5M16 16v-5M21 16v-8" />,
+  datos: <path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />,
+  flujo: <path d="M4 5h6v5H4zM14 14h6v5h-6zM7 10v4a2 2 0 0 0 2 2h5M17 14V9a2 2 0 0 0-2-2h-5" />,
   clientes: <path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M18 14c2.4.6 4 2.9 4 6" />,
 };
 function Icono({ s, size = 40 }: { s: Tecnologia; size?: number }) {
