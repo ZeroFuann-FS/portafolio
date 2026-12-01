@@ -91,6 +91,7 @@ export const TEXTOS = {
     solucion: { es: "Lo que construí", en: "What I built" },
     verSitio: { es: "Ver en vivo", en: "Live site" },
     verCodigo: { es: "Código", en: "Code" },
+    verVitrina: { es: "Capturas y resultados", en: "Screenshots & results" },
     otros: { es: "Otros proyectos", en: "Other projects" },
   },
   stack: {
@@ -167,6 +168,8 @@ export interface Proyecto {
   movil?: string;
   vivo?: string;
   codigo?: string;
+  /** El repo es una vitrina (capturas y resultados), sin código público. */
+  vitrina?: boolean;
 }
 
 export const PROYECTOS: Proyecto[] = [
@@ -189,6 +192,26 @@ export const PROYECTOS: Proyecto[] = [
     tec: ["React", "TypeScript", "Supabase", "PostgreSQL", "PWA", "Vercel"],
     img: "/img/brio-laptop-oscuro.webp", imgClaro: "/img/brio-laptop-claro.webp", movil: "/img/brio-hoy.webp",
     vivo: "https://mi-brio.vercel.app/conoce", codigo: "https://github.com/ZeroFuann-FS/brio",
+  },
+  {
+    id: "systco", nombre: "SystCo IA", anio: "2026",
+    tipo: { es: "Proyecto de tesis · Estacionamiento con visión por computadora", en: "Thesis project · Parking system with computer vision" },
+    problema: {
+      es: "En un estacionamiento de Misantla todo se anotaba en una libreta. Registrar un auto tomaba de 5 a 10 minutos, el cobro se calculaba de cabeza y si la libreta se perdía, se perdía todo.",
+      en: "A parking lot in Misantla kept everything in a notebook. Logging a car took 5 to 10 minutes, fees were worked out by hand and losing the notebook meant losing everything.",
+    },
+    solucion: {
+      es: "Diseñé y programé la interfaz. La cámara llena sola el tipo de vehículo y la placa, el cobro sale automático con tarifa y tolerancia, y el cliente recibe su ticket con QR por WhatsApp. Tiene perfiles de encargado, administrador y cliente.",
+      en: "I designed and built the interface. The camera fills in the vehicle type and plate, the fee is calculated automatically with rate and grace period, and the customer gets a QR ticket on WhatsApp. It has attendant, admin and customer profiles.",
+    },
+    logros: [
+      { es: "Registro de entrada en 57 segundos, contra 5 a 10 minutos en papel", en: "Check-in in 57 seconds, versus 5 to 10 minutes on paper" },
+      { es: "30 de 30 cobros correctos en las pruebas", en: "30 out of 30 fees correct in testing" },
+      { es: "En equipo: yo hice la interfaz y Jesús Ríos el backend y la visión", en: "Team project: I built the interface, Jesús Ríos the backend and vision" },
+    ],
+    tec: ["Vue.js", "Vite", "Laravel", "MySQL", "Python"],
+    img: "/img/systco-laptop-oscuro.webp", imgClaro: "/img/systco-laptop-claro.webp", movil: "/img/systco-celular.webp",
+    codigo: "https://github.com/ZeroFuann-FS/systco-ia-interfaz", vitrina: true,
   },
   {
     id: "nexus", nombre: "Nexus-TIC", anio: "2026",
@@ -254,7 +277,6 @@ export const PROYECTOS: Proyecto[] = [
 export const OTROS = [
   { nombre: "Grupo MANBAL", t: { es: "Despacho topográfico con cotizador de medición de terrenos (mi primer cliente; el negocio ya cerró)", en: "Surveying firm with a land measurement quote tool (my first client; the business has closed)" }, tec: "HTML · CSS · JavaScript", url: "https://zerofuann-fs.github.io/manbal/", img: "/img/manbal-laptop.webp" },
   { nombre: "FANA", t: { es: "Sitio informativo de ingeniería vial (el negocio ya cerró)", en: "Road engineering informational site (the business has closed)" }, tec: "HTML · CSS · JavaScript", url: "https://zerofuann-fs.github.io/fana/", img: "/img/fana-laptop.webp" },
-  { nombre: "SystCo IA", t: { es: "Estacionamiento con visión por computadora (interfaz web e integración con la cámara, proyecto en equipo)", en: "Parking system with computer vision (web interface and camera integration, team project)" }, tec: "Vue.js · Laravel · Python", img: "" },
   { nombre: "Plantillas de portafolio", t: { es: "Dos plantillas libres (HTML y React) para que otros armen el suyo", en: "Two free templates (HTML and React) for others to build theirs" }, tec: "HTML · React · MIT", url: "https://github.com/ZeroFuann-FS/plantilla-portafolio-react", img: "" },
 ];
 

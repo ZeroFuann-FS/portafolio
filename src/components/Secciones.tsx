@@ -176,7 +176,8 @@ function BloqueProyecto({ p, i }: { p: Proyecto; i: number }) {
           <div className="mt-6 flex flex-wrap gap-1.5">{p.tec.map((x) => <span key={x} className="rounded-full border border-borde px-2.5 py-1 font-mono text-[11px] text-suave">{x}</span>)}</div>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] font-semibold">
             {p.vivo && <a href={p.vivo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 rounded-xl bg-ac-fuerte px-5 py-3 text-white transition hover:brightness-110 active:scale-[0.97]">{t(TEXTOS.proyectos.verSitio)} <IcoExterno size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>}
-            {p.codigo && <a href={p.codigo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 text-suave transition hover:text-tx">{t(TEXTOS.proyectos.verCodigo)} <IcoExterno size={16} /></a>}
+            {p.codigo && p.vitrina && <a href={p.codigo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 rounded-xl bg-ac-fuerte px-5 py-3 text-white transition hover:brightness-110 active:scale-[0.97]">{t(TEXTOS.proyectos.verVitrina)} <IcoExterno size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>}
+            {p.codigo && !p.vitrina && <a href={p.codigo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 text-suave transition hover:text-tx">{t(TEXTOS.proyectos.verCodigo)} <IcoExterno size={16} /></a>}
           </div>
         </Revelar>
       </div>
