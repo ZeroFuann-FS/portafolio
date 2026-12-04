@@ -44,6 +44,13 @@ export const TEXTOS = {
       detalle: { es: "+28 alimentos · el buscador ya entiende “de” y “con”", en: "+28 foods · search now ignores filler words" },
       publicado: { es: "Publicado el mismo día", en: "Shipped the same day" },
       otraVez: { es: "Ver de nuevo", en: "Replay" },
+      titulo: { es: "Un caso real de Brío", en: "A real case from Brío" },
+      pasos: [
+        { es: "Reporte", en: "Report" },
+        { es: "Diagnóstico", en: "Diagnosis" },
+        { es: "Cambio", en: "Change" },
+        { es: "Producción", en: "Production" },
+      ],
     },
     meta: { es: "Camino a Forward Deployed Engineer", en: "On my way to Forward Deployed Engineer" },
     verProyectos: { es: "Ver proyectos", en: "See projects" },
