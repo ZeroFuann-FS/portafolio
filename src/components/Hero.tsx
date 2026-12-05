@@ -98,8 +98,8 @@ function ColumnaP({ imgs, dur, sube, activo }: { imgs: string[]; dur: number; su
           const suyo = !activo || s.includes(`/${activo}-`);
           return (
             <img key={i} src={s} alt="" loading="eager"
-              className={`w-full rounded-[12px] border transition duration-500 ${suyo ? "border-borde" : "border-transparent"} ${activo && suyo ? "border-ac shadow-[0_0_40px_var(--brillo)]" : ""}`}
-              style={{ opacity: suyo ? 1 : 0.12, filter: activo && !suyo ? "grayscale(1)" : undefined }} />
+              className={`w-full rounded-[12px] border transition-opacity duration-300 ${activo && suyo ? "border-ac" : "border-borde"}`}
+              style={{ opacity: suyo ? 1 : 0.12 }} />
           );
         })}
       </div>
@@ -137,14 +137,22 @@ function BotonesFuertes() {
 
 function MuroDenso() {
   const reduce = useReducedMotion();
-  const [activo, setActivo] = useState<string | null>(null);
+  const [activo, setActivoYa] = useState<string | null>(null);
+  // Solo se enciende si el mouse se queda un momento en el nombre: pasar rápido por encima no mueve el muro
+  const espera = useRef<number | undefined>(undefined);
+  const setActivo = (id: string | null) => {
+    clearTimeout(espera.current);
+    if (id === null) return setActivoYa(null);
+    espera.current = window.setTimeout(() => setActivoYa(id), 140);
+  };
+  useEffect(() => () => clearTimeout(espera.current), []);
   const N = 14;
   // 14 columnas angostas con 24 capturas cada una (aunque todas fueran de laptop, la copia mide más que la columna)
   const col = (n: number) => Array.from({ length: 24 }, (_, i) => MURO[(n * 5 + i * 8) % MURO.length]);
   return (
     <div className="relative isolate min-h-[clamp(640px,94vh,940px)] overflow-hidden">
       <div aria-hidden className="absolute inset-0 -z-10 [perspective:1600px]">
-        <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: activo ? 0.9 : 0.6 }} transition={{ duration: activo ? 0.4 : 1.4 }}
+        <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: activo ? 0.9 : 0.6 }} transition={{ duration: 0.4 }}
           className="absolute left-1/2 top-1/2 grid w-[300vw] max-w-[4200px] items-start gap-3 [transform:translate(-50%,-50%)_rotateX(24deg)_rotateZ(-16deg)] md:w-[190vw]"
           style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}>
           {Array.from({ length: N }, (_, n) => <ColumnaP key={n} imgs={col(n)} dur={60 + (n % 5) * 9} sube={n % 2 === 0} activo={activo} />)}
