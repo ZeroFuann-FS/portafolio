@@ -1,5 +1,5 @@
-/* Inicio: 3 propuestas para comparar en vivo (?hero=1, 2 o 3). Al elegir una, las otras se borran.
-   1 · Tipografía viva  2 · Muro de pantallas  3 · Texto de fondo + cinta */
+/* Inicio: propuestas para comparar en vivo (?hero=4, 1, 2 o 3). Al elegir una, las otras se borran.
+   4 · Muro + tipografía viva (combinación elegida para revisar)  1 · Tipografía viva  2 · Muro de pantallas  3 · Texto de fondo + cinta */
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { PERFIL, TEXTOS } from "../data/contenido";
@@ -201,14 +201,108 @@ function TextoYCinta() {
   );
 }
 
+/* ---------------- 4 · Muro + tipografía viva (la combinación que les gustó) ---------------- */
+// Todos los proyectos: versiones ligeras en /img/muro (≈330 KB en total)
+const MURO = [
+  "brio-hoy", "nexus-laptop", "systco-celular", "minea-productos", "lupac-celular", "manbal-laptop", "brio-menu",
+  "fana-laptop", "systco-laptop-oscuro", "minea-celular", "lupac-laptop", "nexus-celular", "brio-laptop-claro",
+  "manbal-servicios", "brio-entreno", "fana-carreteras", "lupac-catalogo", "systco-laptop-claro", "nexus-empresas",
+  "minea-laptop", "brio-laptop-oscuro",
+].map((n) => `/img/muro/${n}.webp`);
+
+function NombreVivo() {
+  const reduce = useReducedMotion();
+  const letras = "ZeroFuann".split("");
+  const ref = useRef<HTMLDivElement>(null);
+  const spans = useRef<(HTMLSpanElement | null)[]>([]);
+  const [pesos, setPesos] = useState<number[]>(letras.map(() => 800));
+  const px = useMotionValue(0), py = useMotionValue(0);
+  const sx = useSpring(px, { stiffness: 120, damping: 14 }), sy = useSpring(py, { stiffness: 120, damping: 14 });
+  const [libre, setLibre] = useState(false);
+  const [toque, setToque] = useState(false);
+  const pesar = (x: number, y: number) => spans.current.map((s) => {
+    if (!s) return 800;
+    const r = s.getBoundingClientRect();
+    return Math.round(900 - Math.min(Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) / 380, 1) * 650);
+  });
+  const mover = (x: number, y: number) => {
+    if (reduce || !ref.current) return;
+    const caja = ref.current.getBoundingClientRect();
+    setPesos(pesar(x, y)); setLibre(true);
+    px.set(x - caja.left); py.set(y - caja.top);
+  };
+  const salir = () => { setPesos(letras.map(() => 800)); setLibre(false); };
+  // En celular no hay mouse: una ola suave recorre las letras hasta que la toquen
+  useEffect(() => {
+    if (reduce || toque || !matchMedia("(hover: none)").matches) return;
+    let f = 0, t0 = performance.now();
+    const paso = (t: number) => {
+      const fase = ((t - t0) / 2600) % 1 * (letras.length + 4) - 2;
+      setPesos(letras.map((_, i) => Math.round(250 + 650 * Math.max(0, 1 - Math.abs(i - fase) / 2.2))));
+      f = requestAnimationFrame(paso);
+    };
+    f = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(f);
+  }, [reduce, toque, letras.length]);
+  return (
+    <div ref={ref} onMouseMove={(e) => mover(e.clientX, e.clientY)} onMouseLeave={salir}
+      onTouchMove={(e) => { setToque(true); mover(e.touches[0].clientX, e.touches[0].clientY); }} onTouchEnd={salir}
+      className="relative select-none touch-pan-y">
+      <motion.p initial={reduce ? false : { opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease, delay: 0.2 }}
+        aria-label="ZeroFuann." className="flex items-end justify-center font-display text-[clamp(3.4rem,13vw,12rem)] leading-[0.9] tracking-[-0.055em]">
+        {letras.map((l, i) => (
+          <span key={i} ref={(el) => { spans.current[i] = el; }} aria-hidden className="inline-block transition-[font-variation-settings] duration-300 ease-out"
+            style={{ fontVariationSettings: `"wght" ${pesos[i]}` } as CSSProperties}>{l}</span>
+        ))}
+        <span aria-hidden className={`mb-[0.11em] ml-[0.04em] inline-block h-[0.17em] w-[0.17em] rounded-full bg-ac transition-opacity ${libre ? "opacity-0" : "opacity-100"}`} />
+      </motion.p>
+      {!reduce && (
+        <motion.span aria-hidden style={{ left: sx, top: sy }}
+          className={`pointer-events-none absolute h-[clamp(14px,2.6vw,40px)] w-[clamp(14px,2.6vw,40px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ac mix-blend-screen transition-opacity duration-300 ${libre ? "opacity-100" : "opacity-0"}`} />
+      )}
+    </div>
+  );
+}
+
+function MuroVivo() {
+  const reduce = useReducedMotion();
+  // 10 columnas con capturas distintas: cada una arranca en otro punto de la lista para que no se repitan lado a lado
+  const col = (n: number) => Array.from({ length: 7 }, (_, i) => MURO[(n * 3 + i * 7) % MURO.length]);
+  return (
+    <div className="relative isolate min-h-[clamp(640px,94vh,940px)] overflow-hidden">
+      <div aria-hidden className="absolute inset-0 -z-10 [perspective:1400px]">
+        <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 0.55 }} transition={{ duration: 1.4 }}
+          className="absolute left-1/2 top-1/2 grid w-[230vw] max-w-[3000px] grid-cols-10 gap-3 [transform:translate(-50%,-50%)_rotateX(30deg)_rotateZ(-14deg)] md:w-[150vw] md:gap-4">
+          {Array.from({ length: 10 }, (_, n) => <Columna key={n} imgs={col(n)} dur={50 + (n % 5) * 8} sube={n % 2 === 0} />)}
+        </motion.div>
+        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 46% at 50% 52%, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 74%, transparent) 55%, color-mix(in srgb, var(--bg) 35%, transparent) 100%)" }} />
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-bg to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
+      </div>
+      <div className="mx-auto flex min-h-[clamp(640px,94vh,940px)] max-w-7xl flex-col px-5 pt-6 md:px-10">
+        <Encabezado />
+        <div className="my-auto flex flex-col items-center py-14 text-center">
+          <NombreVivo />
+          <motion.div {...entra(reduce, 0.55)}><Frase className="mt-7 max-w-[24ch] text-[clamp(1.5rem,2.6vw,2.3rem)]" /></motion.div>
+          <motion.div {...entra(reduce, 0.75)} className="mt-9 flex justify-center"><Enlaces /></motion.div>
+          <motion.p {...entra(reduce, 0.95)} className="mt-10 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">
+            Brío · SystCo IA · Nexus-TIC · Minea · Lupac · MANBAL · FANA
+          </motion.p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const OPCIONES = [
+  { n: "4", t: "Muro + tipografía", C: MuroVivo },
   { n: "1", t: "Tipografía viva", C: TipografiaViva },
   { n: "2", t: "Muro de pantallas", C: MuroDePantallas },
   { n: "3", t: "Texto + cinta", C: TextoYCinta },
 ];
 
 export default function Hero() {
-  const [op, setOp] = useState(() => new URLSearchParams(location.search).get("hero") ?? "1");
+  const [op, setOp] = useState(() => new URLSearchParams(location.search).get("hero") ?? "4");
   useEffect(() => { const u = new URL(location.href); u.searchParams.set("hero", op); history.replaceState(null, "", u); }, [op]);
   const actual = OPCIONES.find((o) => o.n === op) ?? OPCIONES[0];
   return (
