@@ -118,6 +118,33 @@ export const TEXTOS = {
       { n: "03", t: { es: "Construyo con IA", en: "Build with AI" }, d: { es: "Claude Code acelera la implementación en ciclos cortos.", en: "Claude Code speeds up implementation in short cycles." } },
       { n: "04", t: { es: "Reviso y pruebo", en: "Review and test" }, d: { es: "Leo, pruebo y corrijo todo lo que se sube. Nada sale sin revisar.", en: "I read, test and fix everything that ships. Nothing goes out unreviewed." } },
     ],
+    // Caso real de Brío que se muestra paso a paso a la derecha
+    caso: {
+      titulo: { es: "Un caso real de Brío", en: "A real case from Brío" },
+      entiendo: {
+        usuaria: { es: "Usuaria de Brío", en: "Brío user" },
+        reporte: { es: "Iba a registrar mi comida y no me dejó poner empanadas de queso", en: "I was logging my meal and it wouldn't let me add cheese empanadas" },
+        yo: { es: "Yo", en: "Me" },
+        respuesta: { es: "Ya lo vi. No estaban en la base y el buscador era muy estricto. Hoy lo arreglo.", en: "Found it. They weren't in the database and the search was too strict. Fixing it today." },
+        listo: { es: "Listo es: escribe «empanadas de queso» y la encuentra a la primera.", en: "Done means: type «cheese empanadas» and it shows up first try." },
+      },
+      diseno: [
+        { es: "Agregar empanadas y antojitos veracruzanos al catálogo, con sus calorías", en: "Add empanadas and Veracruz street food to the catalog, with calories" },
+        { es: "Que el buscador ignore palabras como «de» y «con»", en: "Make search ignore filler words like «of» and «with»" },
+        { es: "Riesgo: no romper las búsquedas que ya funcionan", en: "Risk: don't break the searches that already work" },
+      ],
+      construyo: {
+        pedido: { es: "agrega empanadas y antojitos veracruzanos al catálogo y haz que el buscador ignore «de» y «con»", en: "add empanadas and Veracruz street food to the catalog and make search ignore «of» and «with»" },
+        cambios: { es: "+28 alimentos en el catálogo", en: "+28 foods in the catalog" },
+        cambios2: { es: "buscador más flexible", en: "more flexible search" },
+      },
+      reviso: [
+        { es: "«empanadas de queso» aparece primero", en: "«cheese empanadas» shows up first" },
+        { es: "«pollo con arroz» sigue funcionando igual", en: "«chicken with rice» still works the same" },
+        { es: "Lo probé en mi celular antes de subirlo", en: "Tested it on my phone before shipping" },
+        { es: "Publicado el mismo día", en: "Shipped the same day" },
+      ],
+    },
   },
   experiencia: {
     titulo: { es: "Experiencia", en: "Experience" },
