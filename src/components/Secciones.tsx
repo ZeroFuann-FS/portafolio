@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type JSX } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { CERTIFICADOS, OTROS, PERFIL, PROYECTOS, TEXTOS, type Proyecto } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { Contador, Encabezado, Revelar, ease } from "./efectos";
@@ -97,74 +97,95 @@ export function Numeros() {
 const DATOS = [
   { k: { es: "Base", en: "Based in" }, v: { es: "Misantla, Veracruz", en: "Misantla, Veracruz" } },
   { k: { es: "Ahora", en: "Now" }, v: { es: "Residencia en ingeniería de software", en: "Software engineering residency" } },
-  { k: { es: "Idiomas", en: "Languages" }, v: { es: "Español · inglés (aprendiendo)", en: "Spanish · English (learning)" } },
+  { k: { es: "Idiomas", en: "Languages" }, v: { es: "Español e inglés (aprendiendo)", en: "Spanish and English (learning)" } },
   { k: { es: "Fuera del código", en: "Off the clock" }, v: { es: "Gym y finanzas personales", en: "Gym and personal finance" } },
 ];
 
-const ICONO_TIPO: Record<string, JSX.Element> = {
-  escuela: <path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5" />,
-  trabajo: <path d="M4 8h16v11H4zM9 8V5h6v3" />,
-  proyecto: <path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z" />,
-  meta: <path d="M5 12h14M13 6l6 6-6 6" />,
-};
+/** Un hito de «Mi camino»: avisa cuando cruza el centro de la pantalla para que el año grande cambie. */
+function Hito({ i, activo, onVer }: { i: number; activo: boolean; onVer: (i: number) => void }) {
+  const t = useT();
+  const h = TEXTOS.linea[i];
+  const ref = useRef<HTMLLIElement>(null);
+  const centro = useInView(ref, { margin: "-45% 0px -45% 0px" });
+  useEffect(() => { if (centro) onVer(i); }, [centro, i, onVer]);
+  return (
+    <li ref={ref} className={`relative pb-14 pl-10 transition-opacity duration-500 last:pb-0 lg:pb-20 ${activo ? "opacity-100" : "opacity-40"}`}>
+      <span className={`absolute -left-[7px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-ac transition-colors duration-500 ${activo || h.meta ? "bg-ac" : "bg-bg"}`} />
+      <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ac">
+        <span className="num lg:hidden">{h.fecha}</span>{t(h.tag)}
+      </p>
+      <p className={`mt-2 font-display text-2xl font-bold tracking-[-0.02em] md:text-3xl ${h.meta ? "text-ac" : ""}`}>{t(h.titulo)}</p>
+      <p className="mt-2 max-w-[46ch] text-[17px] leading-relaxed text-suave">{t(h.t)}</p>
+    </li>
+  );
+}
 
-/** Línea de tiempo horizontal: la línea se dibuja y cada hito se enciende en orden al aparecer. En celular, vertical. */
+/** «Mi camino»: a la izquierda un año gigante que se queda fijo y cambia según el hito que estás leyendo;
+    a la derecha los hitos, con una línea que se va pintando conforme bajas. */
 function LineaTiempo() {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
-  const visto = useInView(ref, { once: true, margin: "-120px" });
-  const n = TEXTOS.linea.length;
-  const icono = (tipo: string) => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{ICONO_TIPO[tipo]}</svg>
-  );
+  const [activo, setActivo] = useState(0);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 60%", "end 60%"] });
+  // El último hito no alcanza a llegar al centro de la pantalla: se enciende al terminar la línea
+  useMotionValueEvent(scrollYProgress, "change", (v) => { if (v > 0.96) setActivo(TEXTOS.linea.length - 1); });
+  const h = TEXTOS.linea[activo];
   return (
-    <div ref={ref} className="mt-24">
-      <Revelar><p className="lab mb-12">{t(TEXTOS.sobreMi.lineaTitulo)}</p></Revelar>
-
-      {/* Escritorio */}
-      <div className="relative hidden lg:block">
-        <div className="absolute left-0 right-0 top-[86px] h-px bg-borde" />
-        <motion.div className="absolute left-0 top-[86px] h-px origin-left bg-ac" style={{ width: "100%" }}
-          initial={{ scaleX: 0 }} animate={visto ? { scaleX: 1 } : {}} transition={{ duration: 2.2, ease }} />
-        <div className="grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
-          {TEXTOS.linea.map((h, i) => {
-            const d = 0.2 + (i / (n - 1)) * 2;
-            return (
-              <div key={i} className="group relative px-2">
-                <motion.p initial={{ opacity: 0, y: 10 }} animate={visto ? { opacity: 1, y: 0 } : {}} transition={{ delay: d, duration: 0.5 }}
-                  className={`num h-[60px] font-display text-4xl font-bold tracking-[-0.04em] ${h.meta ? "text-ac" : "text-tenue transition group-hover:text-tx"}`}>{h.fecha}</motion.p>
-                <motion.span initial={{ scale: 0 }} animate={visto ? { scale: 1 } : {}} transition={{ delay: d, type: "spring", stiffness: 300, damping: 15 }}
-                  className={`relative z-10 mt-[18px] grid h-4 w-4 place-items-center rounded-full border-2 border-ac ${h.meta ? "bg-ac" : "bg-bg group-hover:bg-ac"}`} />
-                <motion.div initial={{ opacity: 0, y: 16 }} animate={visto ? { opacity: 1, y: 0 } : {}} transition={{ delay: d + 0.1, duration: 0.6, ease }}
-                  className={`mt-6 h-[calc(100%-110px)] rounded-2xl border p-4 transition duration-300 group-hover:-translate-y-1 ${h.meta ? "border-ac bg-chip" : "border-borde bg-tarjeta group-hover:border-ac"}`}>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ac">{icono(h.tipo)}{t(h.tag)}</span>
-                  <p className={`mt-3 font-display text-[15px] font-bold leading-snug ${h.meta ? "text-ac" : ""}`}>{t(h.titulo)}</p>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-suave">{t(h.t)}</p>
-                </motion.div>
-              </div>
-            );
-          })}
+    <div className="mt-28">
+      <Revelar><p className="lab mb-10">{t(TEXTOS.sobreMi.lineaTitulo)}</p></Revelar>
+      <div ref={ref} className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="hidden lg:block">
+          <div className="sticky top-[30vh]">
+            <div className="relative h-[clamp(7rem,13vw,11rem)] overflow-hidden">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.p key={activo} initial={{ y: "60%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "-60%", opacity: 0 }} transition={{ duration: 0.5, ease }}
+                  className={`num absolute font-display text-[clamp(7rem,13vw,11rem)] font-bold leading-none tracking-[-0.06em] ${h.meta ? "text-ac" : ""}`}>
+                  {h.fecha}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+            <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">
+              {String(activo + 1).padStart(2, "0")} <span className="text-borde">/</span> {String(TEXTOS.linea.length).padStart(2, "0")}
+            </p>
+          </div>
+        </div>
+        <div className="relative">
+          <div aria-hidden className="absolute bottom-0 left-0 top-2 w-px bg-borde" />
+          <motion.div aria-hidden className="absolute bottom-0 left-0 top-2 w-px origin-top bg-ac" style={{ scaleY: scrollYProgress }} />
+          <ul>
+            {TEXTOS.linea.map((_, i) => <Hito key={i} i={i} activo={i <= activo} onVer={setActivo} />)}
+          </ul>
         </div>
       </div>
+    </div>
+  );
+}
 
-      {/* Celular y tableta */}
-      <ul className="relative space-y-4 border-l border-borde pl-6 lg:hidden">
-        {TEXTOS.linea.map((h, i) => (
-          <Revelar key={i} delay={i * 0.05}>
-            <li className="relative">
-              <span className={`absolute -left-[33px] top-5 h-4 w-4 rounded-full border-2 border-ac ${h.meta ? "bg-ac" : "bg-bg"}`} />
-              <div className={`rounded-2xl border p-4 ${h.meta ? "border-ac bg-chip" : "border-borde bg-tarjeta"}`}>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ac">{icono(h.tipo)}{t(h.tag)}</span>
-                  <span className="num font-display text-lg font-bold text-tenue">{h.fecha}</span>
-                </div>
-                <p className="mt-2 font-display font-bold">{t(h.titulo)}</p>
-                <p className="mt-1 text-sm text-suave">{t(h.t)}</p>
-              </div>
-            </li>
-          </Revelar>
-        ))}
-      </ul>
+/** Frase que se enciende palabra por palabra conforme bajas. */
+function FraseViva({ texto }: { texto: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "start 35%"] });
+  const palabras = `“${texto}”`.split(" ");
+  return (
+    <p ref={ref} className="font-serif text-3xl italic leading-snug md:text-4xl">
+      {palabras.map((w, i) => <Palabra key={i} w={w} p={scrollYProgress} desde={i / palabras.length} hasta={(i + 1) / palabras.length} />)}
+    </p>
+  );
+}
+function Palabra({ w, p, desde, hasta }: { w: string; p: ReturnType<typeof useScroll>["scrollYProgress"]; desde: number; hasta: number }) {
+  const opacity = useTransform(p, [desde, hasta], [0.18, 1]);
+  return <motion.span style={{ opacity }}>{w} </motion.span>;
+}
+
+/** Foto que se inclina un poco siguiendo al mouse. */
+function FotoInclinable({ children }: { children: ReactNode }) {
+  const reduce = useReducedMotion();
+  const [rot, setRot] = useState({ x: 0, y: 0 });
+  return (
+    <div className="[perspective:1000px]"
+      onMouseMove={(e) => { if (reduce) return; const r = e.currentTarget.getBoundingClientRect(); setRot({ x: ((e.clientY - r.top) / r.height - 0.5) * -8, y: ((e.clientX - r.left) / r.width - 0.5) * 10 }); }}
+      onMouseLeave={() => setRot({ x: 0, y: 0 })}>
+      <div className="transition-transform duration-300 ease-out" style={{ transform: `rotateX(${rot.x}deg) rotateY(${rot.y}deg)` }}>{children}</div>
     </div>
   );
 }
@@ -175,10 +196,11 @@ export function SobreMi() {
     <section id="sobre-mi" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 md:px-10">
       <Encabezado n="01" titulo={t(TEXTOS.sobreMi.titulo)} />
       <div className="grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
-        {/* Foto de noche en marco, con brillo morado */}
         <Revelar>
           <div className="relative mx-auto max-w-[400px]">
-              <div className="relative overflow-hidden rounded-card border border-borde">
+            <div aria-hidden className="absolute -inset-6 -z-10 rounded-[40px] opacity-80 blur-3xl" style={{ background: "radial-gradient(closest-side, var(--brillo), transparent)" }} />
+            <FotoInclinable>
+              <div className="relative overflow-hidden rounded-card border border-borde shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]">
                 <img src="/img/foto-noche.webp" alt="Jose Juan Juarez" loading="lazy" className="aspect-[4/5] w-full object-cover object-[55%_40%]" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5">
@@ -186,22 +208,26 @@ export function SobreMi() {
                   <p className="font-display text-lg font-bold leading-tight text-white">{PERFIL.nombreCompleto}</p>
                 </div>
               </div>
+            </FotoInclinable>
           </div>
         </Revelar>
 
         <div>
-          <Revelar><p className="font-serif text-3xl italic leading-snug md:text-4xl">“{t(TEXTOS.sobreMi.frase)}”</p></Revelar>
+          <FraseViva texto={t(TEXTOS.sobreMi.frase)} />
           <div className="mt-7 space-y-4 text-lg leading-relaxed text-suave">
             {TEXTOS.sobreMi.parrafos.slice(0, 2).map((p, i) => <Revelar key={i} delay={i * 0.08}><p>{t(p)}</p></Revelar>)}
           </div>
-          <div className="mt-8 grid gap-px overflow-hidden rounded-card border border-borde bg-borde sm:grid-cols-2">
+          {/* Ficha: renglones con línea punteada, sin cajas */}
+          <dl className="mt-9">
             {DATOS.map((d, i) => (
-              <Revelar key={i} delay={0.1 + i * 0.06} className="bg-tarjeta px-5 py-4">
-                <p className="lab">{t(d.k)}</p>
-                <p className="mt-1">{t(d.v)}</p>
+              <Revelar key={i} delay={0.1 + i * 0.06}>
+                <div className="group flex items-baseline gap-4 border-b border-dashed border-borde py-3.5">
+                  <dt className="w-36 shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue transition group-hover:text-ac">{t(d.k)}</dt>
+                  <dd className="text-[17px] transition-transform duration-300 group-hover:translate-x-1">{t(d.v)}</dd>
+                </div>
               </Revelar>
             ))}
-          </div>
+          </dl>
         </div>
       </div>
       <LineaTiempo />
