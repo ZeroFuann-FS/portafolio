@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type JSX } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { CERTIFICADOS, OTROS, PERFIL, PROYECTOS, TEXTOS, type Proyecto } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
@@ -68,14 +68,6 @@ export function Numeros() {
   const t = useT();
   const ref = useRef<HTMLElement>(null);
   const visto = useInView(ref, { once: true, margin: "-80px" });
-  const reduce = useReducedMotion();
-  const [luz, setLuz] = useState({ x: -999, y: -999 });
-  // Una luz morada sigue al mouse y enciende las líneas que separan los números
-  const mover = (e: MouseEvent<HTMLElement>) => {
-    if (reduce) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    setLuz({ x: e.clientX - r.left, y: e.clientY - r.top });
-  };
   const etiquetas = [
     { es: "empresas como clientes freelance", en: "companies as freelance clients" },
     { es: "trabajando con clientes reales", en: "working with real clients" },
@@ -83,12 +75,12 @@ export function Numeros() {
     { es: "certificaciones", en: "certifications" },
   ];
   return (
-    <section ref={ref} onMouseMove={mover} onMouseLeave={() => setLuz({ x: -999, y: -999 })} className="relative mx-auto max-w-7xl px-5 py-20 md:px-10">
-      <div aria-hidden className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{ background: `radial-gradient(420px circle at ${luz.x}px ${luz.y}px, var(--brillo), transparent 70%)` }} />
+    <section ref={ref} className="relative mx-auto max-w-7xl px-5 py-20 md:px-10">
       <div className="relative grid grid-cols-2 md:grid-cols-4">
         {TEXTOS.numeros.map((n, i) => (
-          <Revelar key={i} delay={i * 0.08} className="group relative border-l border-borde px-5 py-5 transition-colors first:border-l-0 hover:border-ac/60 md:px-8 max-md:[&:nth-child(3)]:border-l-0 max-md:[&:nth-child(n+3)]:mt-8">
+          <Revelar key={i} delay={i * 0.08} className="group relative border-l border-borde px-5 py-5 first:border-l-0 md:px-8 max-md:[&:nth-child(3)]:border-l-0 max-md:[&:nth-child(n+3)]:mt-8">
+            {/* Al pasar el mouse, la línea de la izquierda se pinta de morado de arriba a abajo */}
+            <span aria-hidden className="absolute -left-px top-0 h-full w-[2px] origin-top scale-y-0 rounded-full bg-ac transition-transform duration-500 ease-out group-hover:scale-y-100" />
             <p className="num font-display text-4xl font-bold tracking-[-0.04em] transition-transform duration-300 group-hover:-translate-y-0.5 md:text-5xl">
               <Contador valor={n.valor} sufijo={n.sufijo} sinAnimar={n.sinAnimar} />
             </p>
