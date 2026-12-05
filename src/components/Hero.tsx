@@ -300,11 +300,12 @@ const PROYECTOS_MURO = [
   { id: "lupac", n: "Lupac" }, { id: "manbal", n: "MANBAL" }, { id: "fana", n: "FANA" },
 ];
 
+/** Columna de altura fija: cada copia de la lista mide más que la columna, así nunca se ve un hueco al dar la vuelta. */
 function ColumnaP({ imgs, dur, sube, activo }: { imgs: string[]; dur: number; sube: boolean; activo: string | null }) {
   const reduce = useReducedMotion();
   const lista = [...imgs, ...imgs];
   return (
-    <div className="overflow-hidden">
+    <div className="h-[min(max(120vw,175vh),2600px)] overflow-hidden">
       <div className="flex flex-col gap-3" style={reduce ? undefined : { animation: `${sube ? "muro-sube" : "muro-baja"} ${dur}s linear infinite` }}>
         {lista.map((s, i) => {
           const suyo = !activo || s.includes(`/${activo}-`);
@@ -323,18 +324,18 @@ function MuroDenso() {
   const reduce = useReducedMotion();
   const [activo, setActivo] = useState<string | null>(null);
   const N = 14;
-  // 14 columnas angostas con 10 capturas cada una, sin repetir vecinas: el muro se ve lleno en pantallas anchas
-  const col = (n: number) => Array.from({ length: 10 }, (_, i) => MURO[(n * 5 + i * 8) % MURO.length]);
+  // 14 columnas angostas con 24 capturas cada una (aunque todas fueran de laptop, la copia mide más que la columna)
+  const col = (n: number) => Array.from({ length: 24 }, (_, i) => MURO[(n * 5 + i * 8) % MURO.length]);
   return (
     <div className="relative isolate min-h-[clamp(640px,94vh,940px)] overflow-hidden">
       <div aria-hidden className="absolute inset-0 -z-10 [perspective:1600px]">
         <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: activo ? 0.9 : 0.6 }} transition={{ duration: activo ? 0.4 : 1.4 }}
-          className="absolute left-1/2 top-1/2 grid w-[300vw] max-w-[4200px] gap-3 [transform:translate(-50%,-50%)_rotateX(32deg)_rotateZ(-16deg)] md:w-[190vw]"
+          className="absolute left-1/2 top-1/2 grid w-[300vw] max-w-[4200px] items-start gap-3 [transform:translate(-50%,-50%)_rotateX(24deg)_rotateZ(-16deg)] md:w-[190vw]"
           style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}>
           {Array.from({ length: N }, (_, n) => <ColumnaP key={n} imgs={col(n)} dur={60 + (n % 5) * 9} sube={n % 2 === 0} activo={activo} />)}
         </motion.div>
         {/* Viñeta: el centro queda limpio para el nombre, las orillas muestran el muro */}
-        <div className="absolute inset-0 transition-opacity duration-500" style={{ opacity: activo ? 0.55 : 1, background: "radial-gradient(ellipse 50% 40% at 50% 50%, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 60%, color-mix(in srgb, var(--bg) 18%, transparent) 100%)" }} />
+        <div className="absolute inset-0 transition-opacity duration-500" style={{ opacity: activo ? 0.55 : 1, background: "radial-gradient(ellipse 50% 40% at 50% 50%, color-mix(in srgb, var(--bg) 86%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 60%, color-mix(in srgb, var(--bg) 18%, transparent) 100%)" }} />
         {/* Halo morado detrás del nombre */}
         <div className="absolute left-1/2 top-[46%] h-[46vh] w-[70vw] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-[90px]" style={{ background: "radial-gradient(closest-side, var(--brillo), transparent)" }} />
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-bg to-transparent" />
@@ -352,7 +353,7 @@ function MuroDenso() {
             {PROYECTOS_MURO.map((p) => (
               <li key={p.id}>
                 <a href="#proyectos" onMouseEnter={() => setActivo(p.id)} onFocus={() => setActivo(p.id)} onBlur={() => setActivo(null)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 transition ${activo === p.id ? "border-ac text-ac" : "border-transparent text-tenue hover:text-tx"}`}>
+                  className={`inline-flex items-center gap-2 rounded-full border bg-bg/70 px-3 py-1.5 backdrop-blur transition ${activo === p.id ? "border-ac text-ac" : "border-borde/60 text-suave hover:text-tx"}`}>
                   <span className={`h-1.5 w-1.5 rounded-full transition ${activo === p.id ? "bg-ac" : "bg-borde"}`} />{p.n}
                 </a>
               </li>
