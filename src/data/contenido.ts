@@ -155,7 +155,7 @@ export const TEXTOS = {
     titulo: { es: "Libro de visitas", en: "Guestbook" },
     sub: { es: "¿Pasaste por aquí, trabajamos juntos o usaste algo que hice? Déjame una reseña. Las reviso antes de publicarlas.", en: "Stopped by, worked with me or used something I built? Leave a review. I check them before they're published." },
     califica: { es: "¿Cómo calificarías lo que viste?", en: "How would you rate what you saw?" },
-    promedio: { es: "de 5 · {n} reseñas", en: "out of 5 · {n} reviews" },
+    promedio: { es: "de 5, con {n} reseñas", en: "out of 5, from {n} reviews" },
     nombre: { es: "Tu nombre", en: "Your name" },
     rol: { es: "¿A qué te dedicas? (opcional)", en: "What do you do? (optional)" },
     mensaje: { es: "Tu mensaje", en: "Your message" },
