@@ -1,21 +1,102 @@
-import { useRef, type JSX } from "react";
-import { motion, useInView, useScroll, useTransform } from "motion/react";
-import { OTROS, PERFIL, PROYECTOS, TEXTOS, type Proyecto } from "../data/contenido";
+import { useEffect, useRef, useState, type JSX, type MouseEvent } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { CERTIFICADOS, OTROS, PERFIL, PROYECTOS, TEXTOS, type Proyecto } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { Contador, Encabezado, Revelar, ease } from "./efectos";
 import { IcoExterno, IcoPalomita } from "./iconos";
 
 /* ---------- Números ---------- */
+/** Cambia de elemento cada cierto tiempo mientras se ve (texto que sube y se reemplaza). */
+function useRotar(n: number, cada: number, activo: boolean) {
+  const [i, setI] = useState(0);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (!activo || reduce || n < 2) return;
+    const id = setInterval(() => setI((x) => (x + 1) % n), cada);
+    return () => clearInterval(id);
+  }, [activo, reduce, n, cada]);
+  return i;
+}
+
+function Rotador({ items, cada, activo, className = "" }: { items: string[]; cada: number; activo: boolean; className?: string }) {
+  const i = useRotar(items.length, cada, activo);
+  return (
+    <span className={`relative block h-[1.4em] overflow-hidden ${className}`}>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span key={i} initial={{ y: "100%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "-100%", opacity: 0 }}
+          transition={{ duration: 0.45, ease }} className="absolute inset-x-0 truncate">{items[i]}</motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+const CLIENTES = ["Minea Company", "Lupac Industrial", "Grupo MANBAL", "FANA"];
+const MINIS = ["brio-hoy", "systco-celular", "nexus-celular", "minea-celular", "lupac-celular", "brio-menu"].map((n) => `/img/muro/${n}.webp`);
+
+/** Detalle vivo debajo de cada número. */
+function Detalle({ i, visto }: { i: number; visto: boolean }) {
+  const reduce = useReducedMotion();
+  if (i === 0) return <Rotador items={CLIENTES} cada={2200} activo={visto} className="text-sm font-medium text-ac" />;
+  if (i === 1) {
+    // Línea de 2024 a hoy que se llena, con un punto que late en «hoy»
+    return (
+      <div className="pt-1.5">
+        <div className="relative h-[3px] rounded-full bg-borde">
+          <motion.div className="absolute inset-y-0 left-0 rounded-full bg-ac" initial={{ width: reduce ? "100%" : "0%" }} animate={{ width: visto ? "100%" : "0%" }} transition={{ duration: 1.6, ease }} />
+          <motion.span className="absolute -right-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-ac" animate={reduce || !visto ? undefined : { scale: [1, 1.6, 1], opacity: [1, 0.5, 1] }} transition={{ duration: 1.8, repeat: Infinity, delay: 1.6 }} />
+        </div>
+        <div className="mt-2 flex justify-between font-mono text-[10px] uppercase tracking-[0.12em] text-tenue"><span>2024</span><span>2025</span><span className="text-ac">Hoy</span></div>
+      </div>
+    );
+  }
+  if (i === 2) {
+    // Abanico de pantallas: se abre al aparecer y al pasar el mouse
+    return (
+      <div className="group/minis flex h-12 items-end pl-1">
+        {MINIS.map((src, k) => (
+          <motion.img key={src} src={src} alt="" loading="lazy" className="-ml-2 h-12 w-7 rounded-[5px] border border-borde object-cover object-top shadow-md transition-transform duration-300 group-hover/minis:-translate-y-1.5 group-hover/minis:ml-1"
+            initial={{ opacity: 0, y: 10, rotate: 0 }} animate={visto ? { opacity: 1, y: 0, rotate: (k - 2.5) * 5 } : undefined}
+            transition={{ delay: 0.3 + k * 0.08, duration: 0.5, ease }} style={{ transitionDelay: `${k * 25}ms` }} />
+        ))}
+      </div>
+    );
+  }
+  return <Rotador items={CERTIFICADOS.map((c) => c.n.replace("Certified ", "").replace(" (curso)", ""))} cada={2600} activo={visto} className="text-sm font-medium text-ac" />;
+}
+
 export function Numeros() {
   const t = useT();
+  const ref = useRef<HTMLElement>(null);
+  const visto = useInView(ref, { once: true, margin: "-80px" });
+  const reduce = useReducedMotion();
+  const [luz, setLuz] = useState({ x: -999, y: -999 });
+  // Una luz morada sigue al mouse y enciende las líneas que separan los números
+  const mover = (e: MouseEvent<HTMLElement>) => {
+    if (reduce) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setLuz({ x: e.clientX - r.left, y: e.clientY - r.top });
+  };
+  const etiquetas = [
+    { es: "empresas como clientes freelance", en: "companies as freelance clients" },
+    { es: "trabajando con clientes reales", en: "working with real clients" },
+    { es: "proyectos publicados en línea", en: "projects live online" },
+    { es: "certificaciones", en: "certifications" },
+  ];
   return (
-    <section className="mx-auto grid max-w-7xl grid-cols-2 gap-px overflow-hidden px-5 py-20 md:grid-cols-4 md:px-10">
-      {TEXTOS.numeros.map((n, i) => (
-        <Revelar key={i} delay={i * 0.08} className="border-l border-borde px-5 py-4 first:border-l-0 md:px-8">
-          <p className="num font-display text-4xl font-bold tracking-[-0.04em] md:text-5xl"><Contador valor={n.valor} sufijo={n.sufijo} sinAnimar={n.sinAnimar} /></p>
-          <p className="mt-2 text-sm text-suave">{t(n.t)}</p>
-        </Revelar>
-      ))}
+    <section ref={ref} onMouseMove={mover} onMouseLeave={() => setLuz({ x: -999, y: -999 })} className="relative mx-auto max-w-7xl px-5 py-20 md:px-10">
+      <div aria-hidden className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{ background: `radial-gradient(420px circle at ${luz.x}px ${luz.y}px, var(--brillo), transparent 70%)` }} />
+      <div className="relative grid grid-cols-2 md:grid-cols-4">
+        {TEXTOS.numeros.map((n, i) => (
+          <Revelar key={i} delay={i * 0.08} className="group relative border-l border-borde px-5 py-5 transition-colors first:border-l-0 hover:border-ac/60 md:px-8 max-md:[&:nth-child(3)]:border-l-0 max-md:[&:nth-child(n+3)]:mt-8">
+            <p className="num font-display text-4xl font-bold tracking-[-0.04em] transition-transform duration-300 group-hover:-translate-y-0.5 md:text-5xl">
+              <Contador valor={n.valor} sufijo={n.sufijo} sinAnimar={n.sinAnimar} />
+            </p>
+            <p className="mt-2 text-sm text-suave">{t(etiquetas[i] ?? n.t)}</p>
+            <div className="mt-4 min-h-12"><Detalle i={i} visto={visto} /></div>
+          </Revelar>
+        ))}
+      </div>
     </section>
   );
 }

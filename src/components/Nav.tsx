@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { TEXTOS } from "../data/contenido";
@@ -74,14 +74,25 @@ export default function Nav({ servicios = false }: { servicios?: boolean }) {
   const { idioma, setIdioma } = useEstado();
   const { scrollY } = useScroll();
   const [oculto, setOculto] = useState(false);
+  const arribaMouse = useRef(false); // el mouse está en la franja de arriba: el menú no se esconde
   const [arriba, setArriba] = useState(true);
   const [menu, setMenu] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setOculto(y > prev && y > 200 && !menu);
+    setOculto(y > prev && y > 200 && !menu && !arribaMouse.current);
     setArriba(y < 20);
   });
   useEffect(() => { document.body.style.overflow = menu ? "hidden" : ""; }, [menu]);
+  // Si el mouse se acerca a la parte de arriba, el menú aparece aunque estés a la mitad de la página
+  useEffect(() => {
+    if (matchMedia("(hover: none)").matches) return;
+    const cerca = (e: globalThis.MouseEvent) => {
+      if (e.clientY < 90) { arribaMouse.current = true; setOculto(false); }
+      else if (e.clientY > 150) arribaMouse.current = false;
+    };
+    window.addEventListener("mousemove", cerca, { passive: true });
+    return () => window.removeEventListener("mousemove", cerca);
+  }, []);
 
   const links = servicios
     ? [["#servicios", "Servicios"], ["#trabajos", "Trabajos"], ["#proceso", "Proceso"], ["#preguntas", "Preguntas"], ["#contacto", "Contacto"]]
