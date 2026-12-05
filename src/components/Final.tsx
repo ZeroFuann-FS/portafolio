@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type JSX } from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
-import { CERTIFICADOS, EXPERIENCIA, PERFIL, TEXTOS } from "../data/contenido";
+import { CERTIFICADOS, EXPERIENCIA, PERFIL, RECONOCIMIENTOS, TEXTOS } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { enviarComentario, enviarMensaje, leerComentarios, type Comentario } from "../lib/servicios-externos";
 import { IcoArriba, IcoCopiar, IcoCorreo, IcoDescargar, IcoEnviar, IcoExterno, IcoGitHub, IcoInstagram, IcoLinkedIn, IcoPalomita } from "./iconos";
@@ -142,23 +142,34 @@ export function ConIA() {
 export function Experiencia() {
   const t = useT();
   const { idioma } = useEstado();
+  const [ver, setVer] = useState<(typeof CERTIFICADOS)[number] | null>(null);
+  useEffect(() => {
+    if (!ver) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setVer(null); };
+    addEventListener("keydown", esc); return () => removeEventListener("keydown", esc);
+  }, [ver]);
   return (
     <section className="mx-auto max-w-7xl px-5 py-24 md:px-10">
       <Encabezado n="05" titulo={t(TEXTOS.experiencia.titulo)} />
       {/* Cada experiencia es un renglón abierto (sin acordeón): fecha, puesto, qué hice y con qué */}
+      {[true, false].map((actual) => {
+        const grupo = EXPERIENCIA.filter((e) => !!e.actual === actual);
+        if (!grupo.length) return null;
+        return (
+      <div key={String(actual)} className={actual ? "" : "mt-16"}>
+      {/* Separa lo que hago hoy de lo que ya terminé */}
+      <p className={`mb-4 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em] ${actual ? "text-ac" : "text-tenue"}`}>
+        {actual && <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ac opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ac" /></span>}
+        {actual ? (idioma === "es" ? "Lo que hago ahora" : "What I do now") : (idioma === "es" ? "Antes" : "Before")}
+      </p>
       <div className="border-t border-borde">
-        {EXPERIENCIA.map((e, i) => (
+        {grupo.map((e, i) => (
           <Revelar key={i} delay={i * 0.06}>
-            <article className="group relative grid gap-x-10 gap-y-5 border-b border-borde py-10 md:grid-cols-[180px_1fr] lg:grid-cols-[180px_1fr_1fr]">
+            <article className={`group relative grid gap-x-10 gap-y-5 border-b border-borde py-10 transition-opacity md:grid-cols-[180px_1fr] lg:grid-cols-[180px_1fr_1fr] ${actual ? "" : "opacity-60 hover:opacity-100"}`}>
               <span aria-hidden className="absolute -left-px top-0 hidden h-full w-[2px] origin-top scale-y-0 bg-ac transition-transform duration-500 ease-out group-hover:scale-y-100 md:block" />
               <div className="md:pl-5">
-                <p className="num font-mono text-[12px] uppercase tracking-[0.12em] text-tenue">{t(e.fecha)}</p>
-                {e.actual && (
-                  <p className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-ac">
-                    <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ac opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ac" /></span>
-                    {idioma === "es" ? "Ahora" : "Now"}
-                  </p>
-                )}
+                <p className={`num font-mono text-[12px] uppercase tracking-[0.12em] ${actual ? "text-tx" : "text-tenue"}`}>{t(e.fecha)}</p>
+                {!actual && <p className="mt-2 text-xs font-medium text-tenue">{idioma === "es" ? "Terminado" : "Finished"}</p>}
               </div>
               <div>
                 <h3 className="font-display text-2xl font-bold tracking-[-0.02em] md:text-3xl">{t(e.puesto)}</h3>
@@ -179,27 +190,70 @@ export function Experiencia() {
           </Revelar>
         ))}
       </div>
-
-      {/* Certificaciones: lista simple, cada una con su enlace para verificar */}
-      <Revelar><p className="mb-6 mt-20 font-mono text-[11px] uppercase tracking-[0.14em] text-ac">{t(TEXTOS.experiencia.certTitulo)}</p></Revelar>
-      <div className="border-t border-borde">
-        {CERTIFICADOS.map((c, i) => {
-          const Fila = c.url ? "a" : "div";
-          return (
-            <Revelar key={c.n} delay={i * 0.05}>
-              <Fila {...(c.url ? { href: c.url, target: "_blank", rel: "noreferrer" } : {})}
-                className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-b border-borde py-5 md:grid-cols-[180px_1fr_80px_120px]">
-                <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-tenue md:pl-5">{c.e}</span>
-                <span className="col-span-2 row-start-2 font-display text-lg font-bold tracking-[-0.01em] transition group-hover:translate-x-1 group-hover:text-ac md:col-span-1 md:row-start-auto md:text-xl">{c.n}</span>
-                <span className="num col-start-2 row-start-1 font-mono text-xs text-tenue md:col-start-auto md:row-start-auto">{c.f}</span>
-                <span className="col-span-2 inline-flex items-center gap-1 text-sm text-tenue transition group-hover:text-ac md:col-span-1 md:justify-end">
-                  {c.url ? <>{t(TEXTOS.experiencia.verificar)} <IcoExterno size={14} /></> : null}
-                </span>
-              </Fila>
-            </Revelar>
-          );
-        })}
       </div>
+        );
+      })}
+
+      {/* Certificaciones y cursos: cada renglón con su foto; al dar clic se abre en grande */}
+      <Revelar><p className="mb-6 mt-20 font-mono text-[11px] uppercase tracking-[0.14em] text-ac">{idioma === "es" ? "Certificaciones y cursos" : "Certifications and courses"}</p></Revelar>
+      <div className="border-t border-borde">
+        {CERTIFICADOS.map((c, i) => (
+          <Revelar key={c.n} delay={i * 0.04}>
+            <div className="group grid grid-cols-[64px_1fr_auto] items-center gap-x-5 border-b border-borde py-4 md:grid-cols-[64px_170px_1fr_60px_120px]">
+              {c.img ? (
+                <button onClick={() => setVer(c)} aria-label={`${idioma === "es" ? "Ver certificado" : "See certificate"} ${c.n}`} className="h-12 w-16 overflow-hidden rounded-md border border-borde bg-white transition duration-300 hover:-translate-y-0.5 hover:border-ac">
+                  <img src={c.img} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+                </button>
+              ) : <span className="grid h-12 w-16 place-items-center rounded-md border border-borde bg-tarjeta">{c.e === "Anthropic" ? <img src="/stack/claude.svg" alt="" className="h-6 w-6" /> : null}</span>}
+              <span className="hidden font-mono text-[12px] uppercase tracking-[0.12em] text-tenue md:block">{c.e}</span>
+              <span className="min-w-0">
+                <span className="block font-display text-lg font-bold tracking-[-0.01em] md:text-xl">{c.n}</span>
+                <span className="mt-0.5 flex gap-3 text-xs text-tenue md:hidden"><span>{c.e}</span><span>{c.f}</span></span>
+                {c.curso && <span className="mt-1 inline-block text-xs text-tenue">{idioma === "es" ? "Curso" : "Course"}</span>}
+              </span>
+              <span className="num hidden font-mono text-xs text-tenue md:block">{c.f}</span>
+              <span className="flex flex-col items-end gap-1 text-sm">
+                {c.img && <button onClick={() => setVer(c)} className="text-tenue transition hover:text-ac">{idioma === "es" ? "Ver" : "View"}</button>}
+                {c.url && <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-tenue transition hover:text-ac">{t(TEXTOS.experiencia.verificar)} <IcoExterno size={13} /></a>}
+              </span>
+            </div>
+          </Revelar>
+        ))}
+      </div>
+
+      <Revelar><p className="mb-6 mt-16 font-mono text-[11px] uppercase tracking-[0.14em] text-ac">{idioma === "es" ? "Reconocimientos" : "Recognition"}</p></Revelar>
+      <div className="border-t border-borde">
+        {RECONOCIMIENTOS.map((r, i) => (
+          <Revelar key={i} delay={i * 0.05}>
+            <div className="grid grid-cols-[1fr_auto] gap-x-6 border-b border-borde py-5 md:grid-cols-[1fr_60px]">
+              <span>
+                <span className="block font-display text-lg font-bold tracking-[-0.01em] md:text-xl">{t(r.n)}</span>
+                <span className="mt-1 block text-sm text-tenue">{t(r.e)}</span>
+              </span>
+              <span className="num font-mono text-xs text-tenue">{r.f}</span>
+            </div>
+          </Revelar>
+        ))}
+      </div>
+
+      {/* Visor del certificado */}
+      <AnimatePresence>
+        {ver?.img && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setVer(null)}
+            className="fixed inset-0 z-[80] grid place-items-center bg-black/80 p-5 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={ver.n}>
+            <motion.div initial={{ scale: 0.96, y: 10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96 }} onClick={(e) => e.stopPropagation()} className="w-full max-w-3xl">
+              <img src={ver.img} alt={`${ver.n}, ${ver.e}`} className="max-h-[78vh] w-full rounded-lg bg-white object-contain" />
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-white/80">
+                <span><span className="font-semibold text-white">{ver.n}</span> <span className="ml-3">{ver.e}</span> <span className="ml-3">{ver.f}</span></span>
+                <span className="flex items-center gap-5">
+                  {ver.url && <a href={ver.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white">{t(TEXTOS.experiencia.verificar)} <IcoExterno size={13} /></a>}
+                  <button onClick={() => setVer(null)} className="font-semibold text-white">{idioma === "es" ? "Cerrar" : "Close"}</button>
+                </span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

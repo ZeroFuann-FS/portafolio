@@ -16,7 +16,7 @@ export const PERFIL = {
   github: "https://github.com/ZeroFuann-FS",
   instagram: "https://www.instagram.com/zerofuann.dev/",
   cv: "/cv/CV-Jose-Juan-Juarez-Martinez.pdf",
-  ubicacion: "Misantla, Veracruz · MX",
+  ubicacion: "México",
 };
 
 export const TEXTOS = {
@@ -404,12 +404,22 @@ export const EXPERIENCIA = [
   },
 ];
 
-export const CERTIFICADOS = [
-  { n: "Certified Pega Business Architect", e: "Pegasystems", f: "2025" },
+/** Certificaciones y cursos. `img` = foto del certificado (sin metadatos) que se abre en grande; `url` = enlace oficial para verificar. */
+export const CERTIFICADOS: { n: string; e: string; f: string; url?: string; img?: string; curso?: boolean }[] = [
+  { n: "Certified Pega Business Architect", e: "Pegasystems", f: "2025", img: "/img/certificados/pega.webp" },
   { n: "Claude Code 101", e: "Anthropic", f: "2026", url: "https://verify.skilljar.com/c/c9y7v4ffoudj" },
   { n: "Claude Platform 101", e: "Anthropic", f: "2026", url: "https://verify.skilljar.com/c/fgozju7db5yq" },
   { n: "Claude 101", e: "Anthropic", f: "2026", url: "https://verify.skilljar.com/c/6pm7bappna2d" },
-  { n: "HCIA-IoT V3.0 (curso)", e: "Huawei", f: "2026" },
+  { n: "HCIA-IoT V3.0", e: "Huawei", f: "2026", img: "/img/certificados/huawei-hcia-iot.webp", curso: true },
+  { n: "Overview of IoT Technologies", e: "Huawei", f: "2026", img: "/img/certificados/huawei-iot.webp", curso: true },
+  { n: "Fundamentos de las redes inalámbricas", e: "TecNM", f: "2025", img: "/img/certificados/tecnm-redes.webp", url: "https://mooc.tecnm.mx/certificates/7ccdb7788e434ad4987e99b5a72b1e68", curso: true },
+  { n: "Introducción a las Tecnologías Emergentes", e: "Emtech y Santander", f: "2024", img: "/img/certificados/emtech-tecnologias-emergentes.webp", curso: true },
+];
+
+/** Reconocimientos con SystCo IA (sin imagen: las constancias traen nombres de otras personas). */
+export const RECONOCIMIENTOS: { n: T; e: T; f: string }[] = [
+  { n: { es: "InnovaTecNM 2026, etapa local, con SystCo IA", en: "InnovaTecNM 2026, local stage, with SystCo AI" }, e: { es: "Cumbre Nacional de Desarrollo Tecnológico, Investigación e Innovación", en: "National Summit of Technological Development, Research and Innovation" }, f: "2026" },
+  { n: { es: "Póster científico de SystCo IA", en: "SystCo AI scientific poster" }, e: { es: "1er Coloquio Internacional Multidisciplinario de Posgrado e Investigación", en: "1st International Multidisciplinary Graduate and Research Colloquium" }, f: "2025" },
 ];
 
 export const tr = (t: T, i: Idioma) => t[i];

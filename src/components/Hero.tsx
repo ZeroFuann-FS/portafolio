@@ -114,7 +114,7 @@ function EncabezadoLimpio() {
   const partes = (txt: string) => txt.split(" · ").map((x) => x.charAt(0).toUpperCase() + x.slice(1));
   return (
     <motion.div {...entra(reduce, 0.1)} className="relative z-30 flex flex-wrap justify-between gap-x-10 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">
-      <p className="flex flex-wrap gap-x-6"><span>{PERFIL.alias}</span><span>{PERFIL.ubicacion.replace(" · ", ", ")}</span></p>
+      <p className="flex flex-wrap gap-x-6"><span>{PERFIL.alias}</span><span>{PERFIL.ubicacion}</span></p>
       <p className="flex flex-wrap gap-x-6">{partes(t(TEXTOS.hero.estado)).map((x) => <span key={x}>{x}</span>)}</p>
     </motion.div>
   );

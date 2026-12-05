@@ -61,7 +61,7 @@ function Detalle({ i, visto }: { i: number; visto: boolean }) {
       </div>
     );
   }
-  return <Rotador items={CERTIFICADOS.map((c) => c.n.replace("Certified ", "").replace(" (curso)", ""))} cada={2600} activo={visto} className="text-sm font-medium text-ac" />;
+  return <Rotador items={CERTIFICADOS.filter((c) => !c.curso || c.n.startsWith("HCIA")).map((c) => c.n.replace("Certified ", ""))} cada={2600} activo={visto} className="text-sm font-medium text-ac" />;
 }
 
 export function Numeros() {
@@ -95,7 +95,6 @@ export function Numeros() {
 
 /* ---------- Sobre mí ---------- */
 const DATOS = [
-  { k: { es: "Base", en: "Based in" }, v: { es: "Misantla, Veracruz", en: "Misantla, Veracruz" } },
   { k: { es: "Ahora", en: "Now" }, v: { es: "Residencia en ingeniería de software", en: "Software engineering residency" } },
   { k: { es: "Idiomas", en: "Languages" }, v: { es: "Español e inglés (aprendiendo)", en: "Spanish and English (learning)" } },
   { k: { es: "Fuera del código", en: "Off the clock" }, v: { es: "Gym y finanzas personales", en: "Gym and personal finance" } },
