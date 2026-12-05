@@ -1,13 +1,11 @@
-/* Stack: pestañas por categoría + mosaico + panel de detalle con nivel honesto. */
+/* Stack: un renglón por nivel (de lo que más uso a lo que estudio), filtro por categoría y una franja con el detalle. */
 import { useState, type JSX } from "react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { PROYECTOS, STACK, TEXTOS, type CategoriaStack, type Tecnologia } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { Encabezado, Revelar } from "./efectos";
 import { IcoFlecha } from "./iconos";
 
-/** En celular se ven las primeras; el resto con "Ver todas". */
-const EN_CELULAR = 12;
 
 const CATEGORIAS: { id: "todo" | CategoriaStack; t: Record<"es" | "en", string> }[] = [
   { id: "todo", t: { es: "Todo", en: "All" } },
@@ -22,7 +20,6 @@ const NIVEL = {
   es: ["Lo que más uso", "Uso frecuente", "Lo he usado", "Estudiándolo ahora"],
   en: ["My core stack", "Use often", "Have used", "Studying it now"],
 };
-const ANCHO = ["92%", "70%", "45%", "30%"];
 
 /* Íconos sencillos para lo que no tiene logo oficial */
 const SIMBOLOS: Record<string, JSX.Element> = {
@@ -56,81 +53,80 @@ export default function Stack() {
   const { idioma } = useEstado();
   const [cat, setCat] = useState<"todo" | CategoriaStack>("todo");
   const [sel, setSel] = useState<Tecnologia>(STACK.find((s) => s.id === "react")!);
-  const [todas, setTodas] = useState(false);
-  const lista = STACK.filter((s) => cat === "todo" || s.cat === cat);
   const usados = proyectosDe(sel);
+  const enCat = (s: Tecnologia) => cat === "todo" || s.cat === cat;
 
   return (
     <section id="stack" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 md:px-10">
       <Encabezado n="03" titulo={t(TEXTOS.stack.titulo)} sub={t(TEXTOS.stack.sub)} />
 
-      <LayoutGroup>
-        <div className="mb-8 flex flex-wrap gap-2">
-          {CATEGORIAS.map((c) => {
-            const n = c.id === "todo" ? STACK.length : STACK.filter((s) => s.cat === c.id).length;
-            return (
-              <button key={c.id} onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className="relative rounded-full px-4 py-2 text-sm font-medium">
-                {cat === c.id && <motion.span layoutId="pestana" className="absolute inset-0 rounded-full bg-ac-fuerte" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
-                <span className={`relative ${cat === c.id ? "text-white" : "text-suave hover:text-tx"}`}>{c.t[idioma]} <span className="num opacity-60">{n}</span></span>
-              </button>
-            );
-          })}
-        </div>
-      </LayoutGroup>
-
-      <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
-        <motion.div layout className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6">
-          <AnimatePresence mode="popLayout">
-            {lista.map((s, i) => {
-              const on = sel.id === s.id;
-              const escondida = !todas && i >= EN_CELULAR;
-              return (
-                <motion.button layout key={s.id} onClick={() => setSel(s)} onMouseEnter={() => setSel(s)}
-                  initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }} transition={{ duration: 0.3, delay: Math.min(i, 12) * 0.02 }}
-                  className={`group relative flex aspect-square flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border bg-tarjeta transition-colors ${on ? "border-ac" : "border-borde hover:border-ac/60"} ${escondida ? "max-lg:hidden" : ""}`}>
-                  {on && <motion.span layoutId="brillo-stack" className="absolute inset-0 bg-chip" />}
-                  <span className="relative transition duration-300 group-hover:-translate-y-1 group-hover:scale-110"><Icono s={s} /></span>
-                  <span className="relative line-clamp-2 px-1.5 text-center text-xs leading-tight text-suave">{s.n}</span>
-                  {s.nivel === 0 && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-ac" />}
-                  {s.nivel === 3 && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full border border-ac" title={idioma === "es" ? "Estudiándolo" : "Learning"} />}
-                </motion.button>
-              );
-            })}
-          </AnimatePresence>
-          {!todas && lista.length > EN_CELULAR && (
-            <button onClick={() => setTodas(true)} className="col-span-full rounded-2xl border border-dashed border-borde py-3.5 text-sm font-semibold text-suave transition hover:border-ac hover:text-tx active:scale-[0.98] lg:hidden">
-              {idioma === "es" ? `Ver todas (${lista.length})` : `See all (${lista.length})`}
+      {/* Filtro: texto con subrayado; lo que no es de la categoría se apaga, no desaparece */}
+      <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-medium md:gap-x-0">
+        {CATEGORIAS.map((c, i) => (
+          <span key={c.id} className="flex items-center">
+            {i > 0 && <span aria-hidden className="mx-3 hidden text-tenue/60 md:inline">/</span>}
+            <button onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className={`relative py-1 transition ${cat === c.id ? "text-ac" : "text-suave hover:text-tx"}`}>
+              {c.t[idioma]}
+              <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-ac transition-transform duration-300 ${cat === c.id ? "scale-x-100" : "scale-x-0"}`} />
             </button>
-          )}
-        </motion.div>
+          </span>
+        ))}
+      </div>
 
-        <Revelar>
-          <div className="sticky top-24 overflow-hidden rounded-card border border-borde bg-tarjeta p-7">
-            <AnimatePresence mode="wait">
-              <motion.div key={sel.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }}>
-                <div className="flex items-center gap-4">
-                  <Icono s={sel} size={56} />
-                  <div>
-                    <p className="lab">{NIVEL[idioma][sel.nivel]}</p>
-                    <h3 className="font-display text-2xl font-bold tracking-[-0.03em]">{sel.n}</h3>
-                  </div>
+      {/* Un renglón por nivel: así se lee de un vistazo qué domino y qué estoy aprendiendo */}
+      <div className="border-t border-borde">
+        {NIVEL[idioma].map((nombreNivel, nivel) => {
+          const fila = STACK.filter((s) => s.nivel === nivel);
+          if (!fila.length) return null;
+          return (
+            <Revelar key={nivel} delay={nivel * 0.06}>
+              <div className="grid gap-x-10 gap-y-4 border-b border-borde py-7 md:grid-cols-[200px_1fr]">
+                <div className="flex items-baseline gap-3 md:block">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ac">{String(nivel + 1).padStart(2, "0")}</p>
+                  <p className="font-display text-lg font-bold tracking-[-0.02em] md:mt-1.5">{nombreNivel}</p>
                 </div>
-                <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-linea">
-                  <motion.div className={`h-full rounded-full bg-ac ${sel.nivel === 3 ? "opacity-50" : ""}`} initial={{ width: 0 }} animate={{ width: ANCHO[sel.nivel] }} transition={{ duration: 0.8, ease: "easeOut" }} />
+                <div className="flex flex-wrap gap-x-6 gap-y-4">
+                  {fila.map((s) => {
+                    const on = sel.id === s.id;
+                    const apagado = !enCat(s);
+                    return (
+                      <button key={s.id} onClick={() => setSel(s)} onMouseEnter={() => setSel(s)} onFocus={() => setSel(s)}
+                        className={`group inline-flex items-center gap-2.5 transition duration-300 ${apagado ? "opacity-20" : "opacity-100"}`}>
+                        <span className={`transition duration-300 group-hover:-translate-y-1 ${on ? "-translate-y-1" : ""} ${nivel === 3 ? "opacity-70" : ""}`}><Icono s={s} size={30} /></span>
+                        <span className={`relative text-[15px] transition ${on ? "text-ac" : "text-suave group-hover:text-tx"}`}>
+                          {s.n}
+                          <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-ac transition-transform duration-300 ${on ? "scale-x-100" : "scale-x-0"}`} />
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="mt-6 text-xl leading-snug">{t(sel.uso)}</p>
-                {usados.length > 0 && (
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {usados.map((p) => <a key={p.id} href="#proyectos" className="group inline-flex items-center gap-1 rounded-full border border-borde px-3 py-1 text-sm text-suave transition hover:border-ac hover:text-tx">{p.nombre} <IcoFlecha size={13} className="transition group-hover:translate-x-0.5" /></a>)}
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-            <div className="mt-8 grid grid-cols-2 gap-2 border-t border-linea pt-4 text-xs text-tenue">
-              {NIVEL[idioma].map((l, i) => <span key={l} className="flex items-center gap-2"><span className="h-1.5 rounded-full bg-ac" style={{ width: [18, 14, 9, 6][i], opacity: i === 3 ? 0.5 : 1 }} />{l}</span>)}
+              </div>
+            </Revelar>
+          );
+        })}
+      </div>
+
+      {/* Detalle de la tecnología elegida: una franja, sin tarjeta */}
+      <div className="mt-8 min-h-[92px]">
+        <AnimatePresence mode="wait">
+          <motion.div key={sel.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}
+            className="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
+            <div className="flex shrink-0 items-center gap-4">
+              <Icono s={sel} size={48} />
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">{NIVEL[idioma][sel.nivel]}</p>
+                <h3 className="font-display text-2xl font-bold tracking-[-0.03em]">{sel.n}</h3>
+              </div>
             </div>
-          </div>
-        </Revelar>
+            <p className="text-lg leading-snug text-suave md:max-w-[52ch]">{t(sel.uso)}</p>
+            {usados.length > 0 && (
+              <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm md:ml-auto">
+                {usados.map((p) => <a key={p.id} href="#proyectos" className="group inline-flex items-center gap-1 text-tx underline decoration-borde underline-offset-[6px] transition hover:decoration-ac">{p.nombre} <IcoFlecha size={13} className="transition group-hover:translate-x-0.5" /></a>)}
+              </p>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );
