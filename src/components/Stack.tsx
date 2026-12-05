@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { PROYECTOS, STACK, TEXTOS, type CategoriaStack, type Tecnologia } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { Encabezado, Revelar } from "./efectos";
-import { IcoFlecha } from "./iconos";
 
 
 const CATEGORIAS: { id: "todo" | CategoriaStack; t: Record<"es" | "en", string> }[] = [
@@ -48,16 +47,31 @@ const proyectosDe = (s: Tecnologia) => {
   return PROYECTOS.filter((p) => p.tec.some((x) => x.toLowerCase().startsWith(clave)));
 };
 
+/** Globito con el detalle, pegado a la tecnología: se ve justo donde está el mouse, sin mover nada de lugar. */
+function Globo({ s, derecha }: { s: Tecnologia; derecha: boolean }) {
+  const t = useT();
+  const { idioma } = useEstado();
+  const usados = proyectosDe(s);
+  return (
+    <motion.div role="tooltip" initial={{ opacity: 0, y: 6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.18 }}
+      className={`pointer-events-none absolute top-full z-30 mt-3 w-[min(320px,80vw)] rounded-xl border border-borde bg-bg2/95 p-4 text-left shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] backdrop-blur ${derecha ? "right-0" : "left-0"}`}>
+      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ac">{NIVEL[idioma][s.nivel]}</p>
+      <p className="mt-1.5 text-[15px] leading-snug text-tx">{t(s.uso)}</p>
+      {usados.length > 0 && <p className="mt-2.5 flex flex-wrap gap-x-3 text-[13px] text-suave">{usados.map((p) => <span key={p.id}>{p.nombre}</span>)}</p>}
+    </motion.div>
+  );
+}
+
 export default function Stack() {
   const t = useT();
   const { idioma } = useEstado();
   const [cat, setCat] = useState<"todo" | CategoriaStack>("todo");
-  const [sel, setSel] = useState<Tecnologia>(STACK.find((s) => s.id === "react")!);
-  const usados = proyectosDe(sel);
+  const [sel, setSel] = useState<{ id: string; derecha: boolean } | null>(null);
   const enCat = (s: Tecnologia) => cat === "todo" || s.cat === cat;
+  const abrir = (id: string, el: HTMLElement) => setSel({ id, derecha: el.getBoundingClientRect().left > innerWidth * 0.62 });
 
   return (
-    <section id="stack" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 md:px-10">
+    <section id="stack" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 md:px-10" onMouseLeave={() => setSel(null)}>
       <Encabezado n="03" titulo={t(TEXTOS.stack.titulo)} sub={t(TEXTOS.stack.sub)} />
 
       {/* Filtro: texto con subrayado; lo que no es de la categoría se apaga, no desaparece */}
@@ -65,7 +79,7 @@ export default function Stack() {
         {CATEGORIAS.map((c, i) => (
           <span key={c.id} className="flex items-center">
             {i > 0 && <span aria-hidden className="mx-3 hidden text-tenue/60 md:inline">/</span>}
-            <button onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className={`relative py-1 transition ${cat === c.id ? "text-ac" : "text-suave hover:text-tx"}`}>
+            <button onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className={`relative rounded py-1 outline-none transition focus-visible:ring-2 focus-visible:ring-ac ${cat === c.id ? "text-ac" : "text-suave hover:text-tx"}`}>
               {c.t[idioma]}
               <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-ac transition-transform duration-300 ${cat === c.id ? "scale-x-100" : "scale-x-0"}`} />
             </button>
@@ -87,17 +101,22 @@ export default function Stack() {
                 </div>
                 <div className="flex flex-wrap gap-x-6 gap-y-4">
                   {fila.map((s) => {
-                    const on = sel.id === s.id;
+                    const on = sel?.id === s.id;
                     const apagado = !enCat(s);
                     return (
-                      <button key={s.id} onClick={() => setSel(s)} onMouseEnter={() => setSel(s)} onFocus={() => setSel(s)}
-                        className={`group inline-flex items-center gap-2.5 transition duration-300 ${apagado ? "opacity-20" : "opacity-100"}`}>
-                        <span className={`transition duration-300 group-hover:-translate-y-1 ${on ? "-translate-y-1" : ""} ${nivel === 3 ? "opacity-70" : ""}`}><Icono s={s} size={30} /></span>
-                        <span className={`relative text-[15px] transition ${on ? "text-ac" : "text-suave group-hover:text-tx"}`}>
-                          {s.n}
-                          <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-ac transition-transform duration-300 ${on ? "scale-x-100" : "scale-x-0"}`} />
-                        </span>
-                      </button>
+                      <span key={s.id} className="relative">
+                        <button onMouseEnter={(e) => abrir(s.id, e.currentTarget)} onMouseLeave={() => setSel(null)}
+                          onFocus={(e) => abrir(s.id, e.currentTarget)} onBlur={() => setSel(null)}
+                          onClick={(e) => (on ? setSel(null) : abrir(s.id, e.currentTarget))} aria-expanded={on}
+                          className={`group inline-flex items-center gap-2.5 rounded-md outline-none transition duration-300 focus-visible:ring-2 focus-visible:ring-ac ${apagado ? "opacity-20" : "opacity-100"}`}>
+                          <span className={`transition duration-300 group-hover:-translate-y-1 ${on ? "-translate-y-1" : ""} ${nivel === 3 ? "opacity-70" : ""}`}><Icono s={s} size={30} /></span>
+                          <span className={`relative text-[15px] transition ${on ? "text-ac" : "text-suave group-hover:text-tx"}`}>
+                            {s.n}
+                            <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-ac transition-transform duration-300 ${on ? "scale-x-100" : "scale-x-0"}`} />
+                          </span>
+                        </button>
+                        <AnimatePresence>{on && sel && <Globo s={s} derecha={sel.derecha} />}</AnimatePresence>
+                      </span>
                     );
                   })}
                 </div>
@@ -105,28 +124,6 @@ export default function Stack() {
             </Revelar>
           );
         })}
-      </div>
-
-      {/* Detalle de la tecnología elegida: una franja, sin tarjeta */}
-      <div className="mt-8 min-h-[92px]">
-        <AnimatePresence mode="wait">
-          <motion.div key={sel.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}
-            className="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
-            <div className="flex shrink-0 items-center gap-4">
-              <Icono s={sel} size={48} />
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">{NIVEL[idioma][sel.nivel]}</p>
-                <h3 className="font-display text-2xl font-bold tracking-[-0.03em]">{sel.n}</h3>
-              </div>
-            </div>
-            <p className="text-lg leading-snug text-suave md:max-w-[52ch]">{t(sel.uso)}</p>
-            {usados.length > 0 && (
-              <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm md:ml-auto">
-                {usados.map((p) => <a key={p.id} href="#proyectos" className="group inline-flex items-center gap-1 text-tx underline decoration-borde underline-offset-[6px] transition hover:decoration-ac">{p.nombre} <IcoFlecha size={13} className="transition group-hover:translate-x-0.5" /></a>)}
-              </p>
-            )}
-          </motion.div>
-        </AnimatePresence>
       </div>
     </section>
   );
