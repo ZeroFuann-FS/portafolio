@@ -320,6 +320,21 @@ function ColumnaP({ imgs, dur, sube, activo }: { imgs: string[]; dur: number; su
   );
 }
 
+/** Botones principales: uno lleno (proyectos) y uno con borde (CV), grandes y claros. */
+function BotonesFuertes() {
+  const t = useT();
+  return (
+    <div className="flex flex-col items-center gap-3 sm:flex-row">
+      <a href="#proyectos" className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-ac-fuerte px-7 text-[15px] font-semibold text-white shadow-[0_10px_40px_-10px_var(--ac)] transition hover:-translate-y-0.5 hover:brightness-110">
+        {t(TEXTOS.hero.verProyectos)} <IcoFlecha size={17} className="transition group-hover:translate-x-1" />
+      </a>
+      <a href={PERFIL.cv} download className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-tx/25 bg-bg/60 px-7 text-[15px] font-semibold text-tx backdrop-blur transition hover:-translate-y-0.5 hover:border-tx/60">
+        {t(TEXTOS.hero.cv)} <IcoDescargar size={17} className="transition group-hover:translate-y-0.5" />
+      </a>
+    </div>
+  );
+}
+
 function MuroDenso() {
   const reduce = useReducedMotion();
   const [activo, setActivo] = useState<string | null>(null);
@@ -342,19 +357,20 @@ function MuroDenso() {
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
       </div>
       <div className="mx-auto flex min-h-[clamp(640px,94vh,940px)] max-w-7xl flex-col px-5 pt-6 md:px-10">
-        <Encabezado />
         <div className="my-auto flex flex-col items-center py-14 text-center">
           <NombreVivo />
           <motion.div {...entra(reduce, 0.55)}><Frase className="mt-7 max-w-[24ch] text-[clamp(1.5rem,2.6vw,2.3rem)]" /></motion.div>
-          <motion.div {...entra(reduce, 0.75)} className="mt-9 flex justify-center"><Enlaces /></motion.div>
+          <motion.div {...entra(reduce, 0.75)} className="mt-10 flex justify-center"><BotonesFuertes /></motion.div>
           {/* Al pasar por un proyecto se encienden sus pantallas en el muro */}
           <motion.ul {...entra(reduce, 0.95)} onMouseLeave={() => setActivo(null)}
-            className="mt-10 flex max-w-[44rem] flex-wrap justify-center gap-x-1 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em]">
-            {PROYECTOS_MURO.map((p) => (
-              <li key={p.id}>
+            className="mt-12 flex max-w-[46rem] flex-wrap items-center justify-center gap-y-2 text-[15px] font-medium">
+            {PROYECTOS_MURO.map((p, i) => (
+              <li key={p.id} className="flex items-center">
+                {i > 0 && <span aria-hidden className="mx-3 text-tenue/60">/</span>}
                 <a href="#proyectos" onMouseEnter={() => setActivo(p.id)} onFocus={() => setActivo(p.id)} onBlur={() => setActivo(null)}
-                  className={`inline-flex items-center gap-2 rounded-full border bg-bg/70 px-3 py-1.5 backdrop-blur transition ${activo === p.id ? "border-ac text-ac" : "border-borde/60 text-suave hover:text-tx"}`}>
-                  <span className={`h-1.5 w-1.5 rounded-full transition ${activo === p.id ? "bg-ac" : "bg-borde"}`} />{p.n}
+                  className={`relative py-1 transition ${activo === p.id ? "text-ac" : "text-suave hover:text-tx"}`}>
+                  {p.n}
+                  <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-ac transition-transform duration-300 ${activo === p.id ? "scale-x-100" : "scale-x-0"}`} />
                 </a>
               </li>
             ))}

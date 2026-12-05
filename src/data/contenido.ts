@@ -24,6 +24,7 @@ export const TEXTOS = {
     sobreMi: { es: "Sobre mí", en: "About" },
     stack: { es: "Stack", en: "Stack" },
     servicios: { es: "Servicios", en: "Services" },
+    freelance: { es: "Freelance", en: "Freelance" },
     contacto: { es: "Contacto", en: "Contact" },
   },
   hero: {

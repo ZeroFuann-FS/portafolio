@@ -78,7 +78,9 @@ export default function Nav({ servicios = false }: { servicios?: boolean }) {
 
   const links = servicios
     ? [["#servicios", "Servicios"], ["#trabajos", "Trabajos"], ["#proceso", "Proceso"], ["#preguntas", "Preguntas"], ["#contacto", "Contacto"]]
-    : [["#proyectos", t(TEXTOS.nav.proyectos)], ["#sobre-mi", t(TEXTOS.nav.sobreMi)], ["#stack", t(TEXTOS.nav.stack)], ["/servicios", t(TEXTOS.nav.servicios)], ["#contacto", t(TEXTOS.nav.contacto)]];
+    : [["#proyectos", t(TEXTOS.nav.proyectos)], ["#sobre-mi", t(TEXTOS.nav.sobreMi)], ["#stack", t(TEXTOS.nav.stack)], ["#contacto", t(TEXTOS.nav.contacto)]];
+  // La otra página (freelance ↔ portafolio) va aparte del menú de secciones, como botón a la derecha
+  const otra = servicios ? { h: "/", l: "Portafolio" } : { h: "/servicios", l: t(TEXTOS.nav.freelance) };
 
   return (
     <motion.header animate={{ y: oculto ? -90 : 0 }} transition={{ duration: 0.35 }}
@@ -90,9 +92,13 @@ export default function Nav({ servicios = false }: { servicios?: boolean }) {
         </div>
         <ul className="hidden items-center gap-8 text-sm font-medium text-suave md:flex">
           {links.map(([h, l]) => <li key={h}><a href={h} className="transition hover:text-tx">{l}</a></li>)}
-          {servicios && <li><a href="/" className="text-ac hover:underline">Portafolio</a></li>}
         </ul>
         <div className="flex items-center gap-2">
+          <a href={otra.h} className="group mr-1 hidden h-9 items-center gap-1.5 rounded-full border border-ac/50 px-3.5 text-xs font-semibold text-ac transition hover:border-ac-fuerte hover:bg-ac-fuerte hover:text-white md:inline-flex">
+            {servicios && <span aria-hidden className="transition group-hover:-translate-x-0.5">←</span>}
+            {otra.l}
+            {!servicios && <span aria-hidden className="transition group-hover:translate-x-0.5">→</span>}
+          </a>
           {!servicios && (
             <button onClick={() => setIdioma(idioma === "es" ? "en" : "es")} className="h-9 rounded-full border border-borde px-3 text-xs font-semibold text-suave transition hover:text-tx" aria-label="Cambiar idioma">
               <span className={idioma === "es" ? "text-tx" : ""}>ES</span> / <span className={idioma === "en" ? "text-tx" : ""}>EN</span>
@@ -112,7 +118,7 @@ export default function Nav({ servicios = false }: { servicios?: boolean }) {
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
             className="fixed inset-x-0 top-[68px] bottom-0 bg-bg px-6 pt-8 md:hidden">
             <ul className="space-y-6">
-              {[...links, ...(servicios ? [["/", "Portafolio"]] : [])].map(([h, l], i) => (
+              {[...links, [otra.h, otra.l]].map(([h, l], i) => (
                 <motion.li key={h} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
                   <a href={h} onClick={() => setMenu(false)} className="font-display text-3xl font-bold">{l}</a>
                 </motion.li>
