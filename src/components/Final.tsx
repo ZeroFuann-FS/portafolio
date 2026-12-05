@@ -98,7 +98,7 @@ export function ConIA() {
       <div className="flex items-center justify-between border-b border-borde px-5 py-3 font-mono text-xs text-tenue">
         <span>brio / {archivo}</span><span className="text-ac">{String(paso + 1).padStart(2, "0")} / 04</span>
       </div>
-      <div className="min-h-[260px] p-5 font-mono text-[13px] leading-relaxed text-suave md:min-h-[300px] md:p-6 md:text-[14px]">
+      <div className="min-h-[300px] p-5 font-mono text-[13px] leading-relaxed text-suave md:min-h-[340px] md:p-6 md:text-[14px]">
         <AnimatePresence mode="wait">
           <motion.div key={paso} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
             <PantallaPaso paso={paso} />
