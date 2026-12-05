@@ -235,52 +235,91 @@ export function SobreMi() {
   );
 }
 
-/* ---------- Proyectos: uno por bloque, alternando lados, sin apilarse ---------- */
-function BloqueProyecto({ p, i }: { p: Proyecto; i: number }) {
-  const t = useT();
+/* ---------- Proyectos: a la izquierda la historia de cada uno, a la derecha una vista fija que cambia de proyecto ---------- */
+const sinPunto = (x: string) => x.split(" · ");
+
+/** Pantallas del proyecto: laptop + celular encima. */
+function Pantallas({ p, className = "" }: { p: Proyecto; className?: string }) {
   const { tema } = useEstado();
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const yMovil = useTransform(scrollYProgress, [0, 1], [50, -30]);
   const img = tema === "claro" && p.imgClaro ? p.imgClaro : p.img;
-  const derecha = i % 2 === 1;
   return (
-    <article ref={ref} className="grid items-center gap-10 border-t border-borde py-16 lg:grid-cols-2 lg:gap-16">
-      <Revelar className={derecha ? "lg:order-2" : ""}>
-        <div className="relative pb-10">
-          <motion.div className="overflow-hidden rounded-card border border-borde bg-bg2"
-            initial={{ clipPath: "inset(0 0 100% 0 round 20px)" }} whileInView={{ clipPath: "inset(0 0 0% 0 round 20px)" }}
-            viewport={{ once: true, margin: "-120px" }} transition={{ duration: 0.9, ease }}>
-            <div className="flex gap-1.5 border-b border-borde px-4 py-3">{[0, 1, 2].map((k) => <span key={k} className="h-2.5 w-2.5 rounded-full bg-borde" />)}</div>
-            <img src={img} alt={`${p.nombre} en computadora`} loading="lazy" className="w-full" />
-          </motion.div>
-          {p.movil && (
-            <motion.img style={{ y: yMovil }} src={p.movil} alt={`${p.nombre} en celular`} loading="lazy"
-              className={`absolute bottom-0 w-[24%] rounded-[18px] border-4 border-[#111] shadow-xl ${derecha ? "left-0 lg:-left-3" : "right-0 lg:-right-3"}`} />
-          )}
-        </div>
-      </Revelar>
-      <div>
-        <Revelar>
-          <p className="num text-sm text-tenue">{t(p.tipo)}{p.anio && ` · ${p.anio}`}</p>
-          <h3 className="mt-3 font-display text-4xl font-bold tracking-[-0.03em] md:text-5xl">{p.nombre}</h3>
-          {p.estado && <p className="mt-2 text-sm text-tenue">{t(p.estado)}</p>}
-        </Revelar>
-        <Revelar delay={0.08} className="mt-6 space-y-5">
-          <div><p className="lab !text-tenue">{t(TEXTOS.proyectos.problema)}</p><p className="mt-1.5 text-suave">{t(p.problema)}</p></div>
-          <div><p className="lab">{t(TEXTOS.proyectos.solucion)}</p><p className="mt-1.5 text-tx">{t(p.solucion)}</p></div>
-        </Revelar>
-        <Revelar delay={0.14}>
-          <ul className="mt-6 space-y-1.5">{p.logros.map((l, j) => <li key={j} className="flex gap-2 text-sm text-suave"><IcoPalomita size={16} className="mt-0.5 text-ac" />{t(l)}</li>)}</ul>
-          <div className="mt-6 flex flex-wrap gap-1.5">{p.tec.map((x) => <span key={x} className="rounded-full border border-borde px-2.5 py-1 font-mono text-[11px] text-suave">{x}</span>)}</div>
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] font-semibold">
-            {p.vivo && <a href={p.vivo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 rounded-xl bg-ac-fuerte px-5 py-3 text-white transition hover:brightness-110 active:scale-[0.97]">{t(TEXTOS.proyectos.verSitio)} <IcoExterno size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>}
-            {p.codigo && p.vitrina && <a href={p.codigo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 rounded-xl bg-ac-fuerte px-5 py-3 text-white transition hover:brightness-110 active:scale-[0.97]">{t(TEXTOS.proyectos.verVitrina)} <IcoExterno size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>}
-            {p.codigo && !p.vitrina && <a href={p.codigo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 text-suave transition hover:text-tx">{t(TEXTOS.proyectos.verCodigo)} <IcoExterno size={16} /></a>}
-          </div>
-        </Revelar>
+    <div className={`relative pb-8 ${className}`}>
+      <div className="overflow-hidden rounded-[14px] border border-borde bg-bg2 shadow-[0_40px_100px_-40px_rgba(0,0,0,0.7)]">
+        <img src={img} alt={`${p.nombre} en computadora`} loading="lazy" className="w-full" />
+      </div>
+      {p.movil && <img src={p.movil} alt={`${p.nombre} en celular`} loading="lazy" className="absolute -bottom-2 right-4 w-[23%] rounded-[16px] border-[3px] border-[#111] shadow-2xl" />}
+    </div>
+  );
+}
+
+function TextoProyecto({ p, i, total, activo, onVer }: { p: Proyecto; i: number; total: number; activo: boolean; onVer: (i: number) => void }) {
+  const t = useT();
+  const ref = useRef<HTMLElement>(null);
+  const centro = useInView(ref, { margin: "-45% 0px -45% 0px" });
+  useEffect(() => { if (centro) onVer(i); }, [centro, i, onVer]);
+  return (
+    <article ref={ref} className={`py-14 transition-opacity duration-500 lg:flex lg:min-h-[88vh] lg:flex-col lg:justify-center lg:py-0 ${activo ? "lg:opacity-100" : "lg:opacity-30"}`}>
+      <Pantallas p={p} className="mb-10 lg:hidden" />
+      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">
+        <span className="text-ac">{String(i + 1).padStart(2, "0")}</span> <span className="text-borde">/</span> {String(total).padStart(2, "0")}
+      </p>
+      <h3 className="mt-4 font-display text-5xl font-bold tracking-[-0.04em] md:text-6xl">{p.nombre}</h3>
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-tenue">
+        {sinPunto(t(p.tipo)).map((x) => <span key={x}>{x}</span>)}{p.anio && <span>{p.anio}</span>}
+      </p>
+      {p.estado && <p className="mt-2 text-sm text-tenue">{t(p.estado)}</p>}
+      <div className="mt-8 space-y-5">
+        <div><p className="font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">{t(TEXTOS.proyectos.problema)}</p><p className="mt-2 text-suave">{t(p.problema)}</p></div>
+        <div><p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ac">{t(TEXTOS.proyectos.solucion)}</p><p className="mt-2 text-[17px] text-tx">{t(p.solucion)}</p></div>
+      </div>
+      <ol className="mt-7 border-t border-dashed border-borde">
+        {p.logros.map((l, j) => (
+          <li key={j} className="flex gap-4 border-b border-dashed border-borde py-3 text-[15px] text-suave">
+            <span className="num w-5 shrink-0 font-mono text-xs leading-6 text-ac">{String(j + 1).padStart(2, "0")}</span>{t(l)}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-tenue">{p.tec.map((x) => <span key={x}>{x}</span>)}</p>
+      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] font-semibold">
+        {(p.vivo || (p.codigo && p.vitrina)) && (
+          <a href={p.vivo ?? p.codigo} target="_blank" rel="noreferrer" className="group inline-flex h-11 items-center gap-2 rounded-full bg-tx px-6 text-bg transition hover:-translate-y-0.5 hover:opacity-90">
+            {t(p.vivo ? TEXTOS.proyectos.verSitio : TEXTOS.proyectos.verVitrina)} <IcoExterno size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
+        )}
+        {p.codigo && !p.vitrina && <a href={p.codigo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 text-suave underline decoration-borde underline-offset-[6px] transition hover:text-tx hover:decoration-tx">{t(TEXTOS.proyectos.verCodigo)} <IcoExterno size={15} /></a>}
       </div>
     </article>
+  );
+}
+
+/** Vista fija de la derecha: cambia de proyecto con un deslizamiento suave. */
+function VistaFija({ activo }: { activo: number }) {
+  const p = PROYECTOS[activo];
+  return (
+    <div className="sticky top-[14vh] hidden h-[72vh] items-center lg:flex">
+      <div className="relative w-full">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div key={p.id} initial={{ opacity: 0, y: 40, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -40, scale: 0.97 }}
+            transition={{ duration: 0.6, ease }}>
+            <Pantallas p={p} />
+          </motion.div>
+        </AnimatePresence>
+        {/* Puntos: en qué proyecto vas */}
+        <div className="mt-8 flex justify-center gap-2">
+          {PROYECTOS.map((x, k) => <span key={x.id} className={`h-1.5 rounded-full transition-all duration-500 ${k === activo ? "w-8 bg-ac" : "w-1.5 bg-borde"}`} />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ListaProyectos() {
+  const [activo, setActivo] = useState(0);
+  return (
+    <div className="grid gap-x-16 border-t border-borde lg:grid-cols-[0.9fr_1.1fr]">
+      <div>{PROYECTOS.map((p, i) => <TextoProyecto key={p.id} p={p} i={i} total={PROYECTOS.length} activo={i === activo} onVer={setActivo} />)}</div>
+      <VistaFija activo={activo} />
+    </div>
   );
 }
 
@@ -289,7 +328,7 @@ export function Proyectos() {
   return (
     <section id="proyectos" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 md:px-10">
       <Encabezado n="02" titulo={t(TEXTOS.proyectos.titulo)} sub={t(TEXTOS.proyectos.sub)} />
-      <div>{PROYECTOS.map((p, i) => <BloqueProyecto key={p.id} p={p} i={i} />)}</div>
+      <ListaProyectos />
 
       <Revelar className="mt-20"><p className="lab mb-6">{t(TEXTOS.proyectos.otros)}</p></Revelar>
       <div className="border-t border-borde">
@@ -302,7 +341,7 @@ export function Proyectos() {
                 <span className="num text-sm text-tenue">{String(i + 1).padStart(2, "0")}</span>
                 <span className="font-display text-xl font-bold tracking-[-0.02em] transition group-hover:translate-x-2 group-hover:text-ac md:text-2xl">{o.nombre}</span>
                 <span className="col-start-2 text-sm text-suave md:col-start-auto">{t(o.t)}</span>
-                <span className="col-start-2 font-mono text-xs text-tenue md:col-start-auto">{o.tec}</span>
+                <span className="col-start-2 flex flex-wrap gap-x-3 font-mono text-xs text-tenue md:col-start-auto">{o.tec.split(" · ").map((x) => <span key={x}>{x}</span>)}</span>
                 <span className="hidden text-ac opacity-0 transition group-hover:opacity-100 md:block">{o.url ? <IcoExterno size={18} /> : null}</span>
                 {o.img && <img src={o.img} alt="" aria-hidden loading="lazy"
                   className="pointer-events-none absolute right-24 top-1/2 z-10 hidden w-56 -translate-y-1/2 scale-95 rounded-lg border border-borde opacity-0 shadow-xl transition duration-300 group-hover:scale-100 group-hover:opacity-100 lg:block" />}
