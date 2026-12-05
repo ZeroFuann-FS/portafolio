@@ -209,13 +209,13 @@ export const PROYECTOS: Proyecto[] = [
       en: "A parking lot in Misantla kept everything in a notebook. Logging a car took 5 to 10 minutes, fees were worked out by hand and losing the notebook meant losing everything.",
     },
     solucion: {
-      es: "Diseñé y programé la interfaz. La cámara llena sola el tipo de vehículo y la placa, el cobro sale automático con tarifa y tolerancia, y el cliente recibe su ticket con QR por WhatsApp. Tiene perfiles de encargado, administrador y cliente.",
-      en: "I designed and built the interface. The camera fills in the vehicle type and plate, the fee is calculated automatically with rate and grace period, and the customer gets a QR ticket on WhatsApp. It has attendant, admin and customer profiles.",
+      es: "Lo construimos en equipo de dos: diseñé y programé la interfaz y también participé en el backend. La cámara llena sola el tipo de vehículo y la placa, el cobro sale automático con tarifa y tolerancia, y el cliente recibe su ticket con QR por WhatsApp. Tiene perfiles de encargado, administrador y cliente.",
+      en: "We built it as a team of two: I designed and built the interface and also worked on the backend. The camera fills in the vehicle type and plate, the fee is calculated automatically with rate and grace period, and the customer gets a QR ticket on WhatsApp. It has attendant, admin and customer profiles.",
     },
     logros: [
       { es: "Registro de entrada en 57 segundos, contra 5 a 10 minutos en papel", en: "Check-in in 57 seconds, versus 5 to 10 minutes on paper" },
       { es: "30 de 30 cobros correctos en las pruebas", en: "30 out of 30 fees correct in testing" },
-      { es: "En equipo: yo hice la interfaz y Jesús Ríos el backend y la visión", en: "Team project: I built the interface, Jesús Ríos the backend and vision" },
+      { es: "Interfaz completa hecha por mí y participación en el backend con Laravel y MySQL", en: "Built the whole interface and worked on the Laravel and MySQL backend" },
     ],
     tec: ["Vue.js", "Vite", "Laravel", "MySQL", "Python"],
     img: "/img/systco-laptop-oscuro.webp", imgClaro: "/img/systco-laptop-claro.webp", movil: "/img/systco-celular.webp",
