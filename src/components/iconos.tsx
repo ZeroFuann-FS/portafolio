@@ -25,6 +25,12 @@ export const IcoCorreo = ({ className, size = 24 }: P) => (
   </svg>
 );
 
+export const IcoInstagram = ({ className, size = 24 }: P) => (
+  <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 export const IcoEnviar = ({ className, size = 18 }: P) => (
   <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />

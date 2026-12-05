@@ -14,6 +14,7 @@ export const PERFIL = {
   whatsapp: (import.meta.env.VITE_WHATSAPP as string | undefined) ?? "",
   linkedin: "https://www.linkedin.com/in/josejuanjuarezmartinez",
   github: "https://github.com/ZeroFuann-FS",
+  instagram: "https://www.instagram.com/zerofuann.dev/",
   cv: "/cv/CV-Jose-Juan-Juarez-Martinez.pdf",
   ubicacion: "Misantla, Veracruz · MX",
 };
@@ -182,7 +183,7 @@ export const TEXTOS = {
     error: { es: "No se pudo enviar. Escríbeme directo al correo.", en: "Couldn't send it. Email me directly." },
   },
   pie: {
-    lugar: { es: "Hecho en Misantla, Veracruz", en: "Made in Misantla, Veracruz" },
+    lugar: { es: "Diseñado y programado por mí", en: "Designed and built by me" },
     arriba: { es: "Volver arriba", en: "Back to top" },
   },
 };

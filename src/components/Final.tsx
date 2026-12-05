@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { CERTIFICADOS, EXPERIENCIA, PERFIL, TEXTOS } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { enviarComentario, enviarMensaje, leerComentarios, type Comentario } from "../lib/servicios-externos";
-import { IcoArriba, IcoCopiar, IcoCorreo, IcoDescargar, IcoEnviar, IcoExterno, IcoFlecha, IcoGitHub, IcoLinkedIn, IcoMas, IcoPalomita } from "./iconos";
+import { IcoArriba, IcoCopiar, IcoCorreo, IcoDescargar, IcoEnviar, IcoExterno, IcoGitHub, IcoInstagram, IcoLinkedIn, IcoPalomita } from "./iconos";
 import { Logo } from "./Nav";
 import { Encabezado, Revelar } from "./efectos";
 
@@ -307,22 +307,35 @@ export function LibroVisitas() {
   );
 }
 
-/* ---------- Contacto: correo grande que se copia, enlaces en renglones y formulario sin cajas ---------- */
-function CorreoGrande() {
+// Campos con caja para el formulario de contacto (así le gustaba)
+const campoCaja = "w-full rounded-xl border border-borde bg-bg px-4 py-3.5 text-tx outline-none transition placeholder:text-tenue focus:border-ac";
+
+/* ---------- Contacto: tarjetas con logo + formulario tipo ventana de correo ---------- */
+function BotonCopiar({ texto }: { texto: string }) {
   const t = useT();
   const [ok, setOk] = useState(false);
   return (
-    <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-      <button type="button" onClick={() => navigator.clipboard?.writeText(PERFIL.correo).then(() => { setOk(true); setTimeout(() => setOk(false), 1800); })}
-        className="group relative min-w-0 text-left font-display text-[clamp(1.3rem,3.3vw,2.75rem)] font-bold leading-tight tracking-[-0.03em]" aria-label={t(TEXTOS.contacto.copiar)}>
-        {/* Si no cabe, se corta justo antes de la @ y no a media palabra */}
-        <span>{PERFIL.correo.split("@")[0]}<wbr />@{PERFIL.correo.split("@")[1]}</span>
-        <span aria-hidden className="absolute inset-x-0 -bottom-1 h-[3px] origin-left scale-x-0 rounded-full bg-ac transition-transform duration-500 group-hover:scale-x-100" />
-      </button>
-      <span aria-live="polite" className="inline-flex items-center gap-1.5 pb-2 text-sm font-semibold text-ac">
-        {ok ? <><IcoPalomita size={15} />{t(TEXTOS.contacto.copiado)}</> : <><IcoCopiar size={14} />{t(TEXTOS.contacto.copiar)}</>}
+    <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigator.clipboard?.writeText(texto).then(() => { setOk(true); setTimeout(() => setOk(false), 1600); }); }}
+      aria-live="polite" className="inline-flex items-center gap-1.5 rounded-lg border border-borde px-2.5 py-1 text-xs font-medium text-suave transition hover:border-ac hover:text-tx active:scale-95">
+      {ok ? <><IcoPalomita size={13} className="text-ac" />{t(TEXTOS.contacto.copiado)}</> : <><IcoCopiar size={13} />{t(TEXTOS.contacto.copiar)}</>}
+    </button>
+  );
+}
+
+export function TarjetaMedio({ href, color, icono, titulo, valor, accion, copiar, descargar }: { href: string; color: string; icono: JSX.Element; titulo: string; valor: string; accion: string; copiar?: string; descargar?: boolean }) {
+  return (
+    <a href={href} download={descargar || undefined} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
+      className="group flex min-w-0 items-center gap-4 rounded-[24px] border border-borde bg-tarjeta p-4 transition duration-300 hover:-translate-y-0.5 hover:border-ac">
+      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg text-white" style={{ background: color }}>{icono}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-base font-bold">{titulo}</span>
+        <span className="block truncate text-sm text-suave">{valor}</span>
       </span>
-    </div>
+      <span className="flex shrink-0 flex-col items-end gap-2">
+        {copiar && <BotonCopiar texto={copiar} />}
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-ac">{accion} {descargar ? <IcoDescargar size={14} className="transition group-hover:translate-y-0.5" /> : <IcoExterno size={14} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}</span>
+      </span>
+    </a>
   );
 }
 
@@ -342,77 +355,76 @@ export function Contacto() {
       setEstado("ok"); setF(vacio);
     } catch { setEstado("error"); }
   };
-  const enlaces = [
-    { h: `mailto:${PERFIL.correo}`, l: idioma === "es" ? "Correo" : "Email", v: idioma === "es" ? "Escribir" : "Write" },
-    { h: PERFIL.linkedin, l: "LinkedIn", v: "in/josejuanjuarezmartinez" },
-    { h: PERFIL.github, l: "GitHub", v: "ZeroFuann-FS" },
-    { h: PERFIL.cv, l: idioma === "es" ? "Currículum" : "Resume", v: idioma === "es" ? "Descargar PDF" : "Download PDF", descargar: true },
-  ];
   return (
-    <section id="contacto" className="relative scroll-mt-24 py-24">
-      <div className="mx-auto max-w-7xl px-5 md:px-10">
-        <Encabezado n="07" titulo={t(TEXTOS.contacto.titulo)} sub={t(TEXTOS.contacto.sub)} />
-        <Revelar><CorreoGrande /></Revelar>
+    <section id="contacto" className="relative scroll-mt-24 overflow-hidden py-28">
+      <div className="relative mx-auto max-w-7xl px-5 md:px-10">
+        <Revelar>
+          <h2 className="font-display text-[clamp(3rem,10vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.05em]">
+            {t(TEXTOS.contacto.titulo)}<span className="text-ac">.</span>
+          </h2>
+          <p className="mt-6 max-w-xl text-xl text-suave">{t(TEXTOS.contacto.sub)}</p>
+        </Revelar>
 
-        <div className="mt-16 grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-20 [&>*]:min-w-0">
-          <div className="border-t border-borde">
-            {enlaces.map((x, i) => (
-              <Revelar key={x.l} delay={i * 0.05}>
-                <a href={x.h} download={x.descargar || undefined} target={x.h.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
-                  className="group flex items-baseline justify-between gap-4 border-b border-borde py-5">
-                  <span className="font-display text-xl font-bold tracking-[-0.01em] transition group-hover:translate-x-1 group-hover:text-ac">{x.l}</span>
-                  <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-sm text-tenue transition group-hover:text-tx">
-                    {x.v} {x.descargar ? <IcoDescargar size={14} /> : <IcoExterno size={14} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
-                  </span>
-                </a>
-              </Revelar>
-            ))}
+        <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.25fr] [&>*]:min-w-0">
+          <div className="min-w-0 space-y-4">
+            <Revelar><TarjetaMedio href={`mailto:${PERFIL.correo}`} color="#8b5cf6" icono={<IcoCorreo size={26} />} titulo={idioma === "es" ? "Correo" : "Email"} valor={PERFIL.correo} accion={idioma === "es" ? "Escribir" : "Write"} copiar={PERFIL.correo} /></Revelar>
+            <Revelar delay={0.07}><TarjetaMedio href={PERFIL.linkedin} color="#0a66c2" icono={<IcoLinkedIn size={24} />} titulo="LinkedIn" valor="in/josejuanjuarezmartinez" accion={idioma === "es" ? "Conectar" : "Connect"} /></Revelar>
+            <Revelar delay={0.14}><TarjetaMedio href={PERFIL.github} color="#24292f" icono={<IcoGitHub size={26} />} titulo="GitHub" valor="ZeroFuann-FS" accion={idioma === "es" ? "Ver código" : "See code"} /></Revelar>
+            <Revelar delay={0.21}><TarjetaMedio href={PERFIL.instagram} color="linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af)" icono={<IcoInstagram size={24} />} titulo="Instagram" valor="@zerofuann.dev" accion={idioma === "es" ? "Ver reels" : "See reels"} /></Revelar>
+            <Revelar delay={0.28}><TarjetaMedio href={PERFIL.cv} descargar color="#111827" icono={<IcoDescargar size={24} />} titulo={idioma === "es" ? "Currículum" : "Resume"} valor={t(TEXTOS.hero.cvNota)} accion={idioma === "es" ? "Descargar" : "Download"} /></Revelar>
           </div>
 
           <Revelar delay={0.1}>
-            <AnimatePresence mode="wait">
-              {estado === "ok" ? (
-                <motion.div key="ok" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="grid min-h-[380px] place-items-center text-center">
-                  <div>
-                    <PalomitaDibujada />
-                    <p className="mt-5 font-display text-2xl font-bold">{t(TEXTOS.contacto.enviado)}</p>
-                    <button onClick={() => setEstado("idle")} className="mt-6 text-sm font-semibold text-ac hover:underline">{t(TEXTOS.contacto.otraVez)}</button>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.form key="f" onSubmit={enviar} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-5">
-                  <div>
-                    <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">{t(TEXTOS.contacto.motivo)}</p>
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-medium">
-                      {motivos.map((m) => (
-                        <button type="button" key={m} onClick={() => setF({ ...f, motivo: m })} aria-pressed={f.motivo === m}
-                          className={`relative py-1 transition ${f.motivo === m ? "text-ac" : "text-suave hover:text-tx"}`}>
-                          {m}
-                          <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-ac transition-transform duration-300 ${f.motivo === m ? "scale-x-100" : "scale-x-0"}`} />
-                        </button>
-                      ))}
+            <div className="overflow-hidden rounded-card border border-borde bg-tarjeta">
+              <div className="flex items-center gap-3 border-b border-borde px-5 py-3.5">
+                <span className="flex gap-1.5">{[0, 1, 2].map((k) => <span key={k} className="h-2.5 w-2.5 rounded-full bg-borde" />)}</span>
+                <span className="text-xs text-tenue">{idioma === "es" ? "Nuevo mensaje" : "New message"}</span>
+              </div>
+              <AnimatePresence mode="wait">
+                {estado === "ok" ? (
+                  <motion.div key="ok" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="grid min-h-[440px] place-items-center p-8 text-center">
+                    <div>
+                      <PalomitaDibujada />
+                      <p className="mt-5 font-display text-2xl font-bold">{t(TEXTOS.contacto.enviado)}</p>
+                      <button onClick={() => setEstado("idle")} className="mt-6 text-sm font-semibold text-ac hover:underline">{t(TEXTOS.contacto.otraVez)}</button>
                     </div>
-                  </div>
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <input className={campo} placeholder={t(TEXTOS.contacto.nombre)} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} required />
-                    <input className={campo} type="email" placeholder={t(TEXTOS.contacto.correo)} value={f.correo} onChange={(e) => setF({ ...f, correo: e.target.value })} required />
-                  </div>
-                  <input className={campo} placeholder={t(TEXTOS.contacto.empresa)} value={f.empresa} onChange={(e) => setF({ ...f, empresa: e.target.value })} />
-                  <div className="relative">
-                    <textarea className={`${campo} min-h-[130px] resize-none pb-7`} placeholder={t(TEXTOS.contacto.mensaje)} value={f.mensaje} maxLength={2000} onChange={(e) => setF({ ...f, mensaje: e.target.value })} required />
-                    <span className="num pointer-events-none absolute bottom-2 right-0 text-xs text-tenue">{f.mensaje.length}/2000</span>
-                  </div>
-                  <input className="hidden" tabIndex={-1} autoComplete="off" value={f._honey} onChange={(e) => setF({ ...f, _honey: e.target.value })} aria-hidden />
-                  <div className="flex flex-col-reverse items-start justify-between gap-4 pt-2 sm:flex-row sm:items-center">
-                    <p className="max-w-xs text-xs text-tenue">{t(TEXTOS.contacto.nota)}</p>
-                    <button disabled={estado === "enviando"} className="group inline-flex h-12 items-center gap-2 rounded-full bg-tx px-7 text-[15px] font-semibold text-bg transition hover:-translate-y-0.5 hover:opacity-90 disabled:opacity-60">
-                      {estado === "enviando" ? <Enviando es={idioma === "es"} /> : <>{t(TEXTOS.contacto.enviar)} <IcoEnviar className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></>}
-                    </button>
-                  </div>
-                  {estado === "error" && <p className="text-sm text-red-400">{t(TEXTOS.contacto.error)}</p>}
-                </motion.form>
-              )}
-            </AnimatePresence>
+                  </motion.div>
+                ) : (
+                  <motion.form key="f" onSubmit={enviar} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4 p-6 md:p-7">
+                    <div className="flex min-w-0 items-center gap-3 border-b border-linea pb-4 text-sm">
+                      <span className="text-tenue">{idioma === "es" ? "Para:" : "To:"}</span>
+                      <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-chip py-1 pl-1 pr-3 text-tx"><img src="/img/avatar.webp" alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" /><span className="truncate">{PERFIL.nombreCompleto}</span></span>
+                    </div>
+                    <div>
+                      <p className="mb-2 text-sm text-suave">{t(TEXTOS.contacto.motivo)}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {motivos.map((m) => (
+                          <button type="button" key={m} onClick={() => setF({ ...f, motivo: m })}
+                            aria-pressed={f.motivo === m} className={`rounded-full border px-4 py-2 text-sm transition active:scale-95 ${f.motivo === m ? "border-ac bg-ac-fuerte text-white" : "border-borde text-suave hover:text-tx"}`}>{m}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <input className={campoCaja} placeholder={t(TEXTOS.contacto.nombre)} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} required />
+                      <input className={campoCaja} type="email" placeholder={t(TEXTOS.contacto.correo)} value={f.correo} onChange={(e) => setF({ ...f, correo: e.target.value })} required />
+                    </div>
+                    <input className={campoCaja} placeholder={t(TEXTOS.contacto.empresa)} value={f.empresa} onChange={(e) => setF({ ...f, empresa: e.target.value })} />
+                    <div className="relative">
+                      <textarea className={`${campoCaja} min-h-[140px] resize-none pb-7`} placeholder={t(TEXTOS.contacto.mensaje)} value={f.mensaje} maxLength={2000} onChange={(e) => setF({ ...f, mensaje: e.target.value })} required />
+                      <span className="num pointer-events-none absolute bottom-3 right-4 text-xs text-tenue">{f.mensaje.length}/2000</span>
+                    </div>
+                    <input className="hidden" tabIndex={-1} autoComplete="off" value={f._honey} onChange={(e) => setF({ ...f, _honey: e.target.value })} aria-hidden />
+                    <div className="flex flex-col-reverse items-start justify-between gap-4 pt-1 sm:flex-row sm:items-center">
+                      <p className="max-w-xs text-xs text-tenue">{t(TEXTOS.contacto.nota)}</p>
+                      <button disabled={estado === "enviando"} className="group inline-flex items-center gap-2 rounded-xl bg-ac-fuerte px-7 py-4 text-[15px] font-semibold text-white transition hover:brightness-110 active:scale-[0.97] disabled:opacity-70">
+                        {estado === "enviando" ? <Enviando es={idioma === "es"} /> : <>{t(TEXTOS.contacto.enviar)} <IcoEnviar className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></>}
+                      </button>
+                    </div>
+                    {estado === "error" && <p className="text-sm text-red-400">{t(TEXTOS.contacto.error)}</p>}
+                  </motion.form>
+                )}
+              </AnimatePresence>
+            </div>
           </Revelar>
         </div>
       </div>
@@ -426,6 +438,7 @@ export function Pie() {
     { h: `mailto:${PERFIL.correo}`, l: "Correo" },
     { h: PERFIL.linkedin, l: "LinkedIn" },
     { h: PERFIL.github, l: "GitHub" },
+    { h: PERFIL.instagram, l: "Instagram" },
   ];
   return (
     <footer className="border-t border-linea">
