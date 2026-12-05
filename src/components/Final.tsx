@@ -141,60 +141,63 @@ export function ConIA() {
 export function Experiencia() {
   const t = useT();
   const { idioma } = useEstado();
-  const [abierto, setAbierto] = useState(0);
   return (
     <section className="mx-auto max-w-7xl px-5 py-24 md:px-10">
       <Encabezado n="05" titulo={t(TEXTOS.experiencia.titulo)} />
-      <div className="grid gap-14 lg:grid-cols-[1.35fr_1fr]">
-        <div className="space-y-4">
-          {EXPERIENCIA.map((e, i) => {
-            const on = abierto === i;
-            return (
-              <Revelar key={i} delay={i * 0.08}>
-                <div className={`overflow-hidden rounded-card border transition-colors ${on ? "border-ac bg-tarjeta" : "border-borde bg-tarjeta/60 hover:border-ac/50"}`}>
-                  <button onClick={() => setAbierto(on ? -1 : i)} aria-expanded={on} className="flex w-full items-center gap-5 p-6 text-left">
-                    <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl font-display text-sm font-bold transition ${on ? "bg-ac-fuerte text-white" : "bg-chip text-ac"}`}>{e.ini}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="num block text-sm font-medium text-ac">{t(e.fecha)}</span>
-                      <span className="mt-1 block font-display text-xl font-bold">{t(e.puesto)}</span>
-                      <span className="block text-suave">{typeof e.lugar === "string" ? e.lugar : e.lugar[idioma]}</span>
-                    </span>
-                    <motion.span animate={{ rotate: on ? 45 : 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-borde text-ac"><IcoMas size={16} /></motion.span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {on && (
-                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35 }}>
-                        <div className="border-t border-linea px-6 pb-6 pt-5 md:pl-[100px]">
-                          <p className="text-suave">{t(e.d)}</p>
-                          <ul className="mt-4 space-y-1.5">{e.puntos.map((x, j) => <li key={j} className="flex gap-2 text-sm"><IcoFlecha size={15} className="mt-0.5 text-ac" />{t(x)}</li>)}</ul>
-                          <div className="mt-4 flex flex-wrap gap-1.5">{e.tec.map((x) => <span key={x} className="rounded-full border border-borde px-2.5 py-1 font-mono text-[11px] text-suave">{x}</span>)}</div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </Revelar>
-            );
-          })}
-        </div>
-        <div>
-          <p className="lab mb-5">{t(TEXTOS.experiencia.certTitulo)}</p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-            {CERTIFICADOS.map((c, i) => {
-              const Caja = c.url ? "a" : "div";
-              return (
-                <Revelar key={c.n} delay={i * 0.06}>
-                  <Caja {...(c.url ? { href: c.url, target: "_blank", rel: "noreferrer" } : {})}
-                    className="group relative block h-full overflow-hidden rounded-2xl border border-borde bg-tarjeta p-5 transition duration-300 hover:-translate-y-1 hover:border-ac">
-                    <p className="lab num">{c.e} · {c.f}</p>
-                    <p className="mt-2 font-semibold leading-snug">{c.n}</p>
-                    <p className="mt-3 inline-flex items-center gap-1 text-sm text-tenue transition group-hover:text-ac">{c.url ? <>{t(TEXTOS.experiencia.verificar)} <IcoExterno size={14} /></> : <IcoPalomita size={15} />}</p>
-                  </Caja>
-                </Revelar>
-              );
-            })}
-          </div>
-        </div>
+      {/* Cada experiencia es un renglón abierto (sin acordeón): fecha, puesto, qué hice y con qué */}
+      <div className="border-t border-borde">
+        {EXPERIENCIA.map((e, i) => (
+          <Revelar key={i} delay={i * 0.06}>
+            <article className="group relative grid gap-x-10 gap-y-5 border-b border-borde py-10 md:grid-cols-[180px_1fr] lg:grid-cols-[180px_1fr_1fr]">
+              <span aria-hidden className="absolute -left-px top-0 hidden h-full w-[2px] origin-top scale-y-0 bg-ac transition-transform duration-500 ease-out group-hover:scale-y-100 md:block" />
+              <div className="md:pl-5">
+                <p className="num font-mono text-[12px] uppercase tracking-[0.12em] text-tenue">{t(e.fecha)}</p>
+                {e.actual && (
+                  <p className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-ac">
+                    <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ac opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-ac" /></span>
+                    {idioma === "es" ? "Ahora" : "Now"}
+                  </p>
+                )}
+              </div>
+              <div>
+                <h3 className="font-display text-2xl font-bold tracking-[-0.02em] md:text-3xl">{t(e.puesto)}</h3>
+                <p className="mt-1 text-suave">{typeof e.lugar === "string" ? e.lugar : e.lugar[idioma]}</p>
+                <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-suave">{t(e.d)}</p>
+              </div>
+              <div className="md:col-start-2 lg:col-start-auto">
+                <ol className="border-t border-dashed border-borde">
+                  {e.puntos.map((x, j) => (
+                    <li key={j} className="flex gap-4 border-b border-dashed border-borde py-3 text-[15px] text-suave">
+                      <span className="num w-5 shrink-0 font-mono text-xs leading-6 text-ac">{String(j + 1).padStart(2, "0")}</span>{t(x)}
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-tenue">{e.tec.map((x) => <span key={x}>{x}</span>)}</p>
+              </div>
+            </article>
+          </Revelar>
+        ))}
+      </div>
+
+      {/* Certificaciones: lista simple, cada una con su enlace para verificar */}
+      <Revelar><p className="mb-6 mt-20 font-mono text-[11px] uppercase tracking-[0.14em] text-ac">{t(TEXTOS.experiencia.certTitulo)}</p></Revelar>
+      <div className="border-t border-borde">
+        {CERTIFICADOS.map((c, i) => {
+          const Fila = c.url ? "a" : "div";
+          return (
+            <Revelar key={c.n} delay={i * 0.05}>
+              <Fila {...(c.url ? { href: c.url, target: "_blank", rel: "noreferrer" } : {})}
+                className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-b border-borde py-5 md:grid-cols-[180px_1fr_80px_120px]">
+                <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-tenue md:pl-5">{c.e}</span>
+                <span className="col-span-2 row-start-2 font-display text-lg font-bold tracking-[-0.01em] transition group-hover:translate-x-1 group-hover:text-ac md:col-span-1 md:row-start-auto md:text-xl">{c.n}</span>
+                <span className="num col-start-2 row-start-1 font-mono text-xs text-tenue md:col-start-auto md:row-start-auto">{c.f}</span>
+                <span className="col-span-2 inline-flex items-center gap-1 text-sm text-tenue transition group-hover:text-ac md:col-span-1 md:justify-end">
+                  {c.url ? <>{t(TEXTOS.experiencia.verificar)} <IcoExterno size={14} /></> : null}
+                </span>
+              </Fila>
+            </Revelar>
+          );
+        })}
       </div>
     </section>
   );
