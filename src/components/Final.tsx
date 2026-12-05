@@ -307,8 +307,8 @@ export function LibroVisitas() {
   );
 }
 
-// Campos con caja para el formulario de contacto (así le gustaba)
-const campoCaja = "w-full rounded-xl border border-borde bg-bg px-4 py-3.5 text-tx outline-none transition placeholder:text-tenue focus:border-ac";
+// Campos del formulario de contacto: relleno suave, sin borde hasta que los tocas
+const campoCaja = "w-full rounded-xl border border-transparent bg-tarjeta px-4 py-3.5 text-tx outline-none transition placeholder:text-tenue hover:border-borde focus:border-ac";
 
 /* ---------- Contacto: tarjetas con logo + formulario tipo ventana de correo ---------- */
 function BotonCopiar({ texto }: { texto: string }) {
@@ -322,20 +322,20 @@ function BotonCopiar({ texto }: { texto: string }) {
   );
 }
 
+/** Un medio de contacto: ícono de color, nombre y dato, en un renglón con línea abajo (sin tarjeta). */
 export function TarjetaMedio({ href, color, icono, titulo, valor, accion, copiar, descargar }: { href: string; color: string; icono: JSX.Element; titulo: string; valor: string; accion: string; copiar?: string; descargar?: boolean }) {
   return (
-    <a href={href} download={descargar || undefined} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"
-      className="group flex min-w-0 items-center gap-4 rounded-[24px] border border-borde bg-tarjeta p-4 transition duration-300 hover:-translate-y-0.5 hover:border-ac">
-      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-lg text-white" style={{ background: color }}>{icono}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-display text-base font-bold">{titulo}</span>
-        <span className="block truncate text-sm text-suave">{valor}</span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end gap-2">
-        {copiar && <BotonCopiar texto={copiar} />}
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-ac">{accion} {descargar ? <IcoDescargar size={14} className="transition group-hover:translate-y-0.5" /> : <IcoExterno size={14} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}</span>
-      </span>
-    </a>
+    <div className="group flex min-w-0 items-center gap-4 border-b border-borde py-4">
+      <a href={href} download={descargar || undefined} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="flex min-w-0 flex-1 items-center gap-4">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-white transition duration-300 group-hover:-translate-y-0.5 group-hover:scale-105" style={{ background: color }}>{icono}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-[17px] font-bold transition group-hover:text-ac">{titulo}</span>
+          <span className="block truncate text-sm text-tenue">{valor}</span>
+        </span>
+        <span className="hidden shrink-0 items-center gap-1 text-sm font-medium text-tenue transition group-hover:text-tx sm:inline-flex">{accion} {descargar ? <IcoDescargar size={14} /> : <IcoExterno size={14} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}</span>
+      </a>
+      {copiar && <BotonCopiar texto={copiar} />}
+    </div>
   );
 }
 
@@ -366,20 +366,16 @@ export function Contacto() {
         </Revelar>
 
         <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.25fr] [&>*]:min-w-0">
-          <div className="min-w-0 space-y-4">
-            <Revelar><TarjetaMedio href={`mailto:${PERFIL.correo}`} color="#8b5cf6" icono={<IcoCorreo size={26} />} titulo={idioma === "es" ? "Correo" : "Email"} valor={PERFIL.correo} accion={idioma === "es" ? "Escribir" : "Write"} copiar={PERFIL.correo} /></Revelar>
-            <Revelar delay={0.07}><TarjetaMedio href={PERFIL.linkedin} color="#0a66c2" icono={<IcoLinkedIn size={24} />} titulo="LinkedIn" valor="in/josejuanjuarezmartinez" accion={idioma === "es" ? "Conectar" : "Connect"} /></Revelar>
-            <Revelar delay={0.14}><TarjetaMedio href={PERFIL.github} color="#24292f" icono={<IcoGitHub size={26} />} titulo="GitHub" valor="ZeroFuann-FS" accion={idioma === "es" ? "Ver código" : "See code"} /></Revelar>
-            <Revelar delay={0.21}><TarjetaMedio href={PERFIL.instagram} color="linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af)" icono={<IcoInstagram size={24} />} titulo="Instagram" valor="@zerofuann.dev" accion={idioma === "es" ? "Ver reels" : "See reels"} /></Revelar>
-            <Revelar delay={0.28}><TarjetaMedio href={PERFIL.cv} descargar color="#111827" icono={<IcoDescargar size={24} />} titulo={idioma === "es" ? "Currículum" : "Resume"} valor={t(TEXTOS.hero.cvNota)} accion={idioma === "es" ? "Descargar" : "Download"} /></Revelar>
+          <div className="min-w-0 self-start border-t border-borde">
+            <Revelar><TarjetaMedio href={`mailto:${PERFIL.correo}`} color="#8b5cf6" icono={<IcoCorreo size={19} />} titulo={idioma === "es" ? "Correo" : "Email"} valor={PERFIL.correo} accion={idioma === "es" ? "Escribir" : "Write"} copiar={PERFIL.correo} /></Revelar>
+            <Revelar delay={0.07}><TarjetaMedio href={PERFIL.linkedin} color="#0a66c2" icono={<IcoLinkedIn size={18} />} titulo="LinkedIn" valor="in/josejuanjuarezmartinez" accion={idioma === "es" ? "Conectar" : "Connect"} /></Revelar>
+            <Revelar delay={0.14}><TarjetaMedio href={PERFIL.github} color="#24292f" icono={<IcoGitHub size={19} />} titulo="GitHub" valor="ZeroFuann-FS" accion={idioma === "es" ? "Ver código" : "See code"} /></Revelar>
+            <Revelar delay={0.21}><TarjetaMedio href={PERFIL.instagram} color="linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af)" icono={<IcoInstagram size={18} />} titulo="Instagram" valor="@zerofuann.dev" accion={idioma === "es" ? "Ver reels" : "See reels"} /></Revelar>
+            <Revelar delay={0.28}><TarjetaMedio href={PERFIL.cv} descargar color="#111827" icono={<IcoDescargar size={18} />} titulo={idioma === "es" ? "Currículum" : "Resume"} valor={t(TEXTOS.hero.cvNota)} accion={idioma === "es" ? "Descargar" : "Download"} /></Revelar>
           </div>
 
           <Revelar delay={0.1}>
-            <div className="overflow-hidden rounded-card border border-borde bg-tarjeta">
-              <div className="flex items-center gap-3 border-b border-borde px-5 py-3.5">
-                <span className="flex gap-1.5">{[0, 1, 2].map((k) => <span key={k} className="h-2.5 w-2.5 rounded-full bg-borde" />)}</span>
-                <span className="text-xs text-tenue">{idioma === "es" ? "Nuevo mensaje" : "New message"}</span>
-              </div>
+            <div>
               <AnimatePresence mode="wait">
                 {estado === "ok" ? (
                   <motion.div key="ok" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="grid min-h-[440px] place-items-center p-8 text-center">
@@ -390,17 +386,21 @@ export function Contacto() {
                     </div>
                   </motion.div>
                 ) : (
-                  <motion.form key="f" onSubmit={enviar} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4 p-6 md:p-7">
-                    <div className="flex min-w-0 items-center gap-3 border-b border-linea pb-4 text-sm">
-                      <span className="text-tenue">{idioma === "es" ? "Para:" : "To:"}</span>
-                      <span className="inline-flex min-w-0 items-center gap-2 rounded-full bg-chip py-1 pl-1 pr-3 text-tx"><img src="/img/avatar.webp" alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" /><span className="truncate">{PERFIL.nombreCompleto}</span></span>
+                  <motion.form key="f" onSubmit={enviar} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-5">
+                    {/* Para quién: tu foto y tu nombre, sin ventana alrededor */}
+                    <div className="flex min-w-0 items-center gap-3 border-t border-borde pt-5">
+                      <img src="/img/avatar.webp" alt="" className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-ac/40" />
+                      <div className="min-w-0">
+                        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">{idioma === "es" ? "Para" : "To"}</p>
+                        <p className="truncate font-medium text-tx">{PERFIL.nombreCompleto}</p>
+                      </div>
                     </div>
                     <div>
                       <p className="mb-2 text-sm text-suave">{t(TEXTOS.contacto.motivo)}</p>
                       <div className="flex flex-wrap gap-2">
                         {motivos.map((m) => (
                           <button type="button" key={m} onClick={() => setF({ ...f, motivo: m })}
-                            aria-pressed={f.motivo === m} className={`rounded-full border px-4 py-2 text-sm transition active:scale-95 ${f.motivo === m ? "border-ac bg-ac-fuerte text-white" : "border-borde text-suave hover:text-tx"}`}>{m}</button>
+                            aria-pressed={f.motivo === m} className={`rounded-full border px-4 py-2 text-sm transition active:scale-95 ${f.motivo === m ? "border-tx bg-tx text-bg" : "border-borde text-suave hover:border-tx/40 hover:text-tx"}`}>{m}</button>
                         ))}
                       </div>
                     </div>
@@ -416,7 +416,7 @@ export function Contacto() {
                     <input className="hidden" tabIndex={-1} autoComplete="off" value={f._honey} onChange={(e) => setF({ ...f, _honey: e.target.value })} aria-hidden />
                     <div className="flex flex-col-reverse items-start justify-between gap-4 pt-1 sm:flex-row sm:items-center">
                       <p className="max-w-xs text-xs text-tenue">{t(TEXTOS.contacto.nota)}</p>
-                      <button disabled={estado === "enviando"} className="group inline-flex items-center gap-2 rounded-xl bg-ac-fuerte px-7 py-4 text-[15px] font-semibold text-white transition hover:brightness-110 active:scale-[0.97] disabled:opacity-70">
+                      <button disabled={estado === "enviando"} className="group inline-flex h-12 items-center gap-2 rounded-full bg-tx px-7 text-[15px] font-semibold text-bg transition hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.97] disabled:opacity-60">
                         {estado === "enviando" ? <Enviando es={idioma === "es"} /> : <>{t(TEXTOS.contacto.enviar)} <IcoEnviar className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></>}
                       </button>
                     </div>
