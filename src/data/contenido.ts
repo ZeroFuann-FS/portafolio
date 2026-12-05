@@ -57,7 +57,7 @@ export const TEXTOS = {
     meta: { es: "Camino a Forward Deployed Engineer", en: "On my way to Forward Deployed Engineer" },
     verProyectos: { es: "Ver proyectos", en: "See projects" },
     cv: { es: "Descargar CV", en: "Download CV" },
-    cvNota: { es: "CV en PDF · 1 hoja", en: "Resume (PDF, Spanish) · 1 page" },
+    cvNota: { es: "CV en PDF, una hoja", en: "Resume (PDF, Spanish), one page" },
     desliza: { es: "desliza", en: "scroll" },
   },
   numeros: [
