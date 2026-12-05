@@ -34,11 +34,18 @@ export function BotonTema() {
   /** El tema nuevo se revela en un círculo que crece desde el botón (si el navegador lo permite). */
   const cambiar = (e: MouseEvent<HTMLButtonElement>) => {
     const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-    if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return alternarTema();
+    // Mientras cambia el tema se apagan las transiciones de color: si no, las letras se ven «regresar» del color viejo al nuevo
+    const raiz = document.documentElement;
+    raiz.classList.add("cambiando-tema");
+    let hecho = false;
+    const listo = () => { if (hecho) return; hecho = true; requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.remove("cambiando-tema"))); };
+    setTimeout(listo, 900); // por si el navegador no avisa que terminó
+    if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { alternarTema(); return listo(); }
     const r = e.currentTarget.getBoundingClientRect();
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
     const radio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const vt = doc.startViewTransition(() => flushSync(alternarTema));
+    const vt = doc.startViewTransition(() => flushSync(alternarTema)) as { ready: Promise<void>; finished?: Promise<void> };
+    (vt.finished ?? vt.ready).then(listo, listo);
     vt.ready.then(() => {
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radio}px at ${x}px ${y}px)`] },

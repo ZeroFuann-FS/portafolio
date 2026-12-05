@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import type { Idioma } from "../data/contenido";
 
 export type Tema = "oscuro" | "claro";
@@ -13,7 +13,9 @@ export function Proveedor({ children }: { children: ReactNode }) {
   const [tema, setTema] = useState<Tema>(() => (document.documentElement.dataset.tema as Tema) || "oscuro");
 
   useEffect(() => { document.documentElement.lang = idioma; }, [idioma]);
-  useEffect(() => {
+  // useLayoutEffect: el tema se aplica en el mismo instante del cambio (con useEffect llegaba tarde y el
+  // círculo del cambio de tema mostraba las letras con el color viejo y luego «regresaban» al nuevo)
+  useLayoutEffect(() => {
     document.documentElement.dataset.tema = tema;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "oscuro" ? "#0b0a10" : "#f5f2ec");
   }, [tema]);

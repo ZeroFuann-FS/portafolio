@@ -320,12 +320,25 @@ function ColumnaP({ imgs, dur, sube, activo }: { imgs: string[]; dur: number; su
   );
 }
 
+/** Línea de arriba sin puntos medios: cada dato en su propio bloque, separados por espacio. */
+function EncabezadoLimpio() {
+  const t = useT();
+  const reduce = useReducedMotion();
+  const partes = (txt: string) => txt.split(" · ").map((x) => x.charAt(0).toUpperCase() + x.slice(1));
+  return (
+    <motion.div {...entra(reduce, 0.1)} className="relative z-30 flex flex-wrap justify-between gap-x-10 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">
+      <p className="flex flex-wrap gap-x-6"><span>{PERFIL.alias}</span><span>{PERFIL.ubicacion.replace(" · ", ", ")}</span></p>
+      <p className="flex flex-wrap gap-x-6">{partes(t(TEXTOS.hero.estado)).map((x) => <span key={x}>{x}</span>)}</p>
+    </motion.div>
+  );
+}
+
 /** Botones principales: uno lleno (proyectos) y uno con borde (CV), grandes y claros. */
 function BotonesFuertes() {
   const t = useT();
   return (
     <div className="flex flex-col items-center gap-3 sm:flex-row">
-      <a href="#proyectos" className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-ac-fuerte px-7 text-[15px] font-semibold text-white shadow-[0_10px_40px_-10px_var(--ac)] transition hover:-translate-y-0.5 hover:brightness-110">
+      <a href="#proyectos" className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-tx px-7 text-[15px] font-semibold text-bg shadow-[0_12px_40px_-14px_var(--tx)] transition hover:-translate-y-0.5 hover:opacity-90">
         {t(TEXTOS.hero.verProyectos)} <IcoFlecha size={17} className="transition group-hover:translate-x-1" />
       </a>
       <a href={PERFIL.cv} download className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-tx/25 bg-bg/60 px-7 text-[15px] font-semibold text-tx backdrop-blur transition hover:-translate-y-0.5 hover:border-tx/60">
@@ -357,6 +370,7 @@ function MuroDenso() {
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
       </div>
       <div className="mx-auto flex min-h-[clamp(640px,94vh,940px)] max-w-7xl flex-col px-5 pt-6 md:px-10">
+        <EncabezadoLimpio />
         <div className="my-auto flex flex-col items-center py-14 text-center">
           <NombreVivo />
           <motion.div {...entra(reduce, 0.55)}><Frase className="mt-7 max-w-[24ch] text-[clamp(1.5rem,2.6vw,2.3rem)]" /></motion.div>

@@ -58,6 +58,8 @@ p { text-wrap: pretty; }
 
 /* Cambio de tema: se revela en círculo desde el botón (View Transitions) */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* Al cambiar de tema, todo cambia de color de golpe (la animación es solo el círculo) */
+.cambiando-tema, .cambiando-tema *, .cambiando-tema *::before, .cambiando-tema *::after { transition: none !important; }
 
 
 @media (prefers-reduced-motion: reduce) {
