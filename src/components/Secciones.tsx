@@ -38,7 +38,7 @@ function Detalle({ i, visto }: { i: number; visto: boolean }) {
   const reduce = useReducedMotion();
   if (i === 0) return <Rotador items={CLIENTES} cada={2200} activo={visto} className="text-sm font-medium text-ac" />;
   if (i === 1) {
-    // Línea de 2024 a hoy que se llena, con un punto que late en «hoy»
+    // Línea de 2024 a hoy que se llena, con un punto que late en “hoy”
     return (
       <div className="pt-1.5">
         <div className="relative h-[3px] rounded-full bg-borde">
@@ -101,7 +101,7 @@ const DATOS = [
   { k: { es: "Fuera del código", en: "Off the clock" }, v: { es: "Gym y finanzas personales", en: "Gym and personal finance" } },
 ];
 
-/** Un hito de «Mi camino»: avisa cuando cruza el centro de la pantalla para que el año grande cambie. */
+/** Un hito de “Mi camino”: avisa cuando cruza el centro de la pantalla para que el año grande cambie. */
 function Hito({ i, activo, onVer }: { i: number; activo: boolean; onVer: (i: number) => void }) {
   const t = useT();
   const h = TEXTOS.linea[i];
@@ -120,7 +120,7 @@ function Hito({ i, activo, onVer }: { i: number; activo: boolean; onVer: (i: num
   );
 }
 
-/** «Mi camino»: a la izquierda un año gigante que se queda fijo y cambia según el hito que estás leyendo;
+/** “Mi camino”: a la izquierda un año gigante que se queda fijo y cambia según el hito que estás leyendo;
     a la derecha los hitos, con una línea que se va pintando conforme bajas. */
 function LineaTiempo() {
   const t = useT();

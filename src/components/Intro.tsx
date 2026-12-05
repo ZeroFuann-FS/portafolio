@@ -1,5 +1,5 @@
 /*
- * Intro del logo: la «Z.» cae, se extiende hasta leer «ZeroFuann.», se compacta otra vez en «Z.»
+ * Intro del logo: la “Z.” cae, se extiende hasta leer “ZeroFuann.”, se compacta otra vez en “Z.”
  * y vuela a su lugar en el menú. Una vez por visita; se salta con un toque o una tecla;
  * no sale con "reducir movimiento". Clic en el logo del menú la repite.
  */
@@ -140,7 +140,7 @@ function Escena({ onFin }: { onFin: () => void }) {
           <svg data-z width={TAM} height={TAM} viewBox="0 0 64 64" className="absolute left-0 top-0">
             <path d="M15 15h24.5a5.5 5.5 0 0 1 4.4 8.8L27.5 41H44v8H15v-5.5L32.7 23H15z" fill="#f1eff8" />
           </svg>
-          {/* «eroFuann»: alineada a la base de la Z */}
+          {/* “eroFuann”: alineada a la base de la Z */}
           <span ref={texto} className="absolute flex whitespace-nowrap font-display font-extrabold leading-none tracking-[-0.04em] text-[#f1eff8]"
             style={{ left: TAM * 0.74, bottom: TAM * (15 / 64) - TAM * 0.02, fontSize: TAM * 0.62 }}>
             {PALABRA.split("").map((l, i) => <span key={i} data-letra className="inline-block opacity-0">{l}</span>)}

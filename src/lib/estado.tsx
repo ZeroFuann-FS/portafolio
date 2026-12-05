@@ -14,7 +14,7 @@ export function Proveedor({ children }: { children: ReactNode }) {
 
   useEffect(() => { document.documentElement.lang = idioma; }, [idioma]);
   // useLayoutEffect: el tema se aplica en el mismo instante del cambio (con useEffect llegaba tarde y el
-  // círculo del cambio de tema mostraba las letras con el color viejo y luego «regresaban» al nuevo)
+  // círculo del cambio de tema mostraba las letras con el color viejo y luego “regresaban” al nuevo)
   useLayoutEffect(() => {
     document.documentElement.dataset.tema = tema;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "oscuro" ? "#0b0a10" : "#f5f2ec");

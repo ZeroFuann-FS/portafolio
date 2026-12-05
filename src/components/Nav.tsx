@@ -34,7 +34,7 @@ export function BotonTema() {
   /** El tema nuevo se revela en un círculo que crece desde el botón (si el navegador lo permite). */
   const cambiar = (e: MouseEvent<HTMLButtonElement>) => {
     const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-    // Mientras cambia el tema se apagan las transiciones de color: si no, las letras se ven «regresar» del color viejo al nuevo
+    // Mientras cambia el tema se apagan las transiciones de color: si no, las letras se ven “regresar” del color viejo al nuevo
     const raiz = document.documentElement;
     raiz.classList.add("cambiando-tema");
     let hecho = false;
