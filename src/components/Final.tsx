@@ -73,25 +73,12 @@ function Tecleado({ texto }: { texto: string }) {
   return <>{texto.slice(0, n)}<span className="ml-0.5 inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-ac" /></>;
 }
 
-const DURACION = 6500;
-
 export function ConIA() {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
+  // No avanza solo: cada quien lee a su ritmo y cambia de paso con clic o con "Siguiente"
   const [paso, setPaso] = useState(0);
-  const [pausa, setPausa] = useState(false);
-  const [visto, setVisto] = useState(false);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisto(e.isIntersecting), { threshold: 0.35 });
-    io.observe(el); return () => io.disconnect();
-  }, []);
-  // Avanza solo mientras se ve y no tienes el mouse encima
-  useEffect(() => {
-    if (!visto || pausa) return;
-    const id = setTimeout(() => setPaso((p) => (p + 1) % 4), DURACION);
-    return () => clearTimeout(id);
-  }, [paso, visto, pausa]);
+  const { idioma } = useEstado();
   const archivo = ["mensajes", "plan.md", "claude", "pruebas"][paso];
   const ventana = (
     <div className="overflow-hidden rounded-[14px] border border-borde bg-bg2">
@@ -105,12 +92,20 @@ export function ConIA() {
           </motion.div>
         </AnimatePresence>
       </div>
+      <div className="flex items-center justify-between border-t border-borde px-5 py-3 text-sm">
+        <button onClick={() => setPaso((p) => Math.max(0, p - 1))} disabled={paso === 0} className="font-semibold text-suave transition hover:text-tx disabled:opacity-0">
+          ← {idioma === "es" ? "Anterior" : "Previous"}
+        </button>
+        <button onClick={() => setPaso((p) => (p + 1) % 4)} className="inline-flex h-9 items-center rounded-full bg-tx px-4 font-semibold text-bg transition hover:opacity-90">
+          {paso === 3 ? (idioma === "es" ? "Ver desde el inicio" : "Start over") : (idioma === "es" ? "Siguiente paso →" : "Next step →")}
+        </button>
+      </div>
     </div>
   );
   return (
     <section className="mx-auto max-w-7xl px-5 py-24 md:px-10">
       <Encabezado n="04" titulo={t(TEXTOS.ia.titulo)} sub={t(TEXTOS.ia.sub)} />
-      <div ref={ref} onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)} className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <div ref={ref} className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <ol className="border-t border-borde">
           {TEXTOS.ia.pasos.map((p, i) => {
             const on = i === paso;
@@ -126,8 +121,7 @@ export function ConIA() {
                       </AnimatePresence>
                     </div>
                   </div>
-                  {/* Barra de tiempo del paso activo */}
-                  {on && <motion.span key={`${paso}-${pausa}`} className="absolute -bottom-px left-0 h-[2px] bg-ac" initial={{ width: pausa ? "100%" : "0%" }} animate={{ width: "100%" }} transition={{ duration: pausa ? 0 : DURACION / 1000, ease: "linear" }} />}
+                  {on && <motion.span layoutId="paso-ia" className="absolute -bottom-px left-0 h-[2px] w-full bg-ac" />}
                 </button>
                 {on && <div className="pb-6 lg:hidden">{ventana}</div>}
               </li>
