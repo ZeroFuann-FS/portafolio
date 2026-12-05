@@ -294,7 +294,78 @@ function MuroVivo() {
   );
 }
 
+/* ---------------- 5 · Muro denso + nombres que encienden sus pantallas ---------------- */
+const PROYECTOS_MURO = [
+  { id: "brio", n: "Brío" }, { id: "systco", n: "SystCo IA" }, { id: "nexus", n: "Nexus-TIC" }, { id: "minea", n: "Minea" },
+  { id: "lupac", n: "Lupac" }, { id: "manbal", n: "MANBAL" }, { id: "fana", n: "FANA" },
+];
+
+function ColumnaP({ imgs, dur, sube, activo }: { imgs: string[]; dur: number; sube: boolean; activo: string | null }) {
+  const reduce = useReducedMotion();
+  const lista = [...imgs, ...imgs];
+  return (
+    <div className="overflow-hidden">
+      <div className="flex flex-col gap-3" style={reduce ? undefined : { animation: `${sube ? "muro-sube" : "muro-baja"} ${dur}s linear infinite` }}>
+        {lista.map((s, i) => {
+          const suyo = !activo || s.includes(`/${activo}-`);
+          return (
+            <img key={i} src={s} alt="" loading="eager"
+              className={`w-full rounded-[12px] border transition duration-500 ${suyo ? "border-borde" : "border-transparent"} ${activo && suyo ? "border-ac shadow-[0_0_40px_var(--brillo)]" : ""}`}
+              style={{ opacity: suyo ? 1 : 0.12, filter: activo && !suyo ? "grayscale(1)" : undefined }} />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function MuroDenso() {
+  const reduce = useReducedMotion();
+  const [activo, setActivo] = useState<string | null>(null);
+  const N = 14;
+  // 14 columnas angostas con 10 capturas cada una, sin repetir vecinas: el muro se ve lleno en pantallas anchas
+  const col = (n: number) => Array.from({ length: 10 }, (_, i) => MURO[(n * 5 + i * 8) % MURO.length]);
+  return (
+    <div className="relative isolate min-h-[clamp(640px,94vh,940px)] overflow-hidden">
+      <div aria-hidden className="absolute inset-0 -z-10 [perspective:1600px]">
+        <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: activo ? 0.9 : 0.6 }} transition={{ duration: activo ? 0.4 : 1.4 }}
+          className="absolute left-1/2 top-1/2 grid w-[300vw] max-w-[4200px] gap-3 [transform:translate(-50%,-50%)_rotateX(32deg)_rotateZ(-16deg)] md:w-[190vw]"
+          style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }}>
+          {Array.from({ length: N }, (_, n) => <ColumnaP key={n} imgs={col(n)} dur={60 + (n % 5) * 9} sube={n % 2 === 0} activo={activo} />)}
+        </motion.div>
+        {/* Viñeta: el centro queda limpio para el nombre, las orillas muestran el muro */}
+        <div className="absolute inset-0 transition-opacity duration-500" style={{ opacity: activo ? 0.55 : 1, background: "radial-gradient(ellipse 50% 40% at 50% 50%, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 60%, color-mix(in srgb, var(--bg) 18%, transparent) 100%)" }} />
+        {/* Halo morado detrás del nombre */}
+        <div className="absolute left-1/2 top-[46%] h-[46vh] w-[70vw] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-[90px]" style={{ background: "radial-gradient(closest-side, var(--brillo), transparent)" }} />
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-bg to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
+      </div>
+      <div className="mx-auto flex min-h-[clamp(640px,94vh,940px)] max-w-7xl flex-col px-5 pt-6 md:px-10">
+        <Encabezado />
+        <div className="my-auto flex flex-col items-center py-14 text-center">
+          <NombreVivo />
+          <motion.div {...entra(reduce, 0.55)}><Frase className="mt-7 max-w-[24ch] text-[clamp(1.5rem,2.6vw,2.3rem)]" /></motion.div>
+          <motion.div {...entra(reduce, 0.75)} className="mt-9 flex justify-center"><Enlaces /></motion.div>
+          {/* Al pasar por un proyecto se encienden sus pantallas en el muro */}
+          <motion.ul {...entra(reduce, 0.95)} onMouseLeave={() => setActivo(null)}
+            className="mt-10 flex max-w-[44rem] flex-wrap justify-center gap-x-1 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em]">
+            {PROYECTOS_MURO.map((p) => (
+              <li key={p.id}>
+                <a href="#proyectos" onMouseEnter={() => setActivo(p.id)} onFocus={() => setActivo(p.id)} onBlur={() => setActivo(null)}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 transition ${activo === p.id ? "border-ac text-ac" : "border-transparent text-tenue hover:text-tx"}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full transition ${activo === p.id ? "bg-ac" : "bg-borde"}`} />{p.n}
+                </a>
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const OPCIONES = [
+  { n: "5", t: "Muro denso", C: MuroDenso },
   { n: "4", t: "Muro + tipografía", C: MuroVivo },
   { n: "1", t: "Tipografía viva", C: TipografiaViva },
   { n: "2", t: "Muro de pantallas", C: MuroDePantallas },
@@ -302,7 +373,7 @@ const OPCIONES = [
 ];
 
 export default function Hero() {
-  const [op, setOp] = useState(() => new URLSearchParams(location.search).get("hero") ?? "4");
+  const [op, setOp] = useState(() => new URLSearchParams(location.search).get("hero") ?? "5");
   useEffect(() => { const u = new URL(location.href); u.searchParams.set("hero", op); history.replaceState(null, "", u); }, [op]);
   const actual = OPCIONES.find((o) => o.n === op) ?? OPCIONES[0];
   return (
