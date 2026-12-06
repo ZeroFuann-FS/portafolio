@@ -314,6 +314,7 @@ export function LibroVisitas() {
             <button disabled={estado === "enviando"} className="inline-flex h-12 items-center rounded-full bg-tx px-7 text-[15px] font-semibold text-bg transition hover:-translate-y-0.5 hover:opacity-90 disabled:opacity-60">
               {estado === "enviando" ? <Enviando es={idioma === "es"} /> : t(TEXTOS.visitas.enviar)}
             </button>
+            <NotaPrivacidad en={idioma === "en"} />
             <AnimatePresence>
               {(estado === "ok" || estado === "error") && (
                 <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`flex items-center gap-2 text-sm ${estado === "ok" ? "text-ac" : "text-red-400"}`}>
@@ -469,7 +470,10 @@ export function Contacto() {
                     </div>
                     <input className="hidden" tabIndex={-1} autoComplete="off" value={f._honey} onChange={(e) => setF({ ...f, _honey: e.target.value })} aria-hidden />
                     <div className="flex flex-col-reverse items-start justify-between gap-4 pt-1 sm:flex-row sm:items-center">
-                      <p className="max-w-xs text-xs text-tenue">{t(TEXTOS.contacto.nota)}</p>
+                      <div className="max-w-xs space-y-1">
+                        <p className="text-xs text-tenue">{t(TEXTOS.contacto.nota)}</p>
+                        <NotaPrivacidad en={idioma === "en"} />
+                      </div>
                       <button disabled={estado === "enviando"} className="group inline-flex h-12 items-center gap-2 rounded-full bg-tx px-7 text-[15px] font-semibold text-bg transition hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.97] disabled:opacity-60">
                         {estado === "enviando" ? <Enviando es={idioma === "es"} /> : <>{t(TEXTOS.contacto.enviar)} <IcoEnviar className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></>}
                       </button>
@@ -486,8 +490,19 @@ export function Contacto() {
   );
 }
 
+/** Línea chiquita debajo de los formularios con el link al aviso de privacidad. */
+export function NotaPrivacidad({ en = false }: { en?: boolean }) {
+  return (
+    <p className="text-xs text-tenue">
+      {en ? "By sending you accept the " : "Al enviar aceptas el "}
+      <a href="/privacidad" className="text-suave underline underline-offset-4 transition hover:text-ac">{en ? "privacy notice" : "aviso de privacidad"}</a>
+    </p>
+  );
+}
+
 export function Pie() {
   const t = useT();
+  const { idioma } = useEstado();
   const redes = [
     { h: `mailto:${PERFIL.correo}`, l: "Correo" },
     { h: PERFIL.linkedin, l: "LinkedIn" },
@@ -501,7 +516,10 @@ export function Pie() {
           <Logo />
           <p className="num text-sm text-tenue">© {new Date().getFullYear()} {PERFIL.nombreCompleto}</p>
         </div>
-        <p className="text-sm text-tenue">{t(TEXTOS.pie.lugar)}</p>
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-tenue">
+          <span>{t(TEXTOS.pie.lugar)}</span>
+          <a href="/privacidad" className="underline decoration-transparent underline-offset-[6px] transition hover:text-tx hover:decoration-ac">{idioma === "es" ? "Aviso de privacidad" : "Privacy notice"}</a>
+        </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium">
           {redes.map((r) => (
             <a key={r.l} href={r.h} target={r.h.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="text-suave underline decoration-transparent underline-offset-[6px] transition hover:text-tx hover:decoration-ac">{r.l}</a>

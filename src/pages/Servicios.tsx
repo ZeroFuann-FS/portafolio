@@ -5,6 +5,7 @@ import { PERFIL } from "../data/contenido";
 import { enlaceWhatsApp, enviarMensaje } from "../lib/servicios-externos";
 import { IcoCopiar, IcoCorreo, IcoEnviar, IcoExterno, IcoFlecha, IcoMas, IcoPalomita, IcoWhatsApp } from "../components/iconos";
 import { Encabezado, Revelar, TextoDividido, ease } from "../components/efectos";
+import { NotaPrivacidad } from "../components/Final";
 
 const WA = enlaceWhatsApp("¡Hola Jose Juan! Vi tu página y me gustaría cotizar un proyecto.");
 // Campos con relleno suave, sin borde hasta que los tocas (igual que en el portafolio)
@@ -177,7 +178,10 @@ function FormCotizacion() {
       <textarea className={`${campo} min-h-[130px] resize-none`} placeholder="Cuéntame un poco de tu idea" value={f.mensaje} onChange={(e) => setF({ ...f, mensaje: e.target.value })} required />
       <input className="hidden" tabIndex={-1} autoComplete="off" value={f._honey} onChange={(e) => setF({ ...f, _honey: e.target.value })} aria-hidden />
       <div className="flex flex-col-reverse items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <p className="max-w-xs text-xs text-tenue">La cotización es gratis y sin compromiso. Te respondo lo antes posible.</p>
+        <div className="max-w-xs space-y-1">
+          <p className="text-xs text-tenue">La cotización es gratis y sin compromiso. Te respondo lo antes posible.</p>
+          <NotaPrivacidad />
+        </div>
         <button disabled={estado === "enviando"} className="group inline-flex h-12 items-center gap-2 rounded-full bg-tx px-7 text-[15px] font-semibold text-bg transition hover:-translate-y-0.5 hover:opacity-90 disabled:opacity-60">{estado === "enviando" ? <><span className="cargando" aria-hidden />Enviando…</> : <>Pedir cotización <IcoEnviar className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></>}</button>
       </div>
       {estado === "error" && <p className="text-sm text-red-400">No se pudo enviar. Escríbeme por WhatsApp o a {PERFIL.correo}.</p>}

@@ -15,6 +15,7 @@ import { ConIA, Contacto, Experiencia, LibroVisitas, Pie } from "./components/Fi
 const Admin = lazy(() => import("./pages/Admin"));
 // Servicios también va aparte: el inicio no la necesita
 const Servicios = lazy(() => import("./pages/Servicios"));
+const Privacidad = lazy(() => import("./pages/Privacidad"));
 
 function DesplazamientoSuave() {
   useEffect(() => {
@@ -45,6 +46,12 @@ function App() {
   if (location.pathname.startsWith("/admin")) return (
     <Proveedor>
       <Suspense fallback={<div className="grid min-h-screen place-items-center font-mono text-sm text-tenue">Cargando…</div>}><Admin /></Suspense>
+    </Proveedor>
+  );
+  if (location.pathname.startsWith("/privacidad")) return (
+    <Proveedor>
+      <Suspense fallback={<div className="min-h-screen" />}><Privacidad /></Suspense>
+      <Pie />
     </Proveedor>
   );
   return (
