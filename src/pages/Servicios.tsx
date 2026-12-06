@@ -1,6 +1,6 @@
 /* Página para clientes (solo español). */
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useScroll } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { PERFIL } from "../data/contenido";
 import { enlaceWhatsApp, enviarMensaje } from "../lib/servicios-externos";
 import { IcoCopiar, IcoCorreo, IcoEnviar, IcoExterno, IcoFlecha, IcoMas, IcoPalomita, IcoWhatsApp } from "../components/iconos";
@@ -63,35 +63,58 @@ const PREGUNTAS = [
   { p: "¿Trabajas con negocios de otras ciudades?", r: "Sí. Trabajo en línea con negocios de cualquier parte de México. Platicamos por videollamada o WhatsApp y te enseño avances por el mismo medio." },
 ];
 
-/** Vitrina del inicio: un sitio real en grande y los nombres abajo para cambiar. Avanza sola despacio y se detiene si pasas el mouse. */
-function Vitrina() {
-  const [i, setI] = useState(0);
-  const [pausa, setPausa] = useState(false);
-  useEffect(() => {
-    if (pausa) return;
-    const t = setTimeout(() => setI((x) => (x + 1) % VITRINA.length), 5000);
-    return () => clearTimeout(t);
-  }, [i, pausa]);
-  const v = VITRINA[i];
+function Carta({ img, n, d, abre, frente }: { img: string; n: string; d: number; abre: MotionValue<number>; frente: boolean }) {
+  const x = useTransform(abre, (a) => `${d * 34 * a}%`);
   return (
-    <div onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)}>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] border border-borde bg-bg2 shadow-[0_40px_100px_-40px_rgba(0,0,0,0.7)]">
-        <AnimatePresence initial={false}>
-          <motion.img key={v.img} src={v.img} alt={v.n} className="absolute inset-0 h-full w-full object-cover object-top"
-            initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease }} />
-        </AnimatePresence>
+    <motion.div style={{ x }}>
+      <div className={`overflow-hidden rounded-[14px] border bg-bg2 shadow-[0_40px_100px_-40px_rgba(0,0,0,0.75)] transition-colors ${frente ? "border-ac/60" : "border-borde"}`}>
+        <img src={img} alt={n} className="aspect-[16/10] w-full object-cover object-top" />
       </div>
-      <div className="mt-5 flex items-baseline justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-medium">
-          {VITRINA.map((x, k) => (
-            <button key={x.n} onClick={() => setI(k)} aria-pressed={k === i} className={`relative py-1 transition ${k === i ? "text-tx" : "text-tenue hover:text-suave"}`}>
-              {x.n}
+    </motion.div>
+  );
+}
+
+/** Abanico de sitios reales debajo del título: el elegido al frente, los demás detrás inclinados.
+    Al bajar se abren un poco más. No cambia solo: se elige con clic o con los nombres. */
+function Abanico() {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const abre = useTransform(scrollYProgress, [0.2, 0.6], [1, 1.35]);
+  const n = VITRINA.length;
+  return (
+    <div ref={ref} className="relative">
+      <div className="relative mx-auto h-[clamp(220px,42vw,520px)] max-w-6xl [perspective:1600px]">
+        {VITRINA.map((v, k) => {
+          // Posición relativa al elegido: -2, -1, 0, 1 (en círculo)
+          let d = k - i; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
+          const frente = d === 0;
+          return (
+            <motion.button key={v.n} onClick={() => setI(k)} aria-label={`Ver ${v.n}`} aria-pressed={frente}
+              className="absolute left-1/2 top-0 w-[min(78%,760px)] origin-bottom"
+              style={{ zIndex: 10 - Math.abs(d), x: "-50%" }}
+              animate={reduce ? undefined : { rotate: d * 7, y: Math.abs(d) * 26, scale: 1 - Math.abs(d) * 0.07, opacity: Math.abs(d) > 1 ? 0.55 : 1 }}
+              transition={{ type: "spring", stiffness: 160, damping: 22 }}
+              whileHover={frente ? { y: -6 } : { y: Math.abs(d) * 26 - 12 }}>
+              <Carta img={v.img} n={v.n} d={d} abre={abre} frente={frente} />
+            </motion.button>
+          );
+        })}
+      </div>
+      {/* Nombres para elegir */}
+      <div className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 text-[15px] font-medium">
+        {VITRINA.map((v, k) => (
+          <span key={v.n} className="flex items-center">
+            {k > 0 && <span aria-hidden className="mx-3 text-tenue/60">/</span>}
+            <button onClick={() => setI(k)} aria-pressed={k === i} className={`relative py-1 transition ${k === i ? "text-tx" : "text-tenue hover:text-suave"}`}>
+              {v.n}
               <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-ac transition-transform duration-300 ${k === i ? "scale-x-100" : "scale-x-0"}`} />
             </button>
-          ))}
-        </div>
-        <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue sm:block">{v.tipo}</span>
+          </span>
+        ))}
       </div>
+      <p className="mt-2 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">{VITRINA[i].tipo}</p>
     </div>
   );
 }
@@ -190,29 +213,28 @@ export default function Servicios() {
   useEffect(() => { document.title = "Desarrollo web y sistemas para negocios | ZeroFuann"; document.documentElement.lang = "es"; }, []);
   return (
     <>
-      {/* Inicio: mensaje a la izquierda, un sitio real a la derecha */}
-      <section className="relative pt-32 md:pt-40">
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 md:px-10 lg:grid-cols-[1.05fr_1fr]">
-          <div className="min-w-0">
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap gap-x-6 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">
-              <span>Desarrollo web y sistemas</span><span>Para negocios de todo México</span>
-            </motion.p>
-            <h1 className="mt-6 font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-extrabold leading-[0.98] tracking-[-0.045em]">
-              <TextoDividido texto="Páginas, tiendas y sistemas" delay={0.1} />
-              <span className="block text-ac"><TextoDividido texto="que trabajan por tu negocio." delay={0.4} /></span>
-            </h1>
-            <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="mt-7 max-w-xl text-lg leading-relaxed text-suave md:text-xl">
-              Desde la primera plática hasta que está publicado y tus clientes lo usan. Hablas directo conmigo, sin intermediarios.
-            </motion.p>
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a href={WA} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#25d366] px-7 text-[15px] font-semibold text-[#062b14] transition hover:-translate-y-0.5 hover:brightness-105"><IcoWhatsApp size={20} />Escríbeme por WhatsApp</a>
-              <a href="#contacto" className="group inline-flex items-center gap-2 text-[15px] font-semibold text-tx underline decoration-borde underline-offset-[6px] transition hover:decoration-ac">Cotiza gratis <IcoFlecha size={16} className="transition group-hover:translate-x-1" /></a>
-            </motion.div>
-          </div>
-          <motion.div className="min-w-0" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8, ease }}>
-            <Vitrina />
+      {/* Inicio: título al centro y debajo un abanico con sitios reales */}
+      <section className="relative overflow-hidden pt-28 md:pt-32">
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[60vh] w-[80vw] -translate-x-1/2 rounded-full opacity-70 blur-[110px]" style={{ background: "radial-gradient(closest-side, var(--brillo), transparent)" }} />
+        <div className="mx-auto max-w-5xl px-5 text-center md:px-10">
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap justify-center gap-x-6 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">
+            <span>Desarrollo web y sistemas</span><span>Para negocios de todo México</span>
+          </motion.p>
+          <h1 className="mt-6 font-display text-[clamp(2.2rem,4.8vw,4.3rem)] font-extrabold leading-[0.97] tracking-[-0.05em]">
+            <TextoDividido texto="Páginas, tiendas y sistemas" delay={0.1} />
+            <span className="block text-ac"><TextoDividido texto="que trabajan por tu negocio." delay={0.4} /></span>
+          </h1>
+          <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-suave md:text-xl">
+            Desde la primera plática hasta que está publicado y tus clientes lo usan. Hablas directo conmigo, sin intermediarios.
+          </motion.p>
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+            <a href={WA} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#25d366] px-7 text-[15px] font-semibold text-[#062b14] transition hover:-translate-y-0.5 hover:brightness-105"><IcoWhatsApp size={20} />Escríbeme por WhatsApp</a>
+            <a href="#contacto" className="group inline-flex items-center gap-2 text-[15px] font-semibold text-tx underline decoration-borde underline-offset-[6px] transition hover:decoration-ac">Cotiza gratis <IcoFlecha size={16} className="transition group-hover:translate-x-1" /></a>
           </motion.div>
         </div>
+        <motion.div className="mt-14 px-5" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.9, ease }}>
+          <Abanico />
+        </motion.div>
         <div className="relative mx-auto mt-24 grid max-w-7xl grid-cols-2 px-5 md:grid-cols-4 md:px-10">
           {[["4", "negocios atendidos"], ["2024", "trabajando con clientes"], ["100%", "se ven bien en celular"], ["1 a 1", "hablas directo conmigo"]].map(([v, l], i) => (
             <Revelar key={l} delay={i * 0.06} className="group relative border-l border-borde px-5 py-4 first:border-l-0 md:px-8 max-md:[&:nth-child(3)]:border-l-0">
