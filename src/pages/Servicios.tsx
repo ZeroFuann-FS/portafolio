@@ -1,13 +1,14 @@
 /* Página para clientes (solo español). */
-import { useEffect, useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion, useScroll } from "motion/react";
 import { PERFIL } from "../data/contenido";
 import { enlaceWhatsApp, enviarMensaje } from "../lib/servicios-externos";
 import { IcoCopiar, IcoCorreo, IcoEnviar, IcoExterno, IcoFlecha, IcoMas, IcoPalomita, IcoWhatsApp } from "../components/iconos";
 import { Encabezado, Revelar, TextoDividido, ease } from "../components/efectos";
 
 const WA = enlaceWhatsApp("¡Hola Jose Juan! Vi tu página y me gustaría cotizar un proyecto.");
-const campo = "w-full rounded-xl border border-borde bg-bg px-4 py-3.5 text-tx outline-none transition placeholder:text-tenue focus:border-ac";
+// Campos con relleno suave, sin borde hasta que los tocas (igual que en el portafolio)
+const campo = "w-full rounded-xl border border-transparent bg-tarjeta px-4 py-3.5 text-tx outline-none transition placeholder:text-tenue hover:border-borde focus:border-ac";
 
 /* Sitios reales que van pasando en la ventana del inicio */
 const VITRINA = [
@@ -34,9 +35,9 @@ const SERVICIOS: { n: string; i: keyof typeof ICONOS; t: string; d: string; inc:
 /** Trabajos entregados. estado: aclaración honesta cuando el negocio ya cerró (el sitio sigue como muestra). */
 const TRABAJOS: { n: string; g: string; d: string; img: string; url?: string; estado?: string }[] = [
   { n: "Lupac Industrial", g: "Maquinaria industrial", d: "Catálogo por modelos con enfoque en SEO y dominio propio.", img: "/img/lupac-laptop.webp", url: "https://lu-pac.com" },
-  { n: "Minea Company", g: "Dulces artesanales", d: "Tienda en línea con carrito que arma el pedido para WhatsApp.", img: "/img/minea-productos.webp", url: "https://minea05-company.vercel.app", estado: "El negocio ya cerró; el sitio queda como muestra." },
-  { n: "Grupo MANBAL", g: "Topografía", d: "Sitio con cotizador en línea de medición de terrenos.", img: "/img/manbal-laptop.webp", url: "https://zerofuann-fs.github.io/manbal/", estado: "El negocio ya cerró; el sitio queda como muestra." },
-  { n: "FANA", g: "Ingeniería vial", d: "Sitio informativo con proyectos y normativas.", img: "/img/fana-laptop.webp", url: "https://zerofuann-fs.github.io/fana/", estado: "El negocio ya cerró; el sitio queda como muestra." },
+  { n: "Minea Company", g: "Dulces artesanales", d: "Tienda en línea con carrito que arma el pedido para WhatsApp.", img: "/img/minea-productos.webp", url: "https://minea05-company.vercel.app", estado: "El negocio ya cerró, el sitio queda como muestra." },
+  { n: "Grupo MANBAL", g: "Topografía", d: "Sitio con cotizador en línea de medición de terrenos.", img: "/img/manbal-laptop.webp", url: "https://zerofuann-fs.github.io/manbal/", estado: "El negocio ya cerró, el sitio queda como muestra." },
+  { n: "FANA", g: "Ingeniería vial", d: "Sitio informativo con proyectos y normativas.", img: "/img/fana-laptop.webp", url: "https://zerofuann-fs.github.io/fana/", estado: "El negocio ya cerró, el sitio queda como muestra." },
 ];
 
 const PASOS = [
@@ -55,55 +56,57 @@ const RAZONES = [
 
 const PREGUNTAS = [
   { p: "¿Cuánto cuesta una página?", r: "Depende de lo que necesites: no cuesta lo mismo una página de presentación que una tienda o un sistema. Platícame tu idea y te mando una cotización gratis con todo por escrito, sin costos escondidos." },
-  { p: "¿Cuánto tiempo tarda?", r: "Una página sencilla suele estar en una o dos semanas. Tiendas y sistemas dependen de lo que lleven; el tiempo exacto va en la propuesta antes de empezar." },
+  { p: "¿Cuánto tiempo tarda?", r: "Una página sencilla suele estar en una o dos semanas. Tiendas y sistemas dependen de lo que lleven, y el tiempo exacto va en la propuesta antes de empezar." },
   { p: "¿Necesito tener dominio y alojamiento?", r: "No. Te ayudo a elegir y comprar tu dominio (por ejemplo, tunegocio.com) y me encargo de publicarla. El dominio queda a tu nombre." },
   { p: "¿Qué necesito para empezar?", r: "Saber qué ofreces y a quién. Si tienes logo, fotos o textos, perfecto; si no, te guío para conseguirlos o los preparamos juntos." },
   { p: "¿Puedo hacer cambios después?", r: "Sí. Te enseño a cambiar lo básico y, si prefieres que yo me encargue, puedo darle mantenimiento." },
-  { p: "¿Solo trabajas en Misantla?", r: "No. Trabajo en línea con negocios de cualquier parte de México: platicamos por videollamada o WhatsApp." },
+  { p: "¿Trabajas con negocios de otras ciudades?", r: "Sí. Trabajo en línea con negocios de cualquier parte de México. Platicamos por videollamada o WhatsApp y te enseño avances por el mismo medio." },
 ];
 
-/** Ventana de navegador que va mostrando sitios reales, con su tipo. */
+/** Vitrina del inicio: un sitio real en grande y los nombres abajo para cambiar. Avanza sola despacio y se detiene si pasas el mouse. */
 function Vitrina() {
   const [i, setI] = useState(0);
-  useEffect(() => { const t = setInterval(() => setI((x) => (x + 1) % VITRINA.length), 3200); return () => clearInterval(t); }, []);
+  const [pausa, setPausa] = useState(false);
+  useEffect(() => {
+    if (pausa) return;
+    const t = setTimeout(() => setI((x) => (x + 1) % VITRINA.length), 5000);
+    return () => clearTimeout(t);
+  }, [i, pausa]);
   const v = VITRINA[i];
   return (
-      <div className="overflow-hidden rounded-card border border-borde bg-tarjeta">
-        <div className="flex items-center gap-3 border-b border-borde px-4 py-3">
-          <span className="flex gap-1.5">{[0, 1, 2].map((k) => <span key={k} className="h-2.5 w-2.5 rounded-full bg-borde" />)}</span>
-          <AnimatePresence mode="wait">
-            <motion.span key={v.url} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} className="flex-1 truncate rounded-md bg-bg px-3 py-1 text-xs text-suave">{v.url}</motion.span>
-          </AnimatePresence>
-        </div>
-        <div className="relative aspect-[16/10] overflow-hidden bg-bg2">
-          <AnimatePresence initial={false}>
-            <motion.img key={v.img} src={v.img} alt={v.n} className="absolute inset-0 h-full w-full object-cover object-top"
-              initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8, ease }} />
-          </AnimatePresence>
-        </div>
-        <div className="flex items-center justify-between px-5 py-4">
-          <AnimatePresence mode="wait">
-            <motion.div key={v.n} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }}>
-              <p className="lab">{v.tipo}</p>
-              <p className="font-display text-lg font-bold">{v.n}</p>
-            </motion.div>
-          </AnimatePresence>
-          <div className="flex gap-1.5">{VITRINA.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? "w-6 bg-ac" : "w-1.5 bg-borde"}`} />)}</div>
-        </div>
+    <div onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)}>
+      <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] border border-borde bg-bg2 shadow-[0_40px_100px_-40px_rgba(0,0,0,0.7)]">
+        <AnimatePresence initial={false}>
+          <motion.img key={v.img} src={v.img} alt={v.n} className="absolute inset-0 h-full w-full object-cover object-top"
+            initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease }} />
+        </AnimatePresence>
       </div>
+      <div className="mt-5 flex items-baseline justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] font-medium">
+          {VITRINA.map((x, k) => (
+            <button key={x.n} onClick={() => setI(k)} aria-pressed={k === i} className={`relative py-1 transition ${k === i ? "text-tx" : "text-tenue hover:text-suave"}`}>
+              {x.n}
+              <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-ac transition-transform duration-300 ${k === i ? "scale-x-100" : "scale-x-0"}`} />
+            </button>
+          ))}
+        </div>
+        <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue sm:block">{v.tipo}</span>
+      </div>
+    </div>
   );
 }
 
+/** Pregunta frecuente: renglón con línea, se abre con un clic. */
 function Pregunta({ p, r, i }: { p: string; r: string; i: number }) {
   const [a, setA] = useState(i === 0);
   return (
-    <div className={`rounded-2xl border transition-colors ${a ? "border-ac bg-tarjeta" : "border-borde"}`}>
-      <button onClick={() => setA(!a)} aria-expanded={a} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left">
-        <span className="font-display text-lg font-bold">{p}</span>
-        <motion.span animate={{ rotate: a ? 45 : 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-borde text-ac"><IcoMas size={16} /></motion.span>
+    <div className="border-b border-borde">
+      <button onClick={() => setA(!a)} aria-expanded={a} className="group flex w-full items-center justify-between gap-4 py-6 text-left">
+        <span className={`font-display text-lg font-bold transition md:text-xl ${a ? "text-tx" : "text-suave group-hover:text-tx"}`}>{p}</span>
+        <motion.span animate={{ rotate: a ? 45 : 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} className="shrink-0 text-ac"><IcoMas size={20} /></motion.span>
       </button>
       <AnimatePresence initial={false}>
-        {a && <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden px-6 pb-6 text-suave">{r}</motion.p>}
+        {a && <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="max-w-[62ch] overflow-hidden pb-6 text-[17px] leading-relaxed text-suave">{r}</motion.p>}
       </AnimatePresence>
     </div>
   );
@@ -128,107 +131,147 @@ function FormCotizacion() {
     catch { setEstado("error"); }
   };
   if (estado === "ok") return (
-    <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="grid min-h-[380px] place-items-center rounded-card border border-ac bg-tarjeta p-8 text-center">
-      <div><span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ac-fuerte text-white"><IcoPalomita size={26} /></span><p className="mt-4 font-display text-3xl font-bold">¡Gracias!</p><p className="mt-3 text-suave">Recibí tu mensaje. Te contacto muy pronto.</p></div>
+    <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="grid min-h-[360px] place-items-center text-center">
+      <div><span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-tx text-bg"><IcoPalomita size={26} /></span><p className="mt-4 font-display text-3xl font-bold">¡Gracias!</p><p className="mt-3 text-suave">Recibí tu mensaje. Te contacto muy pronto.</p></div>
     </motion.div>
   );
   return (
-    <form onSubmit={enviar} className="space-y-3 rounded-card border border-borde bg-tarjeta p-7">
+    <form onSubmit={enviar} className="space-y-5">
+      <div>
+        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">¿Qué necesitas?</p>
+        <div className="flex flex-wrap gap-2">
+          {["Página web", "Tienda o catálogo", "Sistema a la medida", "Mantenimiento", "No sé todavía"].map((x) => (
+            <button type="button" key={x} onClick={() => setF({ ...f, servicio: x })} aria-pressed={f.servicio === x}
+              className={`rounded-full border px-4 py-2 text-sm transition active:scale-95 ${f.servicio === x ? "border-tx bg-tx text-bg" : "border-borde text-suave hover:border-tx/40 hover:text-tx"}`}>{x}</button>
+          ))}
+        </div>
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <input className={campo} placeholder="Tu nombre" value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} required />
         <input className={campo} placeholder="Tu negocio (opcional)" value={f.negocio} onChange={(e) => setF({ ...f, negocio: e.target.value })} />
       </div>
-      <p className="pt-1 text-sm text-suave">¿Qué necesitas?</p>
-      <div className="flex flex-wrap gap-2">
-        {["Página web", "Tienda o catálogo", "Sistema a la medida", "Mantenimiento", "No sé todavía"].map((s) => (
-          <button type="button" key={s} onClick={() => setF({ ...f, servicio: s })}
-            aria-pressed={f.servicio === s} className={`rounded-full border px-4 py-2 text-sm transition active:scale-95 ${f.servicio === s ? "border-ac bg-ac-fuerte text-white" : "border-borde text-suave hover:text-tx"}`}>{s}</button>
-        ))}
-      </div>
       <input className={campo} placeholder="Tu WhatsApp o correo" value={f.contacto} onChange={(e) => setF({ ...f, contacto: e.target.value })} required />
-      <textarea className={`${campo} min-h-[120px] resize-none`} placeholder="Cuéntame un poco de tu idea" value={f.mensaje} onChange={(e) => setF({ ...f, mensaje: e.target.value })} required />
+      <textarea className={`${campo} min-h-[130px] resize-none`} placeholder="Cuéntame un poco de tu idea" value={f.mensaje} onChange={(e) => setF({ ...f, mensaje: e.target.value })} required />
       <input className="hidden" tabIndex={-1} autoComplete="off" value={f._honey} onChange={(e) => setF({ ...f, _honey: e.target.value })} aria-hidden />
-      <button disabled={estado === "enviando"} className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ac-fuerte py-4 text-[15px] font-semibold text-white transition hover:brightness-110 active:scale-[0.98] disabled:opacity-70">{estado === "enviando" ? <><span className="cargando" aria-hidden />Enviando…</> : <>Pedir cotización gratis <IcoEnviar className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></>}</button>
+      <div className="flex flex-col-reverse items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <p className="max-w-xs text-xs text-tenue">La cotización es gratis y sin compromiso. Te respondo lo antes posible.</p>
+        <button disabled={estado === "enviando"} className="group inline-flex h-12 items-center gap-2 rounded-full bg-tx px-7 text-[15px] font-semibold text-bg transition hover:-translate-y-0.5 hover:opacity-90 disabled:opacity-60">{estado === "enviando" ? <><span className="cargando" aria-hidden />Enviando…</> : <>Pedir cotización <IcoEnviar className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></>}</button>
+      </div>
       {estado === "error" && <p className="text-sm text-red-400">No se pudo enviar. Escríbeme por WhatsApp o a {PERFIL.correo}.</p>}
     </form>
   );
 }
 
+/** Pasos del proceso: la línea se pinta conforme bajas. */
+function Proceso() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 55%"] });
+  return (
+    <div ref={ref} className="relative">
+      <div aria-hidden className="absolute left-0 right-0 top-[7px] hidden h-px bg-borde md:block" />
+      <motion.div aria-hidden className="absolute left-0 right-0 top-[7px] hidden h-px origin-left bg-ac md:block" style={{ scaleX: scrollYProgress }} />
+      <ol className="grid gap-10 md:grid-cols-4 md:gap-8">
+        {PASOS.map((p, i) => (
+          <Revelar key={p.t} delay={i * 0.1}>
+            <li className="relative">
+              <span className="relative z-10 block h-[15px] w-[15px] rounded-full border-2 border-ac bg-bg" />
+              <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ac">Paso {i + 1}</p>
+              <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em]">{p.t}</h3>
+              <p className="mt-2 text-suave">{p.d}</p>
+            </li>
+          </Revelar>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export default function Servicios() {
-  useEffect(() => { document.title = "Desarrollo web y sistemas · ZeroFuann"; document.documentElement.lang = "es"; }, []);
+  useEffect(() => { document.title = "Desarrollo web y sistemas para negocios | ZeroFuann"; document.documentElement.lang = "es"; }, []);
   return (
     <>
-      {/* Inicio: mensaje a la izquierda, vitrina de sitios reales a la derecha */}
+      {/* Inicio: mensaje a la izquierda, un sitio real a la derecha */}
       <section className="relative pt-32 md:pt-40">
         <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 md:px-10 lg:grid-cols-[1.05fr_1fr]">
           <div className="min-w-0">
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="lab">Desarrollo web y sistemas · Misantla y todo México</motion.p>
+            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap gap-x-6 font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">
+              <span>Desarrollo web y sistemas</span><span>Para negocios de todo México</span>
+            </motion.p>
             <h1 className="mt-6 font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-extrabold leading-[0.98] tracking-[-0.045em]">
               <TextoDividido texto="Páginas, tiendas y sistemas" delay={0.1} />
               <span className="block text-ac"><TextoDividido texto="que trabajan por tu negocio." delay={0.4} /></span>
             </h1>
             <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="mt-7 max-w-xl text-lg leading-relaxed text-suave md:text-xl">
-              Desde la primera plática hasta que está publicado y tus clientes lo usan. Trato directo conmigo, sin intermediarios.
+              Desde la primera plática hasta que está publicado y tus clientes lo usan. Hablas directo conmigo, sin intermediarios.
             </motion.p>
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} className="mt-9 flex flex-wrap gap-3">
-              <a href={WA} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2.5 rounded-xl bg-[#25d366] px-7 py-4 text-base font-semibold text-[#062b14] transition hover:brightness-105 active:scale-[0.97]"><IcoWhatsApp size={20} />Escríbeme por WhatsApp</a>
-              <a href="#contacto" className="group inline-flex items-center gap-2 py-2 text-[15px] font-semibold text-tx underline decoration-borde underline-offset-[6px] transition hover:decoration-ac">Cotiza gratis <IcoFlecha size={16} className="transition group-hover:translate-x-1" /></a>
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href={WA} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#25d366] px-7 text-[15px] font-semibold text-[#062b14] transition hover:-translate-y-0.5 hover:brightness-105"><IcoWhatsApp size={20} />Escríbeme por WhatsApp</a>
+              <a href="#contacto" className="group inline-flex items-center gap-2 text-[15px] font-semibold text-tx underline decoration-borde underline-offset-[6px] transition hover:decoration-ac">Cotiza gratis <IcoFlecha size={16} className="transition group-hover:translate-x-1" /></a>
             </motion.div>
           </div>
           <motion.div className="min-w-0" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8, ease }}>
             <Vitrina />
           </motion.div>
         </div>
-        <div className="relative mx-auto mt-20 grid max-w-7xl grid-cols-2 gap-6 border-t border-linea px-5 pt-8 md:grid-cols-4 md:px-10">
-          {[["4", "negocios atendidos"], ["2024", "trabajando con clientes"], ["100%", "adaptable a celular"], ["1 a 1", "trato directo conmigo"]].map(([v, l], i) => (
-            <Revelar key={l} delay={i * 0.06}><p className="num font-display text-3xl font-bold tracking-[-0.03em]">{v}</p><p className="mt-1 text-sm text-suave">{l}</p></Revelar>
-          ))}
-        </div>
-      </section>
-
-      {/* Servicios: 4 tarjetas con la misma estructura */}
-      <section id="servicios" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-28 md:px-10">
-        <Encabezado titulo="Lo que puedo hacer por tu negocio" />
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {SERVICIOS.map((s, i) => (
-            <Revelar key={s.n} delay={i * 0.08} className="h-full">
-              <div className="group relative flex h-full flex-col overflow-hidden rounded-card border border-borde bg-tarjeta p-7 transition duration-300 hover:-translate-y-1 hover:border-ac">
-                <div className="relative flex items-center justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-chip text-ac transition group-hover:bg-ac-fuerte group-hover:text-white">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{ICONOS[s.i]}</svg>
-                  </span>
-                </div>
-                <h3 className="relative mt-6 flex min-h-[4rem] items-end font-display text-2xl font-bold leading-tight tracking-[-0.03em]">{s.t}</h3>
-                <p className="relative mt-2 min-h-[4.6rem] text-suave">{s.d}</p>
-                <ul className="relative mt-5 space-y-2 border-t border-linea pt-5">
-                  {s.inc.map((x) => <li key={x} className="flex gap-2 text-sm"><IcoPalomita size={16} className="mt-0.5 text-ac" />{x}</li>)}
-                </ul>
-                <p className="relative mt-auto pt-6 text-sm leading-relaxed text-tenue"><span className="font-semibold text-ac">Ideal para:</span> {s.ideal}</p>
-              </div>
+        <div className="relative mx-auto mt-24 grid max-w-7xl grid-cols-2 px-5 md:grid-cols-4 md:px-10">
+          {[["4", "negocios atendidos"], ["2024", "trabajando con clientes"], ["100%", "se ven bien en celular"], ["1 a 1", "hablas directo conmigo"]].map(([v, l], i) => (
+            <Revelar key={l} delay={i * 0.06} className="group relative border-l border-borde px-5 py-4 first:border-l-0 md:px-8 max-md:[&:nth-child(3)]:border-l-0">
+              <span aria-hidden className="absolute -left-px top-0 h-full w-[2px] origin-top scale-y-0 bg-ac transition-transform duration-500 group-hover:scale-y-100" />
+              <p className="num font-display text-4xl font-bold tracking-[-0.04em]">{v}</p><p className="mt-2 text-sm text-suave">{l}</p>
             </Revelar>
           ))}
         </div>
       </section>
 
-      {/* Trabajos: cuadrícula tranquila; la imagen se desliza hacia abajo al pasar el mouse */}
+      {/* Servicios: un renglón por servicio, sin tarjetas */}
+      <section id="servicios" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-28 md:px-10">
+        <Encabezado titulo="Lo que puedo hacer por tu negocio" />
+        <div className="border-t border-borde">
+          {SERVICIOS.map((x, i) => (
+            <Revelar key={x.n} delay={i * 0.06}>
+              <article className="group relative grid gap-x-10 gap-y-5 border-b border-borde py-10 md:grid-cols-[90px_1fr] lg:grid-cols-[90px_1fr_1.1fr]">
+                <span aria-hidden className="absolute -left-px top-0 hidden h-full w-[2px] origin-top scale-y-0 bg-ac transition-transform duration-500 group-hover:scale-y-100 md:block" />
+                <div className="flex items-center gap-4 md:block md:pl-5">
+                  <span className="text-ac"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{ICONOS[x.i]}</svg></span>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-tenue md:mt-3">{x.n}</p>
+                </div>
+                <div>
+                  <h3 className="font-display text-3xl font-bold tracking-[-0.03em]">{x.t}</h3>
+                  <p className="mt-3 max-w-[40ch] text-lg text-suave">{x.d}</p>
+                  <p className="mt-5 text-sm text-tenue"><span className="font-semibold text-ac">Ideal para:</span> {x.ideal}</p>
+                </div>
+                <ol className="border-t border-dashed border-borde md:col-start-2 lg:col-start-auto">
+                  {x.inc.map((y, j) => (
+                    <li key={y} className="flex gap-4 border-b border-dashed border-borde py-3 text-[15px] text-suave">
+                      <span className="num w-5 shrink-0 font-mono text-xs leading-6 text-ac">{String(j + 1).padStart(2, "0")}</span>{y}
+                    </li>
+                  ))}
+                </ol>
+              </article>
+            </Revelar>
+          ))}
+        </div>
+      </section>
+
+      {/* Trabajos: lista; al pasar el mouse aparece la captura del sitio */}
       <section id="trabajos" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20 md:px-10">
         <Encabezado titulo="Trabajos entregados" sub="Sitios que hice para negocios reales. Algunos ya cerraron, pero sus páginas siguen en línea como muestra." />
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="border-t border-borde">
           {TRABAJOS.map((w, i) => (
-            <Revelar key={w.n} delay={(i % 2) * 0.1}>
-              <a href={w.url} target={w.url ? "_blank" : undefined} rel="noreferrer" className="group block overflow-hidden rounded-card border border-borde bg-tarjeta transition hover:border-ac">
-                <div className="relative aspect-[16/10] overflow-hidden bg-bg2">
-                  <img src={w.img} alt={w.n} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top transition-[object-position,transform] duration-[2500ms] ease-out group-hover:scale-[1.03] group-hover:object-bottom" />
+            <Revelar key={w.n} delay={i * 0.06}>
+              <a href={w.url} target={w.url ? "_blank" : undefined} rel="noreferrer" className="group relative grid items-center gap-x-8 gap-y-4 border-b border-borde py-8 md:grid-cols-[1fr_1.3fr_40px]">
+                <img src={w.img} alt={w.n} loading="lazy" className="aspect-[16/10] w-full rounded-[12px] border border-borde object-cover object-top md:hidden" />
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-tenue">{w.g}</p>
+                  <h3 className="mt-1.5 font-display text-3xl font-bold tracking-[-0.03em] transition group-hover:translate-x-1 group-hover:text-ac md:text-4xl">{w.n}</h3>
                 </div>
-                <div className="flex items-end justify-between gap-4 p-6">
-                  <div>
-                    <p className="lab">{w.g}</p>
-                    <h3 className="mt-1 font-display text-2xl font-bold">{w.n}</h3>
-                    <p className="mt-2 text-suave">{w.d}</p>
-                    {w.estado && <p className="mt-2 text-sm text-tenue">{w.estado}</p>}
-                  </div>
-                  {w.url && <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-borde text-ac transition group-hover:bg-ac-fuerte group-hover:text-white"><IcoExterno size={16} /></span>}
+                <div>
+                  <p className="text-[17px] text-suave">{w.d}</p>
+                  {w.estado && <p className="mt-1.5 text-sm text-tenue">{w.estado}</p>}
                 </div>
+                {w.url && <span className="hidden text-tenue transition group-hover:text-ac md:block"><IcoExterno size={20} /></span>}
+                <img src={w.img} alt="" aria-hidden loading="lazy"
+                  className="pointer-events-none absolute right-24 top-1/2 z-10 hidden w-72 -translate-y-1/2 rotate-2 scale-95 rounded-[12px] border border-borde opacity-0 shadow-2xl transition duration-300 group-hover:rotate-0 group-hover:scale-100 group-hover:opacity-100 lg:block" />
               </a>
             </Revelar>
           ))}
@@ -238,48 +281,36 @@ export default function Servicios() {
       {/* Proceso */}
       <section id="proceso" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-28 md:px-10">
         <Encabezado titulo="Así trabajamos" sub="Cuatro pasos claros. Siempre sabes en qué va tu proyecto." />
-        <div className="grid gap-5 md:grid-cols-4">
-          {PASOS.map((p, i) => (
-            <Revelar key={p.t} delay={i * 0.12}>
-              <div className="relative h-full rounded-card border border-borde bg-tarjeta p-6">
-                <span className="num font-display text-4xl font-bold text-ac">{i + 1}</span>
-                <h3 className="mt-2 font-display text-xl font-bold">{p.t}</h3>
-                <p className="mt-2 text-suave">{p.d}</p>
+        <Proceso />
+      </section>
+
+      {/* Por qué conmigo */}
+      <section className="mx-auto max-w-7xl px-5 py-24 md:px-10">
+        <Revelar><h2 className="font-display text-4xl font-bold tracking-[-0.03em] md:text-6xl">¿Por qué conmigo?</h2></Revelar>
+        <div className="mt-12 grid gap-x-16 md:grid-cols-2">
+          {RAZONES.map((r, i) => (
+            <Revelar key={r.t} delay={i * 0.06}>
+              <div className="flex gap-5 border-t border-borde py-7">
+                <span className="num font-mono text-xs leading-8 text-ac">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <p className="font-display text-2xl font-bold tracking-[-0.02em]">{r.t}</p>
+                  <p className="mt-2 text-suave">{r.d}</p>
+                  <p className="mt-3 text-sm text-tenue">{r.p}</p>
+                </div>
               </div>
             </Revelar>
           ))}
         </div>
       </section>
 
-      {/* Por qué conmigo */}
-      <section className="border-y border-linea bg-bg2/50 py-24">
-        <div className="mx-auto max-w-7xl px-5 md:px-10">
-          <Revelar><h2 className="font-display text-4xl font-bold tracking-[-0.03em] md:text-5xl">¿Por qué <span className="text-ac">conmigo</span>?</h2></Revelar>
-          <div className="mt-12 grid gap-5 md:grid-cols-2">
-            {RAZONES.map((r, i) => (
-              <Revelar key={r.t} delay={i * 0.08}>
-                <div className="flex h-full gap-5 rounded-card border border-borde bg-tarjeta p-6">
-                  <span className="num font-display text-2xl font-bold text-ac">{i + 1}</span>
-                  <div>
-                    <p className="font-display text-xl font-bold">{r.t}</p>
-                    <p className="mt-2 text-suave">{r.d}</p>
-                    <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-ac"><IcoPalomita size={15} />{r.p}</p>
-                  </div>
-                </div>
-              </Revelar>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Preguntas */}
-      <section id="preguntas" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-28 md:px-10">
+      <section id="preguntas" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 md:px-10">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr]">
           <Revelar>
             <h2 className="font-display text-4xl font-bold tracking-[-0.03em] md:text-5xl">Lo que más me preguntan</h2>
             <p className="mt-4 text-suave">¿Tienes otra duda? <a href={WA} target="_blank" rel="noreferrer" className="text-ac underline-offset-4 hover:underline">Pregúntame por WhatsApp</a>.</p>
           </Revelar>
-          <div className="space-y-3">{PREGUNTAS.map((q, i) => <Revelar key={q.p} delay={i * 0.04}><Pregunta {...q} i={i} /></Revelar>)}</div>
+          <div className="border-t border-borde">{PREGUNTAS.map((q, i) => <Revelar key={q.p} delay={i * 0.04}><Pregunta {...q} i={i} /></Revelar>)}</div>
         </div>
       </section>
 
@@ -287,32 +318,23 @@ export default function Servicios() {
       <section id="contacto" className="relative scroll-mt-20 py-28">
         <div className="relative mx-auto max-w-7xl px-5 md:px-10">
           <Revelar>
-            <h2 className="font-display text-[clamp(2.6rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-[-0.05em]">Cuéntame tu <span className="text-ac">idea</span>.</h2>
-            <p className="mt-6 max-w-xl text-xl text-suave">La cotización es gratis y sin compromiso. Te respondo lo antes posible.</p>
+            <h2 className="font-display text-[clamp(2.6rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-[-0.05em]">Cuéntame tu idea<span className="text-ac">.</span></h2>
+            <p className="mt-6 max-w-xl text-xl text-suave">Escríbeme por donde te acomode. Platicamos sin compromiso.</p>
           </Revelar>
-          <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.2fr] [&>*]:min-w-0">
-            <div className="min-w-0 space-y-4">
-              {/* WhatsApp: tarjeta verde con vista previa del mensaje */}
+          <div className="mt-14 grid grid-cols-1 gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-20 [&>*]:min-w-0">
+            <div className="min-w-0 self-start">
               <Revelar>
-                <a href={WA} target="_blank" rel="noreferrer" className="group relative block overflow-hidden rounded-card bg-[#128c4a] p-7 text-white transition duration-300 hover:-translate-y-1">
-                  <span className="relative flex items-center gap-3">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20 backdrop-blur"><IcoWhatsApp size={26} /></span>
-                    <span><span className="block font-display text-xl font-bold">WhatsApp</span><span className="block text-sm text-white/80">La forma más rápida de platicar</span></span>
-                  </span>
-                  <span className="relative mt-6 block max-w-[85%] rounded-2xl rounded-bl-md bg-white px-4 py-3 text-[15px] text-[#0b3d22] shadow-lg">
-                    ¡Hola Jose Juan! Vi tu página y me gustaría cotizar un proyecto.
-                    <span className="mt-1 block text-right text-[11px] text-[#5b8a6e]">✓✓</span>
-                  </span>
-                  <span className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-[#062b14] px-5 py-2.5 text-sm font-semibold">Abrir chat <IcoFlecha size={15} className="transition group-hover:translate-x-1" /></span>
+                <a href={WA} target="_blank" rel="noreferrer" className="group flex items-center gap-4 border-y border-borde py-5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-[#25d366] text-[#062b14] transition group-hover:-translate-y-0.5"><IcoWhatsApp size={20} /></span>
+                  <span className="min-w-0 flex-1"><span className="block font-display text-[17px] font-bold transition group-hover:text-ac">WhatsApp</span><span className="block text-sm text-tenue">La forma más rápida de platicar</span></span>
+                  <span className="inline-flex items-center gap-1 text-sm font-medium text-tenue transition group-hover:text-tx">Abrir chat <IcoFlecha size={14} className="transition group-hover:translate-x-0.5" /></span>
                 </a>
               </Revelar>
-              {/* Correo */}
-              <Revelar delay={0.08}>
-                <div className="flex min-w-0 items-center gap-4 rounded-card border border-borde bg-tarjeta p-5">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ac-fuerte text-white"><IcoCorreo size={24} /></span>
-                  <a href={`mailto:${PERFIL.correo}`} className="min-w-0 flex-1">
-                    <span className="block font-display font-bold">Correo</span>
-                    <span className="block truncate text-sm text-suave hover:text-ac">{PERFIL.correo}</span>
+              <Revelar delay={0.06}>
+                <div className="group flex min-w-0 items-center gap-4 border-b border-borde py-5">
+                  <a href={`mailto:${PERFIL.correo}`} className="flex min-w-0 flex-1 items-center gap-4">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-[#8b5cf6] text-white transition group-hover:-translate-y-0.5"><IcoCorreo size={19} /></span>
+                    <span className="min-w-0 flex-1"><span className="block font-display text-[17px] font-bold transition group-hover:text-ac">Correo</span><span className="block truncate text-sm text-tenue">{PERFIL.correo}</span></span>
                   </a>
                   <CopiarCorreo />
                 </div>
