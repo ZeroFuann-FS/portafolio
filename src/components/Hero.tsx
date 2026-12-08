@@ -83,7 +83,7 @@ function NombreVivo() {
 }
 
 const PROYECTOS_MURO = [
-  { id: "brio", n: "Brío" }, { id: "systco", n: "SystCo IA" }, { id: "alitas", n: "Alitas Lita" }, { id: "nexus", n: "Nexus-TIC" }, { id: "minea", n: "Minea" },
+  { id: "brio", n: "Brío" }, { id: "alitas", n: "Alitas Lita" }, { id: "systco", n: "SystCo IA" }, { id: "nexus", n: "Nexus-TIC" }, { id: "minea", n: "Minea" },
   { id: "lupac", n: "Lupac" }, { id: "manbal", n: "MANBAL" }, { id: "fana", n: "FANA" },
 ];
 

@@ -31,7 +31,7 @@ function Rotador({ items, cada, activo, className = "" }: { items: string[]; cad
 }
 
 const CLIENTES = ["Alitas Lita", "Minea Company", "Lupac Industrial", "Grupo MANBAL", "FANA"];
-const MINIS = ["brio-hoy", "systco-celular", "alitas-celular", "nexus-celular", "minea-celular", "lupac-celular", "brio-menu"].map((n) => `/img/muro/${n}.webp`);
+const MINIS = ["brio-hoy", "alitas-celular", "systco-celular", "nexus-celular", "minea-celular", "lupac-celular", "brio-menu"].map((n) => `/img/muro/${n}.webp`);
 
 /** Detalle vivo debajo de cada número. */
 function Detalle({ i, visto }: { i: number; visto: boolean }) {
