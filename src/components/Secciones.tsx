@@ -30,8 +30,8 @@ function Rotador({ items, cada, activo, className = "" }: { items: string[]; cad
   );
 }
 
-const CLIENTES = ["Minea Company", "Lupac Industrial", "Grupo MANBAL", "FANA"];
-const MINIS = ["brio-hoy", "systco-celular", "nexus-celular", "minea-celular", "lupac-celular", "brio-menu"].map((n) => `/img/muro/${n}.webp`);
+const CLIENTES = ["Alitas Lita", "Minea Company", "Lupac Industrial", "Grupo MANBAL", "FANA"];
+const MINIS = ["brio-hoy", "systco-celular", "alitas-celular", "nexus-celular", "minea-celular", "lupac-celular", "brio-menu"].map((n) => `/img/muro/${n}.webp`);
 
 /** Detalle vivo debajo de cada número. */
 function Detalle({ i, visto }: { i: number; visto: boolean }) {
@@ -285,6 +285,7 @@ function TextoProyecto({ p, i, total, activo, onVer }: { p: Proyecto; i: number;
             {t(p.vivo ? TEXTOS.proyectos.verSitio : TEXTOS.proyectos.verVitrina)} <IcoExterno size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
         )}
+        {p.vivo && p.codigo && p.vitrina && <a href={p.codigo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 text-suave underline decoration-borde underline-offset-[6px] transition hover:text-tx hover:decoration-tx">{t(TEXTOS.proyectos.verCapturas)} <IcoExterno size={15} /></a>}
         {p.codigo && !p.vitrina && <a href={p.codigo} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 text-suave underline decoration-borde underline-offset-[6px] transition hover:text-tx hover:decoration-tx">{t(TEXTOS.proyectos.verCodigo)} <IcoExterno size={15} /></a>}
       </div>
     </article>

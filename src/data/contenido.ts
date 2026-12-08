@@ -61,7 +61,7 @@ export const TEXTOS = {
     desliza: { es: "desliza", en: "scroll" },
   },
   numeros: [
-    { valor: 4, sufijo: "", t: { es: "empresas como clientes freelance", en: "companies as freelance clients" } },
+    { valor: 5, sufijo: "", t: { es: "negocios como clientes freelance", en: "businesses as freelance clients" } },
     { valor: 2024, sufijo: "", t: { es: "trabajando con clientes reales", en: "working with real clients" }, sinAnimar: true },
     { valor: 6, sufijo: "+", t: { es: "proyectos publicados en línea", en: "projects live online" } },
     { valor: 5, sufijo: "", t: { es: "certificaciones (Pega, Anthropic, Huawei)", en: "certifications (Pega, Anthropic, Huawei)" } },
@@ -101,6 +101,7 @@ export const TEXTOS = {
     verSitio: { es: "Ver en vivo", en: "Live site" },
     verCodigo: { es: "Código", en: "Code" },
     verVitrina: { es: "Capturas y resultados", en: "Screenshots & results" },
+    verCapturas: { es: "Ver capturas", en: "Screenshots" },
     otros: { es: "Otros proyectos", en: "Other projects" },
   },
   stack: {
@@ -250,6 +251,26 @@ export const PROYECTOS: Proyecto[] = [
     codigo: "https://github.com/ZeroFuann-FS/systco-ia-interfaz", vitrina: true,
   },
   {
+    id: "alitas", nombre: "Alitas Lita", anio: "2026",
+    tipo: { es: "Cliente freelance · Pedidos y panel de ventas", en: "Freelance client · Ordering site and sales dashboard" },
+    problema: {
+      es: "Un negocio de alitas vendía por Instagram y WhatsApp, y cada pedido se armaba a mano por mensaje. Las ventas y los gastos se anotaban en un Excel aparte.",
+      en: "A chicken wings business sold through Instagram and WhatsApp, and every order was put together by hand over chat. Sales and expenses lived in a separate spreadsheet.",
+    },
+    solucion: {
+      es: "Una página donde el cliente arma su pedido con hasta dos sabores y antojitos, y se manda por WhatsApp ya escrito. Además un panel para la dueña con menú, promos, pedidos en vivo, gastos e historial con ganancia, que ella usa desde el celular.",
+      en: "A site where customers build their order with up to two flavors and sides, and it is sent over WhatsApp already written. Plus a dashboard for the owner with menu, promos, live orders, expenses and profit history, which she uses from her phone.",
+    },
+    logros: [
+      { es: "En uso por el negocio, que ya no depende de nadie para cambiar su menú", en: "In daily use by the business, which updates its own menu" },
+      { es: "Promos que el ticket cobra solo, sin códigos", en: "Promos applied automatically to the ticket, no codes" },
+      { es: "Datos de clientes protegidos con RLS y borrados a los 90 días", en: "Customer data protected with RLS and deleted after 90 days" },
+    ],
+    tec: ["React", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Cloudflare Pages"],
+    img: "/img/alitas-laptop.webp", movil: "/img/alitas-celular.webp",
+    vivo: "https://alitas-lita.pages.dev", codigo: "https://github.com/ZeroFuann-FS/alitas-lita-interfaz", vitrina: true,
+  },
+  {
     id: "nexus", nombre: "Nexus-TIC", anio: "2026",
     tipo: { es: "Proyecto escolar · Orientador con voz", en: "School project · Voice career advisor" },
     problema: {
@@ -333,7 +354,7 @@ export const STACK: Tecnologia[] = [
   { id: "python", n: "Python", icono: "/stack/python.svg", cat: "lenguajes", nivel: 2, uso: { es: "Integración con el servicio de visión de SystCo IA; ahora aprendo pandas para análisis de datos", en: "Integration with SystCo AI's vision service; now learning pandas for data analysis" } },
   { id: "java", n: "Java", icono: "/stack/java.svg", cat: "lenguajes", nivel: 2, uso: { es: "Programación orientada a objetos en la carrera", en: "Object-oriented programming at university" } },
   // Frontend
-  { id: "react", n: "React", icono: "/stack/react.svg", cat: "frontend", nivel: 0, uso: { es: "Brío, Nexus-TIC, Lupac y Minea", en: "Brío, Nexus-TIC, Lupac and Minea" } },
+  { id: "react", n: "React", icono: "/stack/react.svg", cat: "frontend", nivel: 0, uso: { es: "Brío, Alitas Lita, Nexus-TIC, Lupac y Minea", en: "Brío, Alitas Lita, Nexus-TIC, Lupac and Minea" } },
   { id: "tailwind", n: "Tailwind CSS", icono: "/stack/tailwind.svg", cat: "frontend", nivel: 0, uso: { es: "Estilos de casi todos mis proyectos", en: "Styling in almost all my projects" } },
   { id: "vite", n: "Vite", icono: "/stack/vite.svg", cat: "frontend", nivel: 1, uso: { es: "Empaquetador de mis apps de React", en: "Bundler for my React apps" } },
   { id: "vue", n: "Vue.js", icono: "/stack/vue.svg", cat: "frontend", nivel: 1, uso: { es: "Frontend de SystCo IA (visión por computadora)", en: "SystCo AI frontend (computer vision)" } },
@@ -341,8 +362,8 @@ export const STACK: Tecnologia[] = [
   { id: "motion", n: "Animaciones (Motion)", simbolo: "motion", cat: "frontend", nivel: 3, uso: { es: "Las uso en Nexus-TIC y este portafolio; las estoy estudiando a fondo", en: "Used in Nexus-TIC and this portfolio; studying them in depth" } },
   { id: "pwa", n: "PWA", icono: "/stack/pwa.svg", cat: "frontend", nivel: 3, uso: { es: "Brío funciona sin internet y se instala como app; estoy profundizando", en: "Brío works offline and installs as an app; going deeper" } },
   // Backend y datos
-  { id: "supabase", n: "Supabase", icono: "/stack/supabase.svg", cat: "backend", nivel: 0, uso: { es: "Base de datos, login y seguridad de Brío y de este portafolio", en: "Database, auth and security for Brío and this portfolio" } },
-  { id: "postgres", n: "PostgreSQL", icono: "/stack/postgres.svg", cat: "backend", nivel: 1, uso: { es: "Tablas con seguridad por fila (RLS) en Brío", en: "Tables with row-level security (RLS) in Brío" } },
+  { id: "supabase", n: "Supabase", icono: "/stack/supabase.svg", cat: "backend", nivel: 0, uso: { es: "Base de datos, login y seguridad de Brío, Alitas Lita y este portafolio", en: "Database, auth and security for Brío, Alitas Lita and this portfolio" } },
+  { id: "postgres", n: "PostgreSQL", icono: "/stack/postgres.svg", cat: "backend", nivel: 1, uso: { es: "Tablas con seguridad por fila (RLS) en Brío y Alitas Lita", en: "Tables with row-level security (RLS) in Brío and Alitas Lita" } },
   { id: "nodejs", n: "Node.js", icono: "/stack/nodejs.svg", cat: "backend", nivel: 1, uso: { es: "Herramientas, scripts y funciones del servidor", en: "Tooling, scripts and server functions" } },
   { id: "laravel", n: "Laravel", icono: "/stack/laravel.svg", cat: "backend", nivel: 2, uso: { es: "Backends en PHP para proyectos escolares", en: "PHP backends for school projects" } },
   { id: "firebase", n: "Firebase", icono: "/stack/firebase.svg", cat: "backend", nivel: 2, uso: { es: "Login y datos en tiempo real en proyectos anteriores", en: "Auth and realtime data in earlier projects" } },
@@ -384,11 +405,12 @@ export const EXPERIENCIA = [
   {
     puesto: { es: "Desarrollador web freelance", en: "Freelance web developer" }, lugar: { es: "Autónomo", en: "Self-employed" },
     fecha: { es: "2024 – Actual", en: "2024 – Present" },
-    d: { es: "Sitios para 4 empresas (Lupac, Minea, MANBAL y FANA), de la primera reunión a la publicación.", en: "Websites for 4 companies (Lupac, Minea, MANBAL and FANA), from the first meeting to launch." },
+    d: { es: "Sitios para 5 negocios (Alitas Lita, Lupac, Minea, MANBAL y FANA), de la primera reunión a la publicación.", en: "Websites for 5 businesses (Alitas Lita, Lupac, Minea, MANBAL and FANA), from the first meeting to launch." },
     puntos: [
       { es: "Levanto requerimientos directamente con cada cliente", en: "I gather requirements directly with each client" },
       { es: "Diseño, desarrollo, dominio, publicación y ajustes posteriores", en: "Design, development, domain, launch and follow-up changes" },
       { es: "Un cotizador en línea de medición de terrenos para MANBAL", en: "An online land-measurement quote tool for MANBAL" },
+      { es: "Página de pedidos con panel de ventas, gastos y promos para Alitas Lita", en: "An ordering site with a sales, expenses and promos dashboard for Alitas Lita" },
     ],
     tec: ["React", "TypeScript", "Tailwind CSS", "SEO", "Vercel"], ini: "FL", actual: true,
   },

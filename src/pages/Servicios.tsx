@@ -13,6 +13,7 @@ const campo = "w-full rounded-xl border border-transparent bg-tarjeta px-4 py-3.
 
 /* Sitios reales que van pasando en la ventana del inicio */
 const VITRINA = [
+  { tipo: "Pedidos y panel de ventas", n: "Alitas Lita", url: "alitas-lita.pages.dev", img: "/img/alitas-laptop.webp" },
   { tipo: "Catálogo industrial", n: "Lupac Industrial", url: "lu-pac.com", img: "/img/lupac-laptop.webp" },
   { tipo: "Tienda en línea", n: "Minea Company", url: "minea05-company.vercel.app", img: "/img/minea-productos.webp" },
   { tipo: "Sitio con cotizador", n: "Grupo MANBAL", url: "zerofuann-fs.github.io/manbal", img: "/img/manbal-laptop.webp" },
@@ -35,6 +36,7 @@ const SERVICIOS: { n: string; i: keyof typeof ICONOS; t: string; d: string; inc:
 
 /** Trabajos entregados. estado: aclaración honesta cuando el negocio ya cerró (el sitio sigue como muestra). */
 const TRABAJOS: { n: string; g: string; d: string; img: string; url?: string; estado?: string }[] = [
+  { n: "Alitas Lita", g: "Alitas y boneless", d: "Página de pedidos por WhatsApp con panel de ventas, gastos y promos para la dueña.", img: "/img/alitas-laptop.webp", url: "https://alitas-lita.pages.dev" },
   { n: "Lupac Industrial", g: "Maquinaria industrial", d: "Catálogo por modelos con enfoque en SEO y dominio propio.", img: "/img/lupac-laptop.webp", url: "https://lu-pac.com" },
   { n: "Minea Company", g: "Dulces artesanales", d: "Tienda en línea con carrito que arma el pedido para WhatsApp.", img: "/img/minea-productos.webp", url: "https://minea05-company.vercel.app", estado: "El negocio ya cerró, el sitio queda como muestra." },
   { n: "Grupo MANBAL", g: "Topografía", d: "Sitio con cotizador en línea de medición de terrenos.", img: "/img/manbal-laptop.webp", url: "https://zerofuann-fs.github.io/manbal/", estado: "El negocio ya cerró, el sitio queda como muestra." },
@@ -240,7 +242,7 @@ export default function Servicios() {
           <Abanico />
         </motion.div>
         <div className="relative mx-auto mt-24 grid max-w-7xl grid-cols-2 px-5 md:grid-cols-4 md:px-10">
-          {[["4", "negocios atendidos"], ["2024", "trabajando con clientes"], ["100%", "se ven bien en celular"], ["1 a 1", "hablas directo conmigo"]].map(([v, l], i) => (
+          {[["5", "negocios atendidos"], ["2024", "trabajando con clientes"], ["100%", "se ven bien en celular"], ["1 a 1", "hablas directo conmigo"]].map(([v, l], i) => (
             <Revelar key={l} delay={i * 0.06} className="group relative border-l border-borde px-5 py-4 first:border-l-0 md:px-8 max-md:[&:nth-child(3)]:border-l-0">
               <span aria-hidden className="absolute -left-px top-0 h-full w-[2px] origin-top scale-y-0 bg-ac transition-transform duration-500 group-hover:scale-y-100" />
               <p className="num font-display text-4xl font-bold tracking-[-0.04em]">{v}</p><p className="mt-2 text-sm text-suave">{l}</p>

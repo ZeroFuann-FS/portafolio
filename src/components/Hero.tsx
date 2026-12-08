@@ -25,7 +25,7 @@ const MURO = [
   "brio-hoy", "nexus-laptop", "systco-celular", "minea-productos", "lupac-celular", "manbal-laptop", "brio-menu",
   "fana-laptop", "systco-laptop-oscuro", "minea-celular", "lupac-laptop", "nexus-celular", "brio-laptop-claro",
   "manbal-servicios", "brio-entreno", "fana-carreteras", "lupac-catalogo", "systco-laptop-claro", "nexus-empresas",
-  "minea-laptop", "brio-laptop-oscuro",
+  "minea-laptop", "brio-laptop-oscuro", "alitas-laptop", "alitas-celular", "alitas-panel",
 ].map((n) => `/img/muro/${n}.webp`);
 
 function NombreVivo() {
@@ -83,7 +83,7 @@ function NombreVivo() {
 }
 
 const PROYECTOS_MURO = [
-  { id: "brio", n: "Brío" }, { id: "systco", n: "SystCo IA" }, { id: "nexus", n: "Nexus-TIC" }, { id: "minea", n: "Minea" },
+  { id: "brio", n: "Brío" }, { id: "systco", n: "SystCo IA" }, { id: "alitas", n: "Alitas Lita" }, { id: "nexus", n: "Nexus-TIC" }, { id: "minea", n: "Minea" },
   { id: "lupac", n: "Lupac" }, { id: "manbal", n: "MANBAL" }, { id: "fana", n: "FANA" },
 ];
 
