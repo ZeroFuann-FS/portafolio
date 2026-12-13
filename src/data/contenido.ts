@@ -71,8 +71,8 @@ export const TEXTOS = {
     frase: { es: "Me gusta entender el problema antes de escribir una línea de código.", en: "I like to understand the problem before writing a single line of code." },
     parrafos: [
       {
-        es: "Soy desarrollador full stack y estudio Ingeniería en Tecnologías de la Información y Comunicaciones en el Instituto Tecnológico Superior de Misantla, donde ahora hago mi residencia profesional en ingeniería de software.",
-        en: "I'm a full stack developer studying Information and Communication Technologies Engineering at the Instituto Tecnológico Superior de Misantla, where I'm now doing my professional residency in software engineering.",
+        es: "Soy desarrollador full stack y estudio Ingeniería en Tecnologías de la Información y Comunicaciones en el Instituto Tecnológico Superior de Misantla, donde terminé mi residencia profesional como desarrollador full stack.",
+        en: "I'm a full stack developer studying Information and Communication Technologies Engineering at the Instituto Tecnológico Superior de Misantla, where I finished my professional residency as a full stack developer.",
       },
       {
         es: "Desde 2024 hago sitios para empresas reales. Me siento con el cliente, entiendo cómo trabaja y entrego algo que su gente usa. Esa es la parte que más disfruto, y por eso quiero crecer como Forward Deployed Engineer.",
@@ -370,7 +370,7 @@ export const STACK: Tecnologia[] = [
   { id: "mysql", n: "MySQL", icono: "/stack/mysql.svg", cat: "backend", nivel: 2, uso: { es: "Base de datos de SystCo IA y proyectos de la escuela", en: "SystCo AI's database and school projects" } },
   { id: "sqlserver", n: "SQL Server", simbolo: "datos", cat: "backend", nivel: 3, uso: { es: "Lo estoy aprendiendo ahora con un proyecto propio de datos", en: "Learning it now with my own data project" } },
   // IA y visión
-  { id: "claude", n: "Claude y Claude Code", icono: "/stack/claude.svg", cat: "ia", nivel: 0, uso: { es: "Mi herramienta diaria en la residencia y en Brío; certificado por Anthropic", en: "My daily tool in my residency and on Brío; Anthropic certified" } },
+  { id: "claude", n: "Claude y Claude Code", icono: "/stack/claude.svg", cat: "ia", nivel: 0, uso: { es: "Mi herramienta diaria en el trabajo y en Brío; certificado por Anthropic", en: "My daily tool at work and on Brío; Anthropic certified" } },
   { id: "n8n", n: "n8n (automatización)", simbolo: "flujo", cat: "ia", nivel: 3, uso: { es: "Lo estoy aprendiendo para automatizar procesos con IA", en: "Learning it to automate processes with AI" } },
   { id: "prompts", n: "Prompt engineering", simbolo: "prompt", cat: "ia", nivel: 1, uso: { es: "Traducir requerimientos en instrucciones claras para la IA", en: "Turning requirements into clear instructions for AI" } },
   { id: "yolo", n: "YOLO", simbolo: "vision", cat: "ia", nivel: 2, uso: { es: "Integré su detección de vehículos en la interfaz de SystCo IA", en: "Wired its vehicle detection into SystCo AI's interface" } },
@@ -392,15 +392,15 @@ export const STACK: Tecnologia[] = [
 
 export const EXPERIENCIA = [
   {
-    puesto: { es: "Residencia profesional en ingeniería de software", en: "Software engineering residency" }, lugar: "Synesia Labs",
-    fecha: { es: "Ago 2026 – Actual", en: "Aug 2026 – Present" },
-    d: { es: "Desarrollo asistido por IA con Claude Code, de los requerimientos a la arquitectura, con prototipos rápidos, revisión de código y pruebas.", en: "AI-assisted development with Claude Code, from requirements to architecture, with fast prototypes, code review and testing." },
+    puesto: { es: "Desarrollador full stack (residencia profesional)", en: "Full stack developer (professional residency)" }, lugar: "Synesia Labs",
+    fecha: { es: "Ago 2026 – Dic 2026", en: "Aug 2026 – Dec 2026" },
+    d: { es: "Formé parte del equipo de desarrollo con un flujo asistido por IA, de los requerimientos a la entrega.", en: "I was part of the development team with an AI-assisted workflow, from requirements to delivery." },
     puntos: [
-      { es: "Traduzco requerimientos operativos en arquitectura, lógica de negocio e interfaces", en: "I turn operational requirements into architecture, business logic and interfaces" },
-      { es: "Prototipos en ciclos cortos para validar con el equipo", en: "Prototypes in short cycles to validate with the team" },
-      { es: "Reviso, depuro y refactorizo el código generado con IA", en: "I review, debug and refactor AI-generated code" },
+      { es: "Pasé requerimientos a arquitectura, lógica de negocio e interfaces", en: "I turned requirements into architecture, business logic and interfaces" },
+      { es: "Armé prototipos en ciclos cortos para validar con el equipo", en: "I built prototypes in short cycles to validate with the team" },
+      { es: "Revisé, depuré y probé el código generado con IA antes de entregarlo", en: "I reviewed, debugged and tested AI-generated code before shipping it" },
     ],
-    tec: ["Claude Code", "Prompt engineering", "Code review", "CI"], ini: "SL", actual: true,
+    tec: ["Claude Code", "Prompt engineering", "Code review", "CI"], ini: "SL", actual: false,
   },
   {
     puesto: { es: "Desarrollador web freelance", en: "Freelance web developer" }, lugar: { es: "Autónomo", en: "Self-employed" },

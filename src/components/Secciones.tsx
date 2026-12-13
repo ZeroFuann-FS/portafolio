@@ -95,7 +95,7 @@ export function Numeros() {
 
 /* ---------- Sobre mí ---------- */
 const DATOS = [
-  { k: { es: "Ahora", en: "Now" }, v: { es: "Residencia en ingeniería de software", en: "Software engineering residency" } },
+  { k: { es: "Ahora", en: "Now" }, v: { es: "Abierto a oportunidades como full stack", en: "Open to full stack roles" } },
   { k: { es: "Idiomas", en: "Languages" }, v: { es: "Español e inglés (aprendiendo)", en: "Spanish and English (learning)" } },
   { k: { es: "Fuera del código", en: "Off the clock" }, v: { es: "Gym y finanzas personales", en: "Gym and personal finance" } },
 ];
