@@ -138,26 +138,30 @@ export const TEXTOS = {
     titulo: { es: "Cómo trabajo", en: "How I work" },
     sub: { es: "Uso *herramientas de IA* todos los días para avanzar más rápido. Las decisiones y la revisión *las hago yo*.", en: "I use *AI tools* every day to move faster. The decisions and the review *are mine*." },
     pasos: [
-      { t: { es: "Entiendo", en: "I understand" }, d: { es: "Una usuaria me escribió porque *no encontraba las empanadas de queso* para registrar su comida. Me dijo qué había escrito y con eso di con la causa.", en: "A user wrote to me because *she couldn't find cheese empanadas* to log her meal. She told me what she had typed and that led me to the cause." } },
-      { t: { es: "Diseño", en: "I design" }, d: { es: "Eran dos problemas, faltaba comida de aquí y el buscador comparaba palabra por palabra. *Decido qué cambiar y qué no se puede romper.*", en: "There were two problems, local food was missing and search compared word by word. *I decide what to change and what can't break.*" } },
+      { t: { es: "Entiendo", en: "I understand" }, d: { es: "Alitas Lita vendía por mensaje y la dueña contestaba lo mismo en cada pedido. *Primero platico con quien tiene el problema*, luego pienso en el código.", en: "Alitas Lita sold over chat and the owner answered the same questions on every order. *First I talk to whoever has the problem*, then I think about code." } },
+      { t: { es: "Diseño", en: "I design" }, d: { es: "El cliente arma su pedido, *llega ya escrito por WhatsApp* y la dueña ve todo en su panel. Qué se construye y qué no, lo decido yo.", en: "Customers build their order, *it arrives already written on WhatsApp* and the owner sees everything in her dashboard. What gets built is my call." } },
       { t: { es: "Construyo con IA", en: "I build with AI" }, d: { es: "Le doy a la IA un pedido concreto, con el contexto del proyecto, y avanzo *en cambios chicos* que puedo revisar uno por uno.", en: "I give the AI a concrete request with the project's context and move *in small changes* I can review one by one." } },
-      { t: { es: "Reviso", en: "I review" }, d: { es: "Leo lo que cambió, pruebo que lo de antes siga igual y lo uso en mi celular. *Quedó publicado el mismo día.*", en: "I read what changed, check that everything else still works and use it on my phone. *It shipped the same day.*" } },
+      { t: { es: "Reviso y entrego", en: "I review and ship" }, d: { es: "Pruebo todo antes de publicarlo y entrego con manuales. *Hoy el negocio ya lo usa* y la dueña cambia su menú sola.", en: "I test everything before shipping and hand it over with guides. *The business uses it today* and the owner updates her own menu." } },
     ],
-    // Caso real de Brío (commit 8be145e, 15 nov 2026)
+    // Caso real: Alitas Lita (repo alitas-lita-interfaz). El código es una versión corta de lo que hace el ticket
     caso: {
-      titulo: { es: "Un caso real, el buscador de Brío", en: "A real case, Brío's search" },
-      busqueda: { es: "empanadas de queso", en: "empanadas de queso" },
-      nada: { es: "Sin resultados", en: "No results" },
-      diseno: [
-        { es: "Agregar *comida de aquí*", en: "Add *local food*" },
-        { es: "Ignorar palabras como *“de” y “con”*", en: "Ignore words like *“de” and “con”*" },
-        { es: "No tocar lo que ya funciona, como *“pollo”*", en: "Leave what already works alone, like *“pollo”*" },
+      mensajes: [
+        { es: "¿Qué sabores tienes?", en: "What flavors do you have?" },
+        { es: "¿Cuánto cuestan las de 10?", en: "How much for 10 pieces?" },
+        { es: "¿Hacen envíos?", en: "Do you deliver?" },
       ],
-      nuevos: { es: "alimentos nuevos, entre empanadas, picadas, garnachas, memelas y molotes. Y un buscador que muestra lo más parecido.", en: "new foods, including empanadas, picadas, garnachas, memelas and molotes. Plus a search that shows the closest match." },
-      resultados: [
-        { es: "Empanada de queso (frita)", en: "Empanada de queso (frita)" },
-        { es: "Empanada horneada (queso, pollo o carne)", en: "Empanada horneada (queso, pollo o carne)" },
-      ],
+      dibujo: [{ es: "Pedido", en: "Order" }, { es: "Ticket", en: "Ticket" }, { es: "Panel", en: "Dashboard" }],
+      codigo: `// La promo se cobra sola, sin códigos
+const promo = promoActiva(producto, hoy);
+const { precio } = promo ?? producto;
+
+ticket.sumar({ producto, sabores, precio });
+
+if (ticket.completo) {
+  await guardarPedido(ticket);
+  enviarPorWhatsApp(ticket);
+}`,
+      panel: { es: "Panel de Alitas Lita", en: "Alitas Lita dashboard" },
     },
   },
   experiencia: {

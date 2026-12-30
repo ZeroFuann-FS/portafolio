@@ -39,8 +39,9 @@ const proyectosDe = (s: Tecnologia) => {
 /** En las órbitas va el nombre corto: sin lo que está entre paréntesis */
 const corto = (s: Tecnologia, idioma: Idioma) => nombre(s, idioma).replace(/ \(.*\)/, "");
 const nombre = (s: Tecnologia, idioma: Idioma) => (idioma === "en" && s.en) || s.n;
-/* Tamaño de cada anillo ya abierto, de adentro hacia afuera, y segundos que tarda una vuelta */
-const ANILLOS = [{ r: 0.52, vuelta: 150 }, { r: 0.67, vuelta: 190 }, { r: 0.84, vuelta: 260 }, { r: 1, vuelta: 320 }];
+/* Segundos que tarda una vuelta. El anillo elegido se va hasta afuera y crece; los demás esperan adentro */
+const ANILLOS = [{ vuelta: 170 }, { vuelta: 190 }, { vuelta: 260 }, { vuelta: 200 }];
+const ADENTRO = [0.58, 0.68, 0.78];
 
 /** Escritorio: los anillos llegan cerrados como esfera y se abren en órbitas. En el centro se lee el detalle. */
 function Orbitas() {
@@ -61,7 +62,7 @@ function Orbitas() {
   useEffect(() => {
     const c = lienzo.current!, ctx = c.getContext("2d")!, zona = escena.current!;
     const filas = NIVEL.es.map((_, k) => STACK.filter((s) => s.nivel === k));
-    const giro = ANILLOS.map((_, k) => k * 0.7), enfoque = ANILLOS.map((_, k) => (k ? 0 : 1));
+    const giro = ANILLOS.map((_, k) => k * 0.7), enfoque = ANILLOS.map((_, k) => (k ? 0 : 1)), radios = [1, ...ADENTRO];
     const raton = { x: 0, y: 0 }, meta = { x: 0, y: 0 };
     let w = 0, h = 0, id = 0, visible = false, antes = 0, marcha = 1;
     const medir = () => { const d = Math.min(devicePixelRatio, 2); w = zona.clientWidth; h = zona.clientHeight; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
@@ -71,16 +72,18 @@ function Orbitas() {
       marcha += ((v.pausa ? 0 : 1) - marcha) * 0.1;
       raton.x += (meta.x - raton.x) * 0.05; raton.y += (meta.y - raton.y) * 0.05;
       const p = quieta ? 1 : Math.min(1, scrollYProgress.get() * 1.7), a = p * p * (3 - 2 * p);
-      const RX = Math.min(w * 0.45, 640), RY = Math.min(h * 0.39, RX * 0.5) * (1 + raton.y * 0.05), bola = h * 0.27;
+      const RX = Math.min(w * 0.44, 720), RY = Math.min(h * 0.325, RX * 0.5) * (1 + raton.y * 0.05), bola = h * 0.27;
       const claro = tema === "claro";
       ctx.clearRect(0, 0, w, h);
       ANILLOS.forEach((an, k) => {
         enfoque[k] += ((v.nivel === k ? 1 : 0) - enfoque[k]) * (quieta ? 1 : 0.1);
+        const meta2 = v.nivel === k ? 1 : ADENTRO[k > v.nivel ? k - 1 : k];
+        radios[k] += (meta2 - radios[k]) * (quieta ? 1 : 0.07);
         if (!quieta) giro[k] += (dt * marcha * Math.PI * 2) / an.vuelta;
         // Cerrados: cuatro cortes de una esfera. Abiertos: órbitas una dentro de otra
         const f = 0.75 - k * 0.5, corte = bola * Math.sqrt(1 - f * f);
-        const rx = corte + (an.r * RX - corte) * a, ry = corte * 0.3 + (an.r * RY - corte * 0.3) * a;
-        const cx = w / 2, cy = h / 2 + f * bola * (1 - a), ladea = raton.x * 0.03 - 0.05 * (1 - a), cs = Math.cos(ladea), sn = Math.sin(ladea);
+        const rx = corte + (radios[k] * RX - corte) * a, ry = corte * 0.3 + (radios[k] * RY - corte * 0.3) * a;
+        const cx = w / 2, cy = h * 0.485 + f * bola * (1 - a), ladea = raton.x * 0.03 - 0.05 * (1 - a), cs = Math.cos(ladea), sn = Math.sin(ladea);
         const metal = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
         [[0, 0.25], [0.3, 0.9], [0.5, 0.35], [0.75, 1], [1, 0.3]].forEach(([q, b]) => { const n = claro ? 40 + (1 - b) * 130 : 60 + b * 175; metal.addColorStop(q, `rgb(${n},${n},${n + 4})`); });
         ctx.strokeStyle = metal; ctx.lineWidth = 1 + enfoque[k] * 1.4 + (1 - a) * 2.4; ctx.globalAlpha = 0.28 + enfoque[k] * 0.62 + (1 - a) * 0.5 * (1 - enfoque[k]);
@@ -92,8 +95,8 @@ function Orbitas() {
           const an2 = giro[k] + (i / filas[k].length) * Math.PI * 2, z = Math.sin(an2);
           const corr = an2 + 0.24 * Math.sin(2 * an2) * a, [x, y] = lugar(corr);
           const nace = Math.max(0, Math.min(1, (a - 0.35) * 2.2 - (i / filas[k].length) * 0.35));
-          el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-18px) scale(${((0.88 + z * 0.14) * (0.5 + nace * 0.5)).toFixed(3)})`;
-          el.style.opacity = String(nace * (0.3 + enfoque[k] * 0.7) * (0.86 + z * 0.14));
+          el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-30px) scale(${((0.5 + enfoque[k] * 0.42 + z * 0.1) * (0.5 + nace * 0.5)).toFixed(3)})`;
+          el.style.opacity = String(nace * (0.5 + enfoque[k] * 0.5) * (0.86 + z * 0.14));
           el.style.zIndex = String(z > 0 ? 20 + k : 5);
           el.style.pointerEvents = nace > 0.6 ? "auto" : "none";
         });
@@ -117,27 +120,27 @@ function Orbitas() {
     <div ref={caja} className={`relative hidden lg:block ${quieta ? "h-svh" : "h-[190svh]"}`}>
       <div ref={escena} className="sticky top-0 h-svh overflow-hidden">
         <canvas ref={lienzo} aria-hidden className="absolute inset-0 h-full w-full" />
-        <motion.div style={{ opacity: centro }} aria-live="polite" className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[min(24vw,380px)] -translate-x-1/2 -translate-y-1/2 text-center">
-          <p className="font-display text-[clamp(1.5rem,2.3vw,2.3rem)] font-extrabold leading-[1.05] tracking-[-0.035em]">{sel ? nombre(sel, idioma) : NIVEL[idioma][nivel]}</p>
-          <p className="mt-2.5 text-[15px] leading-snug text-tenue">{sel ? t(sel.uso) : t(TEXTOS.stack.sub)}</p>
-          {usados.length > 0 && <p className="mt-2 text-[15px] font-semibold text-tx">{usados.map((p) => p.nombre).join(", ")}</p>}
+        <motion.div style={{ opacity: centro }} aria-live="polite" className="pointer-events-none absolute left-1/2 top-[48.5%] z-10 w-[min(36vw,580px)] -translate-x-1/2 -translate-y-1/2 text-center">
+          <p className="font-display text-[clamp(2rem,3.5vw,3.5rem)] font-extrabold leading-[1.05] tracking-[-0.035em]">{sel ? nombre(sel, idioma) : NIVEL[idioma][nivel]}</p>
+          <p className="mt-3 text-[clamp(1rem,1.4vw,1.25rem)] leading-snug text-suave">{sel ? t(sel.uso) : t(TEXTOS.stack.sub)}</p>
+          {usados.length > 0 && <p className="mt-2 text-lg font-semibold text-tx">{usados.map((p) => p.nombre).join(", ")}</p>}
         </motion.div>
         {STACK.map((s) => {
           const on = sel?.id === s.id;
           return (
             <button key={s.id} ref={(el) => { if (el) iconos.current.set(s.id, el); else iconos.current.delete(s.id); }} style={{ opacity: 0 }}
-              onPointerEnter={() => { setNivel(s.nivel); setSel(s); }} onPointerLeave={() => setSel(null)} onFocus={() => { setNivel(s.nivel); setSel(s); }} onBlur={() => setSel(null)}
-              aria-label={`${nombre(s, idioma)}. ${t(s.uso)}`} className="absolute left-0 top-0 flex w-[120px] flex-col items-center gap-1.5 outline-none will-change-transform">
-              <span className={`rounded-[9px] transition duration-300 ${on ? "scale-125" : "grayscale"}`}><Icono s={s} size={36} /></span>
-              <span className={`text-[13px] leading-tight transition duration-300 ${s.nivel === nivel ? "opacity-100" : "opacity-0"} ${on ? "font-semibold text-tx" : "text-suave"}`}>{corto(s, idioma)}</span>
+              onClick={() => setNivel(s.nivel)} onPointerEnter={() => setSel(s)} onPointerLeave={() => setSel(null)} onFocus={() => { setNivel(s.nivel); setSel(s); }} onBlur={() => setSel(null)}
+              aria-label={`${nombre(s, idioma)}. ${t(s.uso)}`} className="absolute left-0 top-0 flex w-[150px] flex-col items-center gap-2 outline-none will-change-transform">
+              <span className={`rounded-[15px] transition duration-300 ${on ? "scale-110" : "grayscale"}`}><Icono s={s} size={64} /></span>
+              <span className={`whitespace-nowrap text-[18px] font-medium leading-tight transition duration-300 ${s.nivel === nivel ? "opacity-100" : "opacity-0"} ${on ? "text-ac" : "text-tx"}`}>{corto(s, idioma)}</span>
             </button>
           );
         })}
-        <div className="pointer-events-none absolute inset-x-0 inset-y-0 z-30 mx-auto flex max-w-7xl flex-col justify-between px-10 pb-[5svh] pt-[max(9svh,88px)]">
+        <div className="pointer-events-none absolute inset-x-0 inset-y-0 z-30 mx-auto flex max-w-7xl flex-col justify-between px-10 pb-[3svh] pt-[max(9svh,84px)]">
           <h2 className="font-display text-7xl font-extrabold tracking-[-0.045em]">{t(TEXTOS.stack.titulo)}</h2>
-          <div className="pointer-events-auto flex flex-col items-start self-start">
+          <div className="pointer-events-auto flex gap-x-10 self-center">
             {NIVEL[idioma].map((n, k) => (
-              <button key={n} onClick={() => setNivel(k)} onPointerEnter={() => setNivel(k)} aria-pressed={k === nivel} className={`flex items-center gap-3 py-1.5 text-[15px] outline-none transition-colors focus-visible:text-ac ${k === nivel ? "font-semibold text-tx" : "text-tenue hover:text-suave"}`}>
+              <button key={n} onClick={() => setNivel(k)} aria-pressed={k === nivel} className={`flex items-center gap-2.5 py-2 text-lg outline-none transition-colors focus-visible:text-ac ${k === nivel ? "font-semibold text-tx" : "text-tenue hover:text-suave"}`}>
                 <span aria-hidden className={`h-2 w-2 rounded-full transition ${k === nivel ? "bg-ac" : "scale-50 bg-tenue"}`} />{n}
               </button>
             ))}
@@ -164,14 +167,14 @@ function Listado() {
             <h3 className="font-display text-xl font-bold tracking-[-0.025em]">{n}</h3>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
               {fila.map((s) => (
-                <button key={s.id} onClick={() => setSel(sel === s.id ? null : s.id)} aria-expanded={sel === s.id} className={`inline-flex min-h-11 items-center gap-2.5 text-[15px] transition-colors ${sel === s.id ? "font-semibold text-tx" : "text-suave"}`}>
-                  <span className={sel === s.id ? "" : "grayscale"}><Icono s={s} size={26} /></span>{corto(s, idioma)}
+                <button key={s.id} onClick={() => setSel(sel === s.id ? null : s.id)} aria-expanded={sel === s.id} className={`inline-flex min-h-12 items-center gap-3 text-[17px] transition-colors ${sel === s.id ? "font-semibold text-tx" : "text-suave"}`}>
+                  <span className={sel === s.id ? "" : "grayscale"}><Icono s={s} size={34} /></span>{corto(s, idioma)}
                 </button>
               ))}
             </div>
             <AnimatePresence initial={false}>
               {abierto && (
-                <motion.p key={abierto.id} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden text-[15px] leading-relaxed text-tenue">
+                <motion.p key={abierto.id} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden text-[17px] leading-relaxed text-tenue">
                   <span className="block pt-3">{t(abierto.uso)}</span>
                 </motion.p>
               )}

@@ -70,3 +70,14 @@ html { scrollbar-width: thin; scrollbar-color: var(--borde) var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--borde); border-radius: 9999px; border: 3px solid var(--bg); }
 ::-webkit-scrollbar-thumb:hover { background: var(--ac); }
 ::-webkit-scrollbar-corner { background: var(--bg); }
+
+/* Persona de “Cómo trabajo”: grises por tema; solo los audífonos van en morado */
+.persona { --p-piel: #c9c9ce; --p-piel2: #a1a1a8; --p-pelo: #3a3a3f; --p-ropa: #55555c; --p-manga: #6b6b73; --p-atras: #3a3a40; --p-pantalon: #2e2e33; --p-silla: #48484e; --p-mesa: #8e8e93; overflow: visible; }
+[data-tema="claro"] .persona { --p-piel: #d8d8dc; --p-piel2: #bcbcc2; --p-pelo: #1c1c1f; --p-ropa: #3a3a40; --p-manga: #4c4c53; --p-atras: #6b6b73; --p-pantalon: #1f1f23; --p-silla: #8e8e93; --p-mesa: #55555c; }
+@keyframes teclear { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(3px, -9px); } 70% { transform: translate(-3px, 1px); } }
+@keyframes respirar { 50% { transform: translateY(-3px); } }
+@keyframes vapor { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .8; } 100% { opacity: 0; transform: translateY(-12px); } }
+.persona .teclea { animation: teclear .3s ease-in-out infinite; }
+.persona .respira { animation: respirar 3.6s ease-in-out infinite; }
+.persona .asiente { transform-origin: 440px 318px; transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+.persona .vapor { animation: vapor 2.8s ease-out infinite; }
