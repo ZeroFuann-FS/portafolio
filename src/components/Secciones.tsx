@@ -69,7 +69,7 @@ export function Numeros() {
   const ref = useRef<HTMLElement>(null);
   const visto = useInView(ref, { once: true, margin: "-80px" });
   const etiquetas = [
-    { es: "empresas como clientes freelance", en: "companies as freelance clients" },
+    { es: "negocios con los que he trabajado", en: "businesses I've worked with" },
     { es: "trabajando con clientes reales", en: "working with real clients" },
     { es: "proyectos publicados en línea", en: "projects live online" },
     { es: "certificaciones", en: "certifications" },
@@ -96,7 +96,6 @@ export function Numeros() {
 /* ---------- Sobre mí ---------- */
 const DATOS = [
   { k: { es: "Ahora", en: "Now" }, v: { es: "Abierto a oportunidades como full stack", en: "Open to full stack roles" } },
-  { k: { es: "Idiomas", en: "Languages" }, v: { es: "Español e inglés (aprendiendo)", en: "Spanish and English (learning)" } },
   { k: { es: "Fuera del código", en: "Off the clock" }, v: { es: "Gym y finanzas personales", en: "Gym and personal finance" } },
 ];
 
@@ -109,11 +108,11 @@ function Hito({ i, activo, onVer }: { i: number; activo: boolean; onVer: (i: num
   useEffect(() => { if (centro) onVer(i); }, [centro, i, onVer]);
   return (
     <li ref={ref} className={`relative pb-14 pl-10 transition-opacity duration-500 last:pb-0 lg:pb-20 ${activo ? "opacity-100" : "opacity-40"}`}>
-      <span className={`absolute -left-[7px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-ac transition-colors duration-500 ${activo || h.meta ? "bg-ac" : "bg-bg"}`} />
+      <span className={`absolute -left-[7px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-ac transition-colors duration-500 ${activo ? "bg-ac" : "bg-bg"}`} />
       <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ac">
         <span className="num lg:hidden">{h.fecha}</span>{t(h.tag)}
       </p>
-      <p className={`mt-2 font-display text-2xl font-bold tracking-[-0.02em] md:text-3xl ${h.meta ? "text-ac" : ""}`}>{t(h.titulo)}</p>
+      <p className={`mt-2 font-display text-2xl font-bold tracking-[-0.02em] md:text-3xl`}>{t(h.titulo)}</p>
       <p className="mt-2 max-w-[46ch] text-[17px] leading-relaxed text-suave">{t(h.t)}</p>
     </li>
   );
@@ -138,7 +137,7 @@ function LineaTiempo() {
             <div className="relative h-[clamp(7rem,13vw,11rem)] overflow-hidden">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.p key={activo} initial={{ y: "60%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "-60%", opacity: 0 }} transition={{ duration: 0.5, ease }}
-                  className={`num absolute font-display text-[clamp(7rem,13vw,11rem)] font-bold leading-none tracking-[-0.06em] ${h.meta ? "text-ac" : ""}`}>
+                  className={`num absolute font-display text-[clamp(7rem,13vw,11rem)] font-bold leading-none tracking-[-0.06em]`}>
                   {h.fecha}
                 </motion.p>
               </AnimatePresence>

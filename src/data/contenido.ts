@@ -10,8 +10,6 @@ export const PERFIL = {
   nombreCompleto: "Jose Juan Juarez Martinez",
   alias: "ZeroFuann",
   correo: "josejuanjuarezmartinez28@gmail.com",
-  // El número no se muestra escrito en el sitio: solo se usa en el enlace de WhatsApp.
-  whatsapp: (import.meta.env.VITE_WHATSAPP as string | undefined) ?? "",
   linkedin: "https://www.linkedin.com/in/josejuanjuarezmartinez",
   github: "https://github.com/ZeroFuann-FS",
   instagram: "https://www.instagram.com/zerofuann.dev/",
@@ -24,8 +22,6 @@ export const TEXTOS = {
     proyectos: { es: "Proyectos", en: "Projects" },
     sobreMi: { es: "Sobre mí", en: "About" },
     stack: { es: "Stack", en: "Stack" },
-    servicios: { es: "Servicios", en: "Services" },
-    freelance: { es: "Freelance", en: "Freelance" },
     contacto: { es: "Contacto", en: "Contact" },
   },
   hero: {
@@ -54,14 +50,13 @@ export const TEXTOS = {
         { es: "Producción", en: "Production" },
       ],
     },
-    meta: { es: "Camino a Forward Deployed Engineer", en: "On my way to Forward Deployed Engineer" },
     verProyectos: { es: "Ver proyectos", en: "See projects" },
     cv: { es: "Descargar CV", en: "Download CV" },
     cvNota: { es: "CV en PDF, una hoja", en: "Resume (PDF, Spanish), one page" },
     desliza: { es: "desliza", en: "scroll" },
   },
   numeros: [
-    { valor: 5, sufijo: "", t: { es: "negocios como clientes freelance", en: "businesses as freelance clients" } },
+    { valor: 5, sufijo: "", t: { es: "negocios con los que he trabajado", en: "businesses I've worked with" } },
     { valor: 2024, sufijo: "", t: { es: "trabajando con clientes reales", en: "working with real clients" }, sinAnimar: true },
     { valor: 6, sufijo: "+", t: { es: "proyectos publicados en línea", en: "projects live online" } },
     { valor: 5, sufijo: "", t: { es: "certificaciones (Pega, Anthropic, Huawei)", en: "certifications (Pega, Anthropic, Huawei)" } },
@@ -75,8 +70,8 @@ export const TEXTOS = {
         en: "I'm a full stack developer studying Information and Communication Technologies Engineering at the Instituto Tecnológico Superior de Misantla, where I finished my professional residency as a full stack developer.",
       },
       {
-        es: "Desde 2024 hago sitios para empresas reales. Me siento con el cliente, entiendo cómo trabaja y entrego algo que su gente usa. Esa es la parte que más disfruto, y por eso quiero crecer como Forward Deployed Engineer.",
-        en: "Since 2024 I've built websites for real businesses. I sit down with the client, understand how they work and deliver something their people actually use. That's the part I enjoy the most, and why I want to grow as a Forward Deployed Engineer.",
+        es: "Desde 2024 hago sitios para empresas reales. Me siento con el cliente, entiendo cómo trabaja y entrego algo que su gente usa. Esa es la parte que más disfruto.",
+        en: "Since 2024 I've built websites for real businesses. I sit down with the client, understand how they work and deliver something their people actually use. That's the part I enjoy the most.",
       },
       {
         es: "Fuera del código me gusta el gym, las finanzas personales y aprender algo nuevo cada semana.",
@@ -88,10 +83,9 @@ export const TEXTOS = {
   linea: [
     { fecha: "2022", tipo: "trabajo", tag: { es: "Primer trabajo", en: "First job" }, titulo: { es: "Servicio social", en: "Social service" }, t: { es: "Bases de datos de expedientes en la Jurisdicción Sanitaria IV.", en: "Record databases at Jurisdicción Sanitaria IV." } },
     { fecha: "2022", tipo: "escuela", tag: { es: "Escuela", en: "School" }, titulo: { es: "Ingeniería en TICs", en: "ICT Engineering" }, t: { es: "Entro al Instituto Tecnológico Superior de Misantla.", en: "I start at Instituto Tecnológico Superior de Misantla." } },
-    { fecha: "2024", tipo: "trabajo", tag: { es: "Clientes", en: "Clients" }, titulo: { es: "Primer cliente freelance", en: "First freelance client" }, t: { es: "Grupo MANBAL me busca para su sitio; lo entrego en 2025.", en: "Grupo MANBAL hires me for its site; delivered in 2025." } },
+    { fecha: "2024", tipo: "trabajo", tag: { es: "Clientes", en: "Clients" }, titulo: { es: "Mi primer cliente", en: "My first client" }, t: { es: "Grupo MANBAL me busca para su sitio; lo entrego en 2025.", en: "Grupo MANBAL hires me for its site; delivered in 2025." } },
     { fecha: "2025", tipo: "proyecto", tag: { es: "IA y negocio", en: "AI & business" }, titulo: { es: "SystCo IA y Pega", en: "SystCo AI and Pega" }, t: { es: "Visión por computadora y Certified Pega Business Architect.", en: "Computer vision and Certified Pega Business Architect." } },
     { fecha: "2026", tipo: "proyecto", tag: { es: "Producto", en: "Product" }, titulo: { es: "Residencia y Brío", en: "Residency and Brío" }, t: { es: "Residencia profesional, certificaciones de Anthropic y lanzo Brío.", en: "Professional residency, Anthropic certifications and I launch Brío." } },
-    { fecha: "→", tipo: "meta", tag: { es: "Siguiente", en: "Next" }, titulo: { es: "Forward Deployed Engineer", en: "Forward Deployed Engineer" }, t: { es: "Cerca del cliente, de la idea a producción.", en: "Close to the client, from idea to production." }, meta: true },
   ],
   proyectos: {
     titulo: { es: "Proyectos destacados", en: "Featured projects" },
@@ -176,7 +170,7 @@ export const TEXTOS = {
     enviado: { es: "¡Listo! Te respondo pronto.", en: "Done! I'll get back to you soon." },
     empresa: { es: "Empresa (opcional)", en: "Company (optional)" },
     motivo: { es: "¿De qué se trata?", en: "What's it about?" },
-    motivos: { es: ["Vacante", "Proyecto freelance", "Colaboración", "Solo saludar"], en: ["Job opening", "Freelance project", "Collaboration", "Just saying hi"] },
+    motivos: { es: ["Vacante", "Colaboración", "Solo saludar"], en: ["Job opening", "Collaboration", "Just saying hi"] },
     nota: { es: "Tu mensaje llega directo a mi correo. No comparto tus datos.", en: "Your message goes straight to my inbox. I don't share your data." },
     otraVez: { es: "Enviar otro mensaje", en: "Send another message" },
     copiar: { es: "Copiar", en: "Copy" },
@@ -232,7 +226,7 @@ export const PROYECTOS: Proyecto[] = [
   },
   {
     id: "alitas", nombre: "Alitas Lita", anio: "2026",
-    tipo: { es: "Cliente freelance · Pedidos y panel de ventas", en: "Freelance client · Ordering site and sales dashboard" },
+    tipo: { es: "Cliente · Pedidos y panel de ventas", en: "Client · Ordering site and sales dashboard" },
     problema: {
       es: "Un negocio de alitas vendía por Instagram y WhatsApp, y cada pedido se armaba a mano por mensaje. Las ventas y los gastos se anotaban en un Excel aparte.",
       en: "A chicken wings business sold through Instagram and WhatsApp, and every order was put together by hand over chat. Sales and expenses lived in a separate spreadsheet.",
@@ -292,7 +286,7 @@ export const PROYECTOS: Proyecto[] = [
   },
   {
     id: "lupac", nombre: "Lupac Industrial", anio: "",
-    tipo: { es: "Cliente freelance · Catálogo industrial", en: "Freelance client · Industrial catalog" },
+    tipo: { es: "Cliente · Catálogo industrial", en: "Client · Industrial catalog" },
     problema: {
       es: "Una empresa de maquinaria industrial necesitaba que la encontraran en Google y mostrar su catálogo sin depender de PDFs.",
       en: "An industrial machinery company needed to be found on Google and show its catalog without relying on PDFs.",
@@ -311,7 +305,7 @@ export const PROYECTOS: Proyecto[] = [
   },
   {
     id: "minea", nombre: "Minea Company", anio: "2026",
-    tipo: { es: "Cliente freelance · Tienda en línea", en: "Freelance client · Online store" },
+    tipo: { es: "Cliente · Tienda en línea", en: "Client · Online store" },
     estado: { es: "La microempresa ya cerró; el sitio sigue en línea como muestra.", en: "The business has closed; the site stays online as a showcase." },
     problema: {
       es: "Una microempresa de dulces artesanales tomaba pedidos a mano y su catálogo vivía en fotos sueltas.",
@@ -403,7 +397,7 @@ export const EXPERIENCIA = [
     tec: ["Claude Code", "Prompt engineering", "Code review", "CI"], ini: "SL", actual: false,
   },
   {
-    puesto: { es: "Desarrollador web freelance", en: "Freelance web developer" }, lugar: { es: "Autónomo", en: "Self-employed" },
+    puesto: { es: "Desarrollador web", en: "Web developer" }, lugar: { es: "Clientes directos", en: "Direct clients" },
     fecha: { es: "2024 – Actual", en: "2024 – Present" },
     d: { es: "Sitios para 5 negocios (Alitas Lita, Lupac, Minea, MANBAL y FANA), de la primera reunión a la publicación.", en: "Websites for 5 businesses (Alitas Lita, Lupac, Minea, MANBAL and FANA), from the first meeting to launch." },
     puntos: [

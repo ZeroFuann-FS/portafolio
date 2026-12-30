@@ -6,7 +6,7 @@
 
 Portafolio de **Jose Juan Juarez Martinez**, desarrollador full stack enfocado en productos con IA.
 
-[**Ver el portafolio**](https://zerofuann.vercel.app) &nbsp;/&nbsp; [Servicios para clientes](https://zerofuann.vercel.app/servicios) &nbsp;/&nbsp; [LinkedIn](https://www.linkedin.com/in/josejuanjuarezmartinez)
+[**Ver el portafolio**](https://zerofuann.vercel.app) &nbsp;/&nbsp; [LinkedIn](https://www.linkedin.com/in/josejuanjuarezmartinez)
 
 ![React](https://img.shields.io/badge/React-19-8b5cf6?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-8b5cf6?logo=typescript&logoColor=white)
@@ -23,9 +23,8 @@ El inicio es un muro con capturas reales de lo que he construido (Brío, SystCo 
 ## Qué tiene
 
 - **Portafolio** (`/`) en español e inglés, con modo claro y oscuro: proyectos como casos de estudio (problema → solución), stack con niveles honestos, línea de tiempo, experiencia y certificaciones verificables.
-- **Página para clientes** (`/servicios`): servicios, trabajos reales, proceso, preguntas frecuentes y cotización por WhatsApp o formulario.
 - **Libro de visitas con estrellas:** cualquiera deja una reseña, pero solo se publican las que apruebo.
-- **Panel privado** (`/admin`): aprobar reseñas y atender mensajes y cotizaciones, con inicio de sesión de Supabase.
+- **Panel privado** (`/admin`): aprobar reseñas y atender mensajes, con inicio de sesión de Supabase.
 - **Aviso de privacidad** (`/privacidad`): qué datos piden los formularios, para qué se usan y cómo pedir que se borren, con link en cada formulario y en el pie.
 - **Animaciones con calma:** frases que se encienden al bajar, líneas que se pintan, el nombre que responde al mouse y desplazamiento suave. Nada cambia solo mientras lees, y todo respeta “reducir movimiento”.
 
@@ -43,14 +42,13 @@ El inicio es un muro con capturas reales de lo que he construido (Brío, SystCo 
 |---|---|
 | <img src="docs/img/proyectos.webp" alt="Proyectos como casos de estudio" /> | <img src="docs/img/stack.webp" alt="Stack por categorías y niveles" /> |
 
-| Servicios para clientes | Contacto |
-|---|---|
-| <img src="docs/img/servicios.webp" alt="Página de servicios" /> | <img src="docs/img/contacto.webp" alt="Contacto con formulario" /> |
+| Contacto |
+|---|
+| <img src="docs/img/contacto.webp" alt="Contacto con formulario" /> |
 
 <p align="center">
   <img src="docs/img/celular-inicio.webp" width="24%" alt="Inicio en celular" />
   <img src="docs/img/celular-stack.webp" width="24%" alt="Stack en celular" />
-  <img src="docs/img/celular-servicios.webp" width="24%" alt="Servicios en celular, modo claro" />
 </p>
 
 ## Tecnología

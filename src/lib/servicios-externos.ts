@@ -63,4 +63,3 @@ export async function enviarMensaje(m: Parameters<typeof guardarMensaje>[0], asu
   }
 }
 
-export const enlaceWhatsApp = (texto: string) => `https://wa.me/${PERFIL.whatsapp}?text=${encodeURIComponent(texto)}`;
