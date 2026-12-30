@@ -21,7 +21,7 @@ function FraseViva({ texto }: { texto: string }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "start 40%"] });
   const palabras = texto.split(" ");
   return (
-    <p ref={ref} className="font-display text-[clamp(1.75rem,3.3vw,2.9rem)] font-bold leading-[1.12] tracking-[-0.03em]">
+    <p ref={ref} className="text-balance font-display text-[clamp(1.75rem,3.3vw,2.9rem)] font-bold leading-[1.12] tracking-[-0.03em]">
       {palabras.map((w, i) => <Palabra key={i} w={w} p={scrollYProgress} desde={i / palabras.length} hasta={(i + 1) / palabras.length} />)}
     </p>
   );
@@ -45,9 +45,9 @@ function Tira({ i, p, quieta }: { i: number; p: MotionValue<number>; quieta: boo
 function Retrato() {
   const quieta = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 12%"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 32%"] });
   return (
-    <div ref={ref} role="img" aria-label="Jose Juan Juarez Martinez" className="grid h-[68svh] gap-1 max-lg:overflow-hidden lg:h-[82svh] lg:gap-[5px]" style={{ gridTemplateColumns: `repeat(${TIRAS},1fr)` }}>
+    <div ref={ref} role="img" aria-label="Jose Juan Juarez Martinez" className="grid h-[68svh] gap-1 max-lg:overflow-hidden lg:h-[76svh] lg:gap-[5px]" style={{ gridTemplateColumns: `repeat(${TIRAS},1fr)` }}>
       {Array.from({ length: TIRAS }, (_, i) => <Tira key={i} i={i} p={scrollYProgress} quieta={quieta} />)}
     </div>
   );
