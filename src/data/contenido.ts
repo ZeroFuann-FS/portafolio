@@ -64,18 +64,19 @@ export const TEXTOS = {
   sobreMi: {
     titulo: { es: "Sobre mí", en: "About me" },
     frase: { es: "Me gusta entender el problema antes de escribir una línea de código.", en: "I like to understand the problem before writing a single line of code." },
+    // Lo que va entre *asteriscos* se ve en blanco; lo demás, en gris
     parrafos: [
       {
-        es: "Soy desarrollador full stack y estudio Ingeniería en Tecnologías de la Información y Comunicaciones en el Instituto Tecnológico Superior de Misantla, donde terminé mi residencia profesional como desarrollador full stack.",
-        en: "I'm a full stack developer studying Information and Communication Technologies Engineering at the Instituto Tecnológico Superior de Misantla, where I finished my professional residency as a full stack developer.",
+        es: "Estudio *Ingeniería en TICs* en el Tecnológico de Misantla y terminé mi *residencia full stack* en Synesia Labs.",
+        en: "I study *ICT Engineering* at the Tecnológico de Misantla and finished my *full stack residency* at Synesia Labs.",
       },
       {
-        es: "Desde 2024 hago sitios para empresas reales. Me siento con el cliente, entiendo cómo trabaja y entrego algo que su gente usa. Esa es la parte que más disfruto.",
-        en: "Since 2024 I've built websites for real businesses. I sit down with the client, understand how they work and deliver something their people actually use. That's the part I enjoy the most.",
+        es: "Desde 2024 hago sitios para *negocios reales*. Me siento con el cliente, entiendo cómo trabaja y entrego *algo que su gente usa*.",
+        en: "Since 2024 I've built websites for *real businesses*. I sit down with the client, understand how they work and deliver *something their people use*.",
       },
       {
-        es: "Fuera del código me gusta el gym, las finanzas personales y aprender algo nuevo cada semana.",
-        en: "Outside of code I enjoy the gym, personal finance and learning something new every week.",
+        es: "Trabajo con *herramientas de IA* todos los días para ir más rápido, pero *las decisiones las tomo yo*. Fuera del código: gym y finanzas personales.",
+        en: "I work with *AI tools* every day to move faster, but *the decisions are mine*. Outside of code: gym and personal finance.",
       },
     ],
     lineaTitulo: { es: "Mi camino", en: "My path" },
@@ -83,7 +84,7 @@ export const TEXTOS = {
   linea: [
     { fecha: "2022", tipo: "trabajo", tag: { es: "Primer trabajo", en: "First job" }, titulo: { es: "Servicio social", en: "Social service" }, t: { es: "Bases de datos de expedientes en la Jurisdicción Sanitaria IV.", en: "Record databases at Jurisdicción Sanitaria IV." } },
     { fecha: "2022", tipo: "escuela", tag: { es: "Escuela", en: "School" }, titulo: { es: "Ingeniería en TICs", en: "ICT Engineering" }, t: { es: "Entro al Instituto Tecnológico Superior de Misantla.", en: "I start at Instituto Tecnológico Superior de Misantla." } },
-    { fecha: "2024", tipo: "trabajo", tag: { es: "Clientes", en: "Clients" }, titulo: { es: "Mi primer cliente", en: "My first client" }, t: { es: "Grupo MANBAL me busca para su sitio; lo entrego en 2025.", en: "Grupo MANBAL hires me for its site; delivered in 2025." } },
+    { fecha: "2024", tipo: "trabajo", tag: { es: "Clientes", en: "Clients" }, titulo: { es: "Mi primer cliente", en: "My first client" }, t: { es: "Grupo MANBAL me busca para su sitio y lo entrego en 2025.", en: "Grupo MANBAL hires me for its site; delivered in 2025." } },
     { fecha: "2025", tipo: "proyecto", tag: { es: "IA y negocio", en: "AI & business" }, titulo: { es: "SystCo IA y Pega", en: "SystCo AI and Pega" }, t: { es: "Visión por computadora y Certified Pega Business Architect.", en: "Computer vision and Certified Pega Business Architect." } },
     { fecha: "2026", tipo: "proyecto", tag: { es: "Producto", en: "Product" }, titulo: { es: "Residencia y Brío", en: "Residency and Brío" }, t: { es: "Residencia profesional, certificaciones de Anthropic y lanzo Brío.", en: "Professional residency, Anthropic certifications and I launch Brío." } },
   ],

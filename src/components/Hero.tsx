@@ -57,7 +57,7 @@ export default function Hero() {
     <section ref={ref} className={`relative ${reduce ? "" : "h-[145svh]"}`}>
       <div className="sticky top-0 h-svh min-h-[560px] overflow-hidden">
         <motion.div className="absolute inset-0 [mask-image:linear-gradient(#000_78%,transparent)]" style={reduce ? undefined : { opacity: apagar }}>
-          <Suspense fallback={null}><Esfera tema={tema} abrir={abrir} quieta={reduce} centroY={CENTRO} /></Suspense>
+          <Suspense fallback={null}><Esfera tema={tema} avance={abrir} quieta={reduce} centroY={CENTRO} /></Suspense>
           <div className="absolute inset-x-0 z-10 -translate-y-1/2" style={{ top: `${CENTRO * 100}%` }}>
             <motion.div style={reduce ? undefined : { y: nombreY }}><Nombre /></motion.div>
           </div>
