@@ -37,7 +37,7 @@ const APARTADOS: { t: string; p: (string | JSX.Element)[] }[] = [
   {
     t: "Dónde se guardan",
     p: [
-      "Los mensajes se guardan en una base de datos de Supabase que solo yo puedo leer. El sitio está alojado en Vercel.",
+      "Los mensajes se guardan en una base de datos de Supabase que solo yo puedo leer. Cuando llega uno, un aviso con tu nombre, tu empresa y el inicio del mensaje me llega por Telegram. El sitio está alojado en Vercel.",
       "Estos servicios solo guardan o transportan la información para que yo la reciba. No vendo, no rento y no comparto tus datos con nadie más.",
     ],
   },
