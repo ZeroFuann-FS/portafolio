@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import type { MotionValue } from "motion/react";
 import { TEXTOS } from "../data/contenido";
+import { TACTIL } from "../lib/aparato";
 import {
   ACESFilmicToneMapping, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Plane, PMREMGenerator,
   PointLight, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
@@ -139,7 +140,7 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
     escena.add(grupo);
     const anillos = Array.from({ length: forma.anillos }, (_, i) => {
       const f = (i / (forma.anillos - 1)) * 2 - 1; // −1 abajo, 1 arriba
-      const m = new Mesh(new TorusGeometry(forma.radio(f), modo === "camino" ? 0.011 : 0.016, chico ? 8 : 14, chico ? 96 : 180), metal);
+      const m = new Mesh(new TorusGeometry(forma.radio(f), modo === "camino" ? 0.011 : 0.016, chico ? 6 : 14, chico ? 72 : 180), metal);
       const eje = new Group();
       m.rotation.x = Math.PI / 2;
       eje.add(m); grupo.add(eje);
@@ -150,12 +151,13 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
     grupo.add(punto); punto.add(luz);
 
     let ancho = 0, alto = 0, radio = 1;
+    let sigue = avance.get(), ultimo = 0; // en celular el avance se suaviza: los pasos del dedo no se notan
     let previo = 0, salto = 0, antes = 0; // para que el punto pase de un anillo a otro sin brincar
     const normal = new Vector3(), centro = new Vector3();
     const medir = () => {
       const c = lienzo.parentElement!.getBoundingClientRect();
       ancho = c.width; alto = c.height;
-      const dpr = Math.min(devicePixelRatio, chico ? 1.5 : 1.75);
+      const dpr = Math.min(devicePixelRatio, chico ? 1.25 : 1.75);
       mitades.forEach(({ render }) => { render.setPixelRatio(dpr); render.setSize(ancho, alto, false); });
       camara.aspect = ancho / alto; camara.updateProjectionMatrix();
       radio = (forma.px(ancho, alto) / alto) * ALTO_VISTA / 2;
@@ -171,7 +173,10 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
     const pintar = (t: number) => {
       if (!ancho || !alto) return;
       raton.x += (meta.x - raton.x) * 0.06; raton.y += (meta.y - raton.y) * 0.06;
-      const a = avance.get(), g = forma.grupo(a, raton);
+      const real = avance.get();
+      sigue = TACTIL && !quieta ? sigue + (real - sigue) * (1 - Math.exp(-Math.min(0.1, t - ultimo) * 14)) : real; ultimo = t;
+      if (Math.abs(real - sigue) < 0.001) sigue = real;
+      const a = sigue, g = forma.grupo(a, raton);
       grupo.scale.setScalar(radio * g.s);
       grupo.rotation.set(g.rx, 0, g.rz);
       anillos.forEach(({ eje, f }, i) => {

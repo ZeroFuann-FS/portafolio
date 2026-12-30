@@ -99,6 +99,34 @@ function Pantalla({ paso }: { paso: number }) {
   );
 }
 
+/** Celular: el caso se ve en un teléfono, a un tamaño que se alcanza a leer. Se corta con el borde de abajo. */
+function Telefono({ paso }: { paso: number }) {
+  const t = useT();
+  const quieta = useReducedMotion() ?? false;
+  const c = TEXTOS.ia.caso;
+  const captura = "absolute inset-x-0 top-5 w-full will-change-transform";
+  return (
+    <div className="mx-auto h-[130%] w-[min(82%,340px)] rounded-[44px] bg-[#1a1a1d] p-[9px] ring-1 ring-white/20">
+      <div className={`relative h-full overflow-hidden rounded-[36px] ${paso ? "bg-white" : "bg-[#0f0f12]"}`}>
+        {paso === 0 && (
+          <div className="flex flex-col items-start gap-3 px-4 pt-7 text-base text-[#f4f4f5]">
+            <p className="mb-1 flex items-center gap-2.5 text-lg font-semibold">{t(c.bandeja)}<span className="num grid h-7 min-w-7 place-items-center rounded-full bg-[#7c3aed] px-2 text-sm">{c.mensajes.length}</span></p>
+            {c.mensajes.map((m, i) => (
+              <motion.p key={i} initial={quieta ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.3, duration: 0.35, ease }}
+                className="rounded-[18px] rounded-bl-[5px] bg-[#26262b] px-4 py-2.5 leading-snug">{t(m)}</motion.p>
+            ))}
+          </div>
+        )}
+        {paso === 2 && <>
+          <img src="/img/alitas-celular.webp" alt={t(c.pagina)} loading="lazy" className={captura} />
+          <motion.img src="/img/alitas-cel-ticket.webp" alt="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: quieta ? 0 : 2.4, duration: 0.5 }} className={captura} />
+        </>}
+        {paso === 3 && <motion.img src="/img/alitas-cel-panel.webp" alt={t(c.panel)} initial={{ y: "0%" }} animate={quieta ? undefined : { y: "-24%" }} transition={{ delay: 1.6, duration: 2.6, ease: "easeInOut" }} className={captura} />}
+      </div>
+    </div>
+  );
+}
+
 export default function ComoTrabajo() {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
@@ -121,25 +149,31 @@ export default function ComoTrabajo() {
       </div>
       <div ref={ref} className="relative h-[400svh]">
         <div className="sticky top-0 flex h-svh items-center overflow-hidden lg:pb-10 lg:pt-14">
-          <div className="mx-auto flex w-full max-w-7xl flex-col px-5 md:px-10 lg:max-w-[1580px]">
-            <div className="relative mx-auto w-full [container-type:inline-size] lg:aspect-[2/1] lg:max-w-[calc((100svh-150px)*2)]">
+          <div className="mx-auto flex w-full max-w-7xl flex-col px-5 max-lg:h-full max-lg:pt-20 md:px-10 lg:max-w-[1580px]">
+            <div className="relative mx-auto w-full [container-type:inline-size] max-lg:flex max-lg:h-full max-lg:flex-col lg:aspect-[2/1] lg:max-w-[calc((100svh-150px)*2)]">
               <div className="relative z-10 min-h-[205px] pb-5 lg:pb-0 lg:absolute lg:left-0 lg:top-0 lg:min-h-0 lg:w-[45%]">
                 <p className="mb-3 text-[15px] text-tenue lg:text-[max(14px,1.25cqw)]">{t(TEXTOS.ia.caso.nombre)}</p>
                 {/* Celular: cada raya se puede tocar */}
                 <div className="-my-3 flex gap-2 lg:hidden">{pasos.map((x, i) => <button key={i} onClick={() => ir(i)} aria-label={t(x.t)} aria-pressed={i === paso} className="flex h-11 flex-1 items-center"><span className={`h-[3px] w-full rounded-full transition-colors duration-500 ${i <= paso ? "bg-ac" : "bg-borde"}`} /></button>)}</div>
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={paso} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.28, ease }}>
+                  <motion.div key={paso} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ duration: 0.28, ease }}>
                     <h3 style={{ whiteSpace: "nowrap" }} className="mt-4 font-display text-[min(2.4rem,8.8cqw)] font-extrabold leading-none tracking-[-0.045em] lg:text-[4.1cqw]">{t(p.t)}</h3>
                     <p className="mt-4 text-[17px] leading-relaxed text-tenue lg:text-[max(15px,1.55cqw)] lg:leading-normal"><Mezcla texto={t(p.d)} /></p>
                   </motion.div>
                 </AnimatePresence>
               </div>
               {/* Monitor con su base */}
-              <div className="lg:absolute lg:left-[50.5%] lg:top-[5%] lg:w-[48%]">{monitor}
+              <div className="hidden lg:absolute lg:left-[50.5%] lg:block lg:top-[5%] lg:w-[48%]">{monitor}
                 <div aria-hidden className="absolute left-1/2 top-full hidden h-[3.9cqw] w-[5%] -translate-x-1/2 bg-[#26262a] lg:block" />
               </div>
               <Persona paso={paso} caja="0 0 1280 640" className="hidden lg:absolute lg:inset-0 lg:block lg:h-full lg:w-full" />
-              <Persona paso={paso} caja="330 170 500 475" className="mx-auto mt-5 h-[27svh] lg:hidden" />
+              {/* Celular: el teléfono de quien usa la página y, cuando toca programar, el escritorio */}
+              <div className="relative min-h-0 flex-1 lg:hidden">
+                {/* Sin esperar a que salga el anterior: al bajar rápido se quedaba vacío */}
+                  <motion.div key={paso} initial={{ opacity: 0.4, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease }} className="absolute inset-0">
+                    {paso === 1 ? <>{monitor}<Persona paso={paso} caja="330 170 500 475" className="mx-auto mt-4 h-[25svh]" /></> : <Telefono paso={paso} />}
+                  </motion.div>
+              </div>
             </div>
           </div>
           {/* Compu: clic para ir directo a cualquier paso */}

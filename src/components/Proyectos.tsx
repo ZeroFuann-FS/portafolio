@@ -1,6 +1,6 @@
 /* Proyectos: cada uno es una pantalla completa que se queda fija mientras la siguiente se le encima. */
 import { useEffect, useRef, useState, type PointerEvent as Puntero, type RefObject } from "react";
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { OTROS, PROYECTOS, TEXTOS, type Proyecto } from "../data/contenido";
 import { irA } from "../lib/desplazar";
 import { TACTIL } from "../lib/aparato";
@@ -94,7 +94,17 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
     return () => o.disconnect();
   }, []);
 
-  const { scrollYProgress: entra } = useScroll({ target: marca, offset: ["start end", "start start"] });
+  const { scrollYProgress: llega } = useScroll({ target: marca, offset: ["start end", "start start"] });
+  // En celular la pantalla se endereza una sola vez al aparecer: moverla junto con el dedo se traba, sobre todo con bajo consumo
+  const pantalla = useRef<HTMLDivElement>(null);
+  const seVe = useInView(pantalla, { once: true, amount: 0.25 });
+  const sola = useMotionValue(0);
+  useEffect(() => {
+    if (!TACTIL || !seVe) return;
+    const a = animate(sola, 1, { duration: 0.9, ease: [0.22, 1, 0.36, 1] });
+    return () => a.stop();
+  }, [seVe, sola]);
+  const entra = TACTIL ? sola : llega;
   const { scrollYProgress: tapa } = useScroll({ target: sigue, offset: ["start end", "start start"] });
   const ultimo = i === PROYECTOS.length - 1;
   const scale = useTransform(tapa, [0, 1], [1, ultimo ? 1 : 0.92]);
@@ -106,7 +116,7 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
   const sx = useSpring(mx, { stiffness: 90, damping: 18 }), sy = useSpring(my, { stiffness: 90, damping: 18 });
   const rotateX = useTransform(() => (1 - entra.get()) * 38 + 5 - sy.get() * 7);
   const rotateY = useTransform(() => -13 + entra.get() * 3 + sx.get() * 10);
-  const y = useTransform(entra, [0, 1], [150, 0]);
+  const y = useTransform(entra, [0, 1], [TACTIL ? 40 : 150, 0]);
   const nombreX = useTransform(entra, [0, 1], ["9%", "0%"]);
   const mover = (e: Puntero) => {
     if (quieta || e.pointerType !== "mouse") return;
@@ -115,9 +125,9 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
 
   return (
     <article ref={ref} onPointerMove={mover} style={{ top: `min(0px, calc(100lvh - ${alto}px))` }} className="sticky">
-      <motion.div style={quieta || TACTIL ? undefined : { scale }} className="relative min-h-svh origin-top overflow-hidden rounded-t-[28px] border-t border-borde bg-bg2 lg:rounded-t-[44px]">
+      <motion.div style={quieta || TACTIL ? undefined : { scale }} className="relative min-h-svh origin-top rounded-t-[28px] lg:overflow-hidden border-t border-borde bg-bg2 lg:rounded-t-[44px]">
         <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-5 pb-24 pt-10 md:px-10 lg:pb-[76px] lg:pt-[max(7svh,72px)]">
-          <motion.h3 style={{ whiteSpace: "nowrap", x: quieta ? 0 : nombreX, fontSize: `min(${(118 / Math.max(p.nombre.length, 6.5)).toFixed(1)}vw, ${Math.round(1900 / Math.max(p.nombre.length, 6.5))}px, 21.5svh)` }}
+          <motion.h3 style={{ whiteSpace: "nowrap", x: quieta || TACTIL ? 0 : nombreX, fontSize: `min(${(118 / Math.max(p.nombre.length, 6.5)).toFixed(1)}vw, ${Math.round(1900 / Math.max(p.nombre.length, 6.5))}px, 21.5svh)` }}
             className="will-change-transform font-display font-extrabold leading-[0.95] tracking-[-0.055em]">{p.nombre}</motion.h3>
           <div className="relative z-10 grid flex-1 gap-x-14 gap-y-12 max-lg:mt-2 lg:grid-cols-[0.82fr_1.18fr]">
             <div className="flex flex-col justify-center max-lg:order-2 lg:pt-6">
@@ -130,14 +140,14 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
               <p className="mb-6 mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-tenue">{p.tec.map((x) => <span key={x}>{x}</span>)}</p>
               <Enlaces p={p} />
             </div>
-            <div className="flex items-center [perspective:1500px] max-lg:mb-6 lg:-mt-[17svh]">
+            <div ref={pantalla} className="flex items-center [perspective:1500px] max-lg:mb-6 lg:-mt-[17svh]">
               <motion.div style={quieta ? undefined : { rotateX, rotateY, y }} className="relative w-full will-change-transform [transform-style:preserve-3d]">
                 {p.img ? <Pantallas p={p} /> : <Documentos entra={entra} />}
               </motion.div>
             </div>
           </div>
         </div>
-        {!quieta && <motion.div aria-hidden style={{ opacity: sombra }} className="pointer-events-none absolute inset-0 z-30 bg-black will-change-[opacity]" />}
+        {!quieta && !TACTIL && <motion.div aria-hidden style={{ opacity: sombra }} className="pointer-events-none absolute inset-0 z-30 bg-black will-change-[opacity]" />}
       </motion.div>
     </article>
   );

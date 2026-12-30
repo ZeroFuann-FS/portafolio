@@ -79,7 +79,7 @@ function Camino() {
       <div className="relative mt-10 grid lg:-mt-10 lg:grid-cols-2">
         <div ref={ancha} className="hidden lg:block">
           <div className="sticky top-0 grid h-svh items-center [mask-image:linear-gradient(transparent_4%,#000_22%,#000_78%,transparent_96%)]">
-            {cerca && <Suspense fallback={null}><Esfera modo="camino" tema={tema} avance={avance} quieta={quieta} corteAnio={anillo} /></Suspense>}
+            {cerca && innerWidth >= 1024 && <Suspense fallback={null}><Esfera modo="camino" tema={tema} avance={avance} quieta={quieta} corteAnio={anillo} /></Suspense>}
             <Anio anio={etapas[activo].fecha} nivel={nivel} anillo={anillo} quieta={quieta} />
           </div>
         </div>

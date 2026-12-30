@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { TEXTOS } from "../data/contenido";
+import { PERFIL, TEXTOS } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 
 /** Marca "Z." — la Z de la terminal de ZeroFuann con el punto morado de su nombre. */
@@ -96,8 +96,9 @@ export default function Nav() {
   const links = [["#proyectos", t(TEXTOS.nav.proyectos)], ["#sobre-mi", t(TEXTOS.nav.sobreMi)], ["#stack", t(TEXTOS.nav.stack)], ["#contacto", t(TEXTOS.nav.contacto)]];
 
   return (
+    <>
     <motion.header animate={{ y: oculto ? -90 : 0 }} transition={{ duration: 0.35 }}
-      className={`fixed inset-x-0 top-0 z-50 transition-colors ${arriba ? "" : "border-b border-linea bg-bg/95 lg:bg-bg/80 lg:backdrop-blur-xl"}`}>
+      className={`fixed inset-x-0 top-0 z-50 transition-colors ${arriba || menu ? "" : "border-b border-linea bg-bg/95 lg:bg-bg/80 lg:backdrop-blur-xl"}`}>
       <nav className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-5 md:px-10">
         <div className="flex items-center gap-3">
           <Logo />
@@ -118,20 +119,23 @@ export default function Nav() {
           </button>
         </div>
       </nav>
-      <AnimatePresence>
-        {menu && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="fixed inset-x-0 top-[68px] bottom-0 bg-bg px-6 pt-8 md:hidden">
-            <ul className="space-y-6">
-              {links.map(([h, l], i) => (
-                <motion.li key={h} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
-                  <a href={h} onClick={() => setMenu(false)} className="font-display text-3xl font-bold">{l}</a>
-                </motion.li>
-              ))}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </motion.header>
+    {/* Fuera de la barra: así cubre toda la pantalla aunque la barra se mueva o el navegador esconda la suya */}
+    <AnimatePresence>
+      {menu && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
+          className="fixed inset-x-0 top-0 z-[45] flex h-[100lvh] flex-col bg-bg px-5 pt-[92px] md:hidden">
+          <ul className="border-t border-linea">
+            {links.map(([h, l], i) => (
+              <motion.li key={h} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 + i * 0.05, duration: 0.3 }} className="border-b border-linea">
+                <a href={h} onClick={() => setMenu(false)} className="block py-5 font-display text-[2.6rem] font-extrabold leading-none tracking-[-0.045em]">{l}</a>
+              </motion.li>
+            ))}
+          </ul>
+          <a href={PERFIL.cv} download className="mt-8 inline-flex min-h-11 items-center self-start text-lg font-semibold underline decoration-ac decoration-2 underline-offset-8">{t(TEXTOS.hero.cv)}</a>
+        </motion.div>
+      )}
+    </AnimatePresence>
+    </>
   );
 }
