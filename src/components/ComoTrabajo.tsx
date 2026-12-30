@@ -147,14 +147,12 @@ export default function ComoTrabajo() {
           <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-tenue md:text-xl"><Mezcla texto={t(TEXTOS.ia.sub)} /></p>
         </Revelar>
       </div>
-      <div ref={ref} className="relative h-[400svh]">
-        <div className="sticky top-0 flex h-svh items-center overflow-hidden lg:pb-10 lg:pt-14">
+      <div ref={ref} className="relative h-[320svh] max-lg:flex max-lg:flex-col lg:h-[400svh]">
+        <div className="sticky top-0 flex h-svh shrink-0 items-center overflow-hidden lg:pb-10 lg:pt-14">
           <div className="mx-auto flex w-full max-w-7xl flex-col px-5 max-lg:h-full max-lg:pt-20 md:px-10 lg:max-w-[1580px]">
             <div className="relative mx-auto w-full [container-type:inline-size] max-lg:flex max-lg:h-full max-lg:flex-col lg:aspect-[2/1] lg:max-w-[calc((100svh-150px)*2)]">
-              <div className="relative z-10 min-h-[205px] pb-5 lg:pb-0 lg:absolute lg:left-0 lg:top-0 lg:min-h-0 lg:w-[45%]">
+              <div className="relative z-10 min-h-[180px] pb-5 lg:pb-0 lg:absolute lg:left-0 lg:top-0 lg:min-h-0 lg:w-[45%]">
                 <p className="mb-3 text-[15px] text-tenue lg:text-[max(14px,1.25cqw)]">{t(TEXTOS.ia.caso.nombre)}</p>
-                {/* Celular: cada raya se puede tocar */}
-                <div className="-my-3 flex gap-2 lg:hidden">{pasos.map((x, i) => <button key={i} onClick={() => ir(i)} aria-label={t(x.t)} aria-pressed={i === paso} className="flex h-11 flex-1 items-center"><span className={`h-[3px] w-full rounded-full transition-colors duration-500 ${i <= paso ? "bg-ac" : "bg-borde"}`} /></button>)}</div>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={paso} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ duration: 0.28, ease }}>
                     <h3 style={{ whiteSpace: "nowrap" }} className="mt-4 font-display text-[min(2.4rem,8.8cqw)] font-extrabold leading-none tracking-[-0.045em] lg:text-[4.1cqw]">{t(p.t)}</h3>
@@ -171,7 +169,7 @@ export default function ComoTrabajo() {
               <div className="relative min-h-0 flex-1 lg:hidden">
                 {/* Sin esperar a que salga el anterior: al bajar rápido se quedaba vacío */}
                   <motion.div key={paso} initial={{ opacity: 0.4, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease }} className="absolute inset-0">
-                    {paso === 1 ? <>{monitor}<Persona paso={paso} caja="330 170 500 475" className="mx-auto mt-4 h-[25svh]" /></> : <Telefono paso={paso} />}
+                    {paso === 1 ? <>{monitor}<Persona paso={paso} caja="330 170 500 475" className="mx-auto mt-4 h-[23svh]" /></> : <Telefono paso={paso} />}
                   </motion.div>
               </div>
             </div>
@@ -185,6 +183,14 @@ export default function ComoTrabajo() {
             ))}
           </div>
         </div>
+        {/* Celular: la misma barra de Proyectos, para brincar a cualquier paso */}
+        <nav aria-label={t(TEXTOS.ia.caso.nombre)} className="sticky bottom-0 z-40 mt-auto flex h-14 shrink-0 justify-between border-t border-linea bg-bg2 px-3 lg:hidden">
+          {TEXTOS.ia.cortos.map((x, i) => (
+            <button key={i} onClick={() => ir(i)} aria-pressed={i === paso} className={`flex items-center gap-2 px-2 text-[17px] outline-none transition-colors focus-visible:text-ac ${i === paso ? "font-semibold text-tx" : "text-tenue"}`}>
+              <span aria-hidden className={`h-2 w-2 rounded-full transition ${i === paso ? "bg-ac" : "scale-50 bg-tenue"}`} />{t(x)}
+            </button>
+          ))}
+        </nav>
       </div>
     </section>
   );

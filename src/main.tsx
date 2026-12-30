@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import Lenis from "lenis";
+import { TACTIL } from "./lib/aparato";
 import { motion, useScroll, useSpring } from "motion/react";
 import "./index.css";
 import { registrar } from "./lib/desplazar";
@@ -23,6 +24,8 @@ const Privacidad = lazy(() => import("./pages/Privacidad"));
 function DesplazamientoSuave() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // En celular no: el toque ya es suave y Lenis obliga al navegador a esperar al código antes de moverse
+    if (TACTIL) { document.documentElement.style.scrollPaddingTop = "70px"; return; }
     const lenis = new Lenis({ duration: 1.1, anchors: { offset: -70 } });
     registrar(lenis);
     let id = 0;

@@ -61,7 +61,14 @@ export function Encabezado({ titulo, sub }: { titulo: string; sub?: string }) {
 export function Relleno({ texto, avance }: { texto: string; avance: MotionValue<number> }) {
   const quieta = useReducedMotion() ?? false;
   const lleno = useTransform(avance, [0, 1], ["0% 100%", "100% 100%"]);
+  const luz = useTransform(avance, (v) => Math.min(1, Math.max(0, v)));
   if (quieta) return <>{texto}</>;
+  // En celular se enciende completo: llenarlo letra por letra obliga a redibujar el texto en cada cuadro
+  if (TACTIL) return (
+    <span className="relative inline-block text-borde">{texto}
+      <motion.span aria-hidden style={{ opacity: luz }} className="absolute inset-0 text-tx will-change-[opacity]">{texto}</motion.span>
+    </span>
+  );
   return (
     <motion.span className="bg-clip-text bg-no-repeat pb-[0.12em] pr-[0.06em] text-transparent [box-decoration-break:clone]"
       style={{ backgroundColor: "var(--borde)", backgroundImage: "linear-gradient(var(--tx), var(--tx))", backgroundSize: lleno }}>{texto}</motion.span>

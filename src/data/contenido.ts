@@ -145,6 +145,7 @@ export const TEXTOS = {
   ia: {
     titulo: { es: "Cómo trabajo", en: "How I work" },
     sub: { es: "Uso *herramientas de IA* todos los días para avanzar más rápido. Las decisiones y la revisión *las hago yo*.", en: "I use *AI tools* every day to move faster. The decisions and the review *are mine*." },
+    cortos: [{ es: "Problema", en: "Problem" }, { es: "Código", en: "Code" }, { es: "Pedido", en: "Order" }, { es: "Panel", en: "Panel" }],
     pasos: [
       { t: { es: "El problema", en: "The problem" }, d: { es: "La dueña contestaba *las mismas preguntas en cada pedido*, uno por uno, y anotaba las ventas aparte.", en: "The owner answered *the same questions on every order*, one by one, and kept sales somewhere else." } },
       { t: { es: "Lo programo con IA", en: "I build it with AI" }, d: { es: "Decido qué se construye y avanzo con herramientas de IA, en partes chicas. *Reviso cada cambio antes de publicarlo.*", en: "I decide what gets built and move with AI tools, in small parts. *I review every change before shipping it.*" } },
