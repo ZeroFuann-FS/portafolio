@@ -6,7 +6,7 @@ import { useT } from "../lib/estado";
 import { Mezcla, Revelar, ease } from "./efectos";
 
 /** De perfil, con audífonos. Las manos teclean más rápido o más lento según el paso. */
-const RITMO = ["0.46s", "0.34s", "0.19s", "0s"];
+const RITMO = ["0.46s", "0.19s", "0.4s", "0s"];
 function Persona({ paso, className = "", caja }: { paso: number; className?: string; caja: string }) {
   const linea = { fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
   const mano = (retraso: string) => ({ animationDuration: RITMO[paso], animationDelay: retraso });
@@ -28,7 +28,7 @@ function Persona({ paso, className = "", caja }: { paso: number; className?: str
       </g>
       <g className="respira">
         <path d="M386 526 C366 446 374 366 402 326 C424 300 462 304 476 332 C490 384 482 462 474 532 Z" fill="var(--p-ropa)" />
-        <g className="asiente" style={{ transform: `rotate(${[5, 8, 3, -5][paso]}deg)` }}>
+        <g className="asiente" style={{ transform: `rotate(${[7, 3, 0, -5][paso]}deg)` }}>
           <path d="M438 322 L450 286" {...linea} stroke="var(--p-piel2)" strokeWidth="30" />
           <path d="M424 250 C424 214 446 204 466 206 C488 208 497 226 497 244 L506 262 C507 267 503 269 498 269 C498 288 490 300 470 299 C442 298 424 282 424 250 Z" fill="var(--p-piel)" />
           <path d="M432 282 C410 268 404 226 426 204 C446 184 490 184 503 212 C506 222 502 230 497 232 C482 224 468 226 462 236 C458 252 454 262 448 270 C444 278 440 284 432 282 Z" fill="var(--p-pelo)" />
@@ -74,32 +74,24 @@ function Pantalla({ paso }: { paso: number }) {
   const t = useT();
   const quieta = useReducedMotion() ?? false;
   const c = TEXTOS.ia.caso;
-  const traza = (d: number) => ({ initial: { pathLength: quieta ? 1 : 0 }, animate: { pathLength: 1 }, transition: { duration: 0.9, delay: d, ease } });
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={paso} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="absolute inset-0">
         {paso === 0 && (
-          <div className="flex h-full flex-col justify-center gap-[5%] px-[7%]">
+          <div className="flex h-full flex-col px-[6%] pb-[2%] pt-[4%] text-[max(12.5px,3.9cqw)] text-[#f4f4f5]">
+            <p className="flex items-center gap-[0.6em] border-b border-[#2b2b30] pb-[0.7em] font-semibold">{t(c.bandeja)}
+              <motion.span initial={quieta ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.7, type: "spring", stiffness: 320, damping: 16 }} className="num grid h-[1.6em] min-w-[1.6em] place-items-center rounded-full bg-[#7c3aed] px-[0.4em] text-[0.8em]">{c.mensajes.length}</motion.span>
+            </p>
             {c.mensajes.map((m, i) => (
-              <motion.p key={i} initial={quieta ? false : { opacity: 0, y: 16, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.15 + i * 0.4, duration: 0.4, ease }}
-                className="w-fit origin-left rounded-[1.1em] rounded-bl-[0.25em] bg-[#2b2b30] px-[1em] py-[0.55em] text-[max(14px,5cqw)] leading-tight text-[#f4f4f5]">{t(m)}</motion.p>
+              <motion.p key={i} initial={quieta ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.3, duration: 0.4, ease }}
+                className="flex flex-1 items-center gap-[0.8em] border-b border-[#1d1d20] leading-none last:border-0">
+                <svg viewBox="0 0 24 24" className="h-[1.9em] w-[1.9em] shrink-0 rounded-full bg-[#2b2b30]" fill="#77777f"><circle cx="12" cy="9.5" r="4" /><path d="M4.5 22c0-4.6 3.2-7 7.500-7s7.500 2.400 7.500 7z" /></svg>{t(m)}
+              </motion.p>
             ))}
           </div>
         )}
-        {paso === 1 && (
-          <svg viewBox="0 0 610 370" className="h-full w-full" fill="none" stroke="#d4d4d8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-            <motion.path {...traza(0)} d="M58 70 h92 a14 14 0 0 1 14 14 v178 a14 14 0 0 1 -14 14 h-92 a14 14 0 0 1 -14 -14 v-178 a14 14 0 0 1 14 -14 z" />
-            <motion.path {...traza(0.3)} d="M64 100 h80 M64 124 h32 v32 h-32 z M112 124 h32 v32 h-32 z M64 178 h80 M64 196 h50 M64 232 h80 v24 h-80 z" stroke="#77777f" />
-            <motion.path {...traza(0.7)} d="M182 173 h50 M222 163 l10 10 l-10 10" stroke="#a78bfa" />
-            <motion.path {...traza(0.9)} d="M252 88 h100 v160 l-12.5 12 l-12.5 -12 l-12.5 12 l-12.5 -12 l-12.5 12 l-12.5 -12 l-12.5 12 l-12.5 -12 z" />
-            <motion.path {...traza(1.1)} d="M270 114 h64 M270 138 h40 M270 162 h52 M270 200 h64" stroke="#77777f" />
-            <motion.path {...traza(1.5)} d="M370 173 h42 M402 163 l10 10 l-10 10" stroke="#a78bfa" />
-            <motion.path {...traza(1.7)} d="M432 92 h134 v166 h-134 z M466 92 v166" />
-            <motion.path {...traza(1.9)} d="M482 236 v-40 M504 236 v-76 M526 236 v-54 M548 236 v-104" stroke="#77777f" strokeWidth="8" />
-            <g fill="#f4f4f5" stroke="none" fontSize="18" fontWeight="600" textAnchor="middle">{c.dibujo.map((x, i) => <text key={i} x={[104, 302, 499][i]} y="312">{t(x)}</text>)}</g>
-          </svg>
-        )}
-        {paso === 2 && <Codigo />}
+        {paso === 1 && <Codigo />}
+        {paso === 2 && <motion.img src="/img/alitas-orden.webp" alt={t(c.pagina)} initial={{ y: "0%" }} animate={quieta ? undefined : { y: "-40%" }} transition={{ duration: 7, delay: 0.7, ease: "easeInOut" }} className="w-full bg-white" />}
         {paso === 3 && <motion.img src="/img/alitas-panel.webp" alt={t(c.panel)} initial={quieta ? false : { scale: 1.06 }} animate={{ scale: 1 }} transition={{ duration: 0.9, ease }} className="h-full w-full object-cover object-top" />}
       </motion.div>
     </AnimatePresence>
@@ -129,11 +121,12 @@ export default function ComoTrabajo() {
         <div className="sticky top-0 flex h-svh items-center overflow-hidden lg:pt-14">
           <div className="mx-auto flex w-full max-w-7xl flex-col px-5 md:px-10 lg:max-w-[1580px]">
             <div className="relative mx-auto w-full [container-type:inline-size] lg:aspect-[2/1] lg:max-w-[calc((100svh-90px)*2)]">
-              <div className="relative z-10 min-h-[205px] lg:absolute lg:left-0 lg:top-[2%] lg:min-h-0 lg:w-[45%]">
+              <div className="relative z-10 min-h-[205px] lg:absolute lg:left-0 lg:top-0 lg:min-h-0 lg:w-[45%]">
+                <p className="mb-3 text-[15px] text-tenue lg:text-[max(14px,1.25cqw)]">{t(TEXTOS.ia.caso.nombre)}</p>
                 <div className="flex w-32 gap-1.5" aria-hidden>{pasos.map((_, i) => <span key={i} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i <= paso ? "bg-ac" : "bg-borde"}`} />)}</div>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={paso} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.28, ease }}>
-                    <h3 style={{ whiteSpace: "nowrap" }} className="mt-4 font-display text-[min(2.6rem,9.6cqw)] font-extrabold leading-none tracking-[-0.045em] lg:text-[4.4cqw]">{t(p.t)}</h3>
+                    <h3 style={{ whiteSpace: "nowrap" }} className="mt-4 font-display text-[min(2.4rem,8.8cqw)] font-extrabold leading-none tracking-[-0.045em] lg:text-[4.1cqw]">{t(p.t)}</h3>
                     <p className="mt-4 text-[17px] leading-relaxed text-tenue lg:text-[max(15px,1.55cqw)] lg:leading-normal"><Mezcla texto={t(p.d)} /></p>
                   </motion.div>
                 </AnimatePresence>

@@ -1,6 +1,6 @@
-/* Stack: los anillos de la esfera se abren y cada uno es un nivel, de lo que más uso a lo que estudio. */
+/* Stack: un anillo por nivel, de lo que más uso a lo que estudio. Se dibujan uno por uno conforme bajas. */
 import { useEffect, useRef, useState, type JSX } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { PROYECTOS, STACK, TEXTOS, type Idioma, type Tecnologia } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 
@@ -39,11 +39,11 @@ const proyectosDe = (s: Tecnologia) => {
 /** En las órbitas va el nombre corto: sin lo que está entre paréntesis */
 const corto = (s: Tecnologia, idioma: Idioma) => nombre(s, idioma).replace(/ \(.*\)/, "");
 const nombre = (s: Tecnologia, idioma: Idioma) => (idioma === "en" && s.en) || s.n;
-/* Segundos que tarda una vuelta. El anillo elegido se va hasta afuera y crece; los demás esperan adentro */
-const ANILLOS = [{ vuelta: 170 }, { vuelta: 190 }, { vuelta: 260 }, { vuelta: 200 }];
-const ADENTRO = [0.58, 0.68, 0.78];
+/* Segundos que tarda una vuelta de cada anillo */
+const VUELTA = [170, 190, 260, 200];
+const TODOS = 4; // último paso: los cuatro anillos a la vez
 
-/** Escritorio: los anillos llegan cerrados como esfera y se abren en órbitas. En el centro se lee el detalle. */
+/** Escritorio: al bajar, cada nivel dibuja su anillo y salen solo sus íconos. Al final se ven todos juntos. */
 function Orbitas() {
   const t = useT();
   const { idioma, tema } = useEstado();
@@ -52,96 +52,103 @@ function Orbitas() {
   const escena = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
   const iconos = useRef(new Map<string, HTMLButtonElement>());
-  const [nivel, setNivel] = useState(0);
+  const [paso, setPaso] = useState(0);
   const [sel, setSel] = useState<Tecnologia | null>(null);
-  const vivo = useRef({ nivel: 0, pausa: false }); // lo que lee la animación sin volver a montarse
-  useEffect(() => { vivo.current = { nivel, pausa: !!sel }; }, [nivel, sel]);
-  const { scrollYProgress } = useScroll({ target: caja, offset: ["start 75%", "end end"] });
-  const centro = useTransform(() => (quieta ? 1 : Math.max(0, Math.min(1, scrollYProgress.get() * 5 - 2.6))));
+  const vivo = useRef({ paso: 0, pausa: false }); // lo que lee la animación sin volver a montarse
+  useEffect(() => { vivo.current = { paso, pausa: !!sel }; }, [paso, sel]);
+  const { scrollYProgress } = useScroll({ target: caja, offset: ["start start", "end end"] });
+  useMotionValueEvent(scrollYProgress, "change", (v) => setPaso(Math.min(TODOS, Math.max(0, Math.floor(v * (TODOS + 1))))));
+  const ir = (k: number) => {
+    const r = caja.current!.getBoundingClientRect();
+    scrollTo({ top: r.top + scrollY + ((r.height - innerHeight) * (k + 0.4)) / (TODOS + 1), behavior: quieta ? "auto" : "smooth" });
+  };
 
   useEffect(() => {
     const c = lienzo.current!, ctx = c.getContext("2d")!, zona = escena.current!;
     const filas = NIVEL.es.map((_, k) => STACK.filter((s) => s.nivel === k));
-    const giro = ANILLOS.map((_, k) => k * 0.7), enfoque = ANILLOS.map((_, k) => (k ? 0 : 1)), radios = [1, ...ADENTRO];
-    const raton = { x: 0, y: 0 }, meta = { x: 0, y: 0 };
-    let w = 0, h = 0, id = 0, visible = false, antes = 0, marcha = 1;
+    const giro = VUELTA.map((_, k) => k * 0.7), traza = [0, 0, 0, 0], radios = [1, 1, 1, 1], muestra = [0, 0, 0, 0];
+    let chico = 0, w = 0, h = 0, id = 0, visible = false, antes = 0, marcha = 1;
     const medir = () => { const d = Math.min(devicePixelRatio, 2); w = zona.clientWidth; h = zona.clientHeight; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
     const pintar = (ms: number) => {
       const dt = Math.min(0.05, (ms - antes) / 1000); antes = ms;
-      const v = vivo.current;
-      marcha += ((v.pausa ? 0 : 1) - marcha) * 0.1;
-      raton.x += (meta.x - raton.x) * 0.05; raton.y += (meta.y - raton.y) * 0.05;
-      const p = quieta ? 1 : Math.min(1, scrollYProgress.get() * 1.7), a = p * p * (3 - 2 * p);
-      const RX = Math.min(w * 0.44, 720), RY = Math.min(h * 0.325, RX * 0.5) * (1 + raton.y * 0.05), bola = h * 0.27;
-      const claro = tema === "claro";
+      const { paso: p, pausa } = vivo.current, fin = p === TODOS;
+      const hacia = (v: number, meta: number, vel: number) => (quieta ? meta : v + (meta - v) * (1 - Math.exp(-dt * vel)));
+      marcha = hacia(marcha, pausa ? 0 : 1, 7); chico = hacia(chico, fin ? 1 : 0, 4);
+      const RX = Math.min(w * 0.44, 720), RY = Math.min(h * 0.325, RX * 0.5), cx = w / 2, cy = h * 0.485, talla = Math.min(1, w / 1366, h / 768);
+      const css = getComputedStyle(c), ac = css.getPropertyValue("--ac"), claro = tema === "claro";
       ctx.clearRect(0, 0, w, h);
-      ANILLOS.forEach((an, k) => {
-        enfoque[k] += ((v.nivel === k ? 1 : 0) - enfoque[k]) * (quieta ? 1 : 0.1);
-        const meta2 = v.nivel === k ? 1 : ADENTRO[k > v.nivel ? k - 1 : k];
-        radios[k] += (meta2 - radios[k]) * (quieta ? 1 : 0.07);
-        if (!quieta) giro[k] += (dt * marcha * Math.PI * 2) / an.vuelta;
-        // Cerrados: cuatro cortes de una esfera. Abiertos: órbitas una dentro de otra
-        const f = 0.75 - k * 0.5, corte = bola * Math.sqrt(1 - f * f);
-        const rx = corte + (radios[k] * RX - corte) * a, ry = corte * 0.3 + (radios[k] * RY - corte * 0.3) * a;
-        const cx = w / 2, cy = h * 0.485 + f * bola * (1 - a), ladea = raton.x * 0.03 - 0.05 * (1 - a), cs = Math.cos(ladea), sn = Math.sin(ladea);
+      filas.forEach((fila, k) => {
+        const activo = p === k, ya = k <= p;
+        // El anillo se dibuja solo, en poco más de un segundo; al regresar se borra
+        traza[k] = quieta ? (ya ? 1 : 0) : Math.max(0, Math.min(1, traza[k] + (ya ? dt / 1.5 : -dt / 0.5)));
+        muestra[k] = hacia(muestra[k], activo || fin ? 1 : 0, 6);
+        // El que se lee va afuera; los anteriores se guardan adentro, solo como línea. Al final se reparten
+        radios[k] = hacia(radios[k], fin ? 0.46 + k * 0.18 : ya ? 1 - (p - k) * 0.1 : 1, 4);
+        if (!quieta) giro[k] += (dt * marcha * Math.PI * 2) / VUELTA[k];
+        if (!traza[k]) { fila.forEach((s) => { const el = iconos.current.get(s.id); if (el) { el.style.opacity = "0"; el.style.pointerEvents = "none"; } }); return; }
+        const q = 1 - Math.pow(1 - traza[k], 2.2), rx = radios[k] * RX, ry = radios[k] * RY, ini = -Math.PI * 0.75, punta = ini + q * Math.PI * 2;
         const metal = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-        [[0, 0.25], [0.3, 0.9], [0.5, 0.35], [0.75, 1], [1, 0.3]].forEach(([q, b]) => { const n = claro ? 40 + (1 - b) * 130 : 60 + b * 175; metal.addColorStop(q, `rgb(${n},${n},${n + 4})`); });
-        ctx.strokeStyle = metal; ctx.lineWidth = 1 + enfoque[k] * 1.4 + (1 - a) * 2.4; ctx.globalAlpha = 0.28 + enfoque[k] * 0.62 + (1 - a) * 0.5 * (1 - enfoque[k]);
-        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, ladea, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
-        const lugar = (an2: number) => { const x = Math.cos(an2) * rx, y = Math.sin(an2) * ry; return [cx + x * cs - y * sn, cy + x * sn + y * cs]; };
-        // Se reparten por distancia y no por ángulo, para que no se amontonen en las orillas
-        filas[k].forEach((s, i) => {
+        [[0, 0.25], [0.3, 0.9], [0.5, 0.35], [0.75, 1], [1, 0.3]].forEach(([d, b]) => { const n = claro ? 40 + (1 - b) * 130 : 60 + b * 175; metal.addColorStop(d, `rgb(${n},${n},${n + 4})`); });
+        ctx.strokeStyle = metal; ctx.lineWidth = 1.2 + muestra[k] * (fin ? 0.4 : 1.4); ctx.globalAlpha = 0.16 + muestra[k] * (fin ? 0.34 : 0.76);
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, ini, punta); ctx.stroke();
+        fila.forEach((s, i) => {
           const el = iconos.current.get(s.id); if (!el) return;
-          const an2 = giro[k] + (i / filas[k].length) * Math.PI * 2, z = Math.sin(an2);
-          const corr = an2 + 0.24 * Math.sin(2 * an2) * a, [x, y] = lugar(corr);
-          const nace = Math.max(0, Math.min(1, (a - 0.35) * 2.2 - (i / filas[k].length) * 0.35));
-          el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-30px) scale(${((0.5 + enfoque[k] * 0.42 + z * 0.1) * (0.5 + nace * 0.5)).toFixed(3)})`;
-          el.style.opacity = String(nace * (0.5 + enfoque[k] * 0.5) * (0.86 + z * 0.14));
+          const a = giro[k] + (i / fila.length) * Math.PI * 2, corr = a + 0.24 * Math.sin(2 * a), z = Math.sin(corr);
+          // Cada ícono nace cuando la punta del trazo pasa por su lugar
+          const falta = ((((corr - ini) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
+          const nace = traza[k] >= 1 ? 1 : Math.max(0, Math.min(1, (q - falta) * 9)), ve = nace * muestra[k];
+          el.style.transform = `translate(${(cx + Math.cos(corr) * rx).toFixed(1)}px,${(cy + Math.sin(corr) * ry).toFixed(1)}px) translate(-50%,-32px) scale(${(talla * (0.96 + z * 0.1 - chico * 0.25) * (0.4 + ve * 0.6)).toFixed(3)})`;
+          el.style.opacity = (ve * (0.88 + z * 0.12)).toFixed(3);
           el.style.zIndex = String(z > 0 ? 20 + k : 5);
-          el.style.pointerEvents = nace > 0.6 ? "auto" : "none";
+          el.style.pointerEvents = ve > 0.6 ? "auto" : "none";
         });
-        if (enfoque[k] > 0.02) { // el punto morado va en el anillo elegido
-          const [x, y] = lugar(-giro[k] * 3 + 2.4);
-          ctx.globalAlpha = enfoque[k]; ctx.fillStyle = getComputedStyle(c).getPropertyValue("--ac"); ctx.beginPath(); ctx.arc(x, y, 6 + (1 - a) * 5, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+        if (activo) { // el punto morado dibuja el anillo y luego lo recorre
+          const v = traza[k] < 1 ? punta : ini - giro[k] * 3 + k * 2.1;
+          ctx.globalAlpha = 1; ctx.fillStyle = ac; ctx.beginPath(); ctx.arc(cx + Math.cos(v) * rx, cy + Math.sin(v) * ry, 7, 0, 7); ctx.fill();
+          if (traza[k] >= 1 && !quieta) giro[k] = giro[k] % (Math.PI * 200);
         }
+        ctx.globalAlpha = 1;
       });
     };
     const ciclo = (ms: number) => { pintar(ms); id = visible ? requestAnimationFrame(ciclo) : 0; };
-    const mira = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !id) { antes = performance.now(); id = requestAnimationFrame(ciclo); } });
+    const mira = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !id) { antes = performance.now(); id = requestAnimationFrame(ciclo); } }, { threshold: 0.35 });
     const tam = new ResizeObserver(medir);
-    const mover = (e: PointerEvent) => { if (!quieta && e.pointerType === "mouse") { meta.x = (e.clientX / innerWidth) * 2 - 1; meta.y = (e.clientY / innerHeight) * 2 - 1; } };
-    medir(); mira.observe(zona); tam.observe(zona); addEventListener("pointermove", mover, { passive: true });
-    return () => { visible = false; cancelAnimationFrame(id); mira.disconnect(); tam.disconnect(); removeEventListener("pointermove", mover); };
-  }, [quieta, tema, scrollYProgress]);
+    medir(); mira.observe(zona); tam.observe(zona);
+    return () => { visible = false; cancelAnimationFrame(id); mira.disconnect(); tam.disconnect(); };
+  }, [quieta, tema]);
 
-  // Solo los proyectos que la descripción no menciona ya
-  const usados = sel ? proyectosDe(sel).filter((p) => !t(sel.uso).includes(p.nombre)) : [];
+  const usados = sel ? proyectosDe(sel).filter((p) => !t(sel.uso).includes(p.nombre)) : []; // los que la descripción no menciona ya
+  const fin = paso === TODOS, titulos = [...NIVEL[idioma], t(TEXTOS.stack.todos)];
   return (
-    <div ref={caja} className={`relative hidden lg:block ${quieta ? "h-svh" : "h-[190svh]"}`}>
+    <div ref={caja} className="relative hidden h-[480svh] lg:block">
       <div ref={escena} className="sticky top-0 h-svh overflow-hidden">
         <canvas ref={lienzo} aria-hidden className="absolute inset-0 h-full w-full" />
-        <motion.div style={{ opacity: centro }} aria-live="polite" className="pointer-events-none absolute left-1/2 top-[48.5%] z-10 w-[min(36vw,580px)] -translate-x-1/2 -translate-y-1/2 text-center">
-          <p className="font-display text-[clamp(2rem,3.5vw,3.5rem)] font-extrabold leading-[1.05] tracking-[-0.035em]">{sel ? nombre(sel, idioma) : NIVEL[idioma][nivel]}</p>
-          <p className="mt-3 text-[clamp(1rem,1.4vw,1.25rem)] leading-snug text-suave">{sel ? t(sel.uso) : t(TEXTOS.stack.sub)}</p>
-          {usados.length > 0 && <p className="mt-2 text-lg font-semibold text-tx">{usados.map((p) => p.nombre).join(", ")}</p>}
-        </motion.div>
+        <div aria-live="polite" className={`pointer-events-none absolute left-1/2 top-[48.5%] z-10 -translate-x-1/2 -translate-y-1/2 text-center transition-[width] duration-500 ${fin ? "w-[min(26vw,390px)]" : "w-[min(42vw,640px)]"}`}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={sel ? sel.id : paso} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+              <p className={`font-display font-extrabold leading-[1.03] tracking-[-0.04em] ${fin ? "text-[clamp(1.6rem,2.4vw,2.5rem)]" : "text-[clamp(2.4rem,4.4vw,4.6rem)]"}`}>{sel ? nombre(sel, idioma) : titulos[paso]}</p>
+              <p className={`mt-3 leading-snug text-suave ${fin ? "text-[clamp(.95rem,1.15vw,1.1rem)]" : "text-[clamp(1.05rem,1.5vw,1.4rem)]"}`}>{sel ? t(sel.uso) : t(TEXTOS.stack.niveles[paso])}</p>
+              {usados.length > 0 && !fin && <p className="mt-2 text-lg font-semibold text-tx">{usados.map((p) => p.nombre).join(", ")}</p>}
+            </motion.div>
+          </AnimatePresence>
+        </div>
         {STACK.map((s) => {
           const on = sel?.id === s.id;
           return (
-            <button key={s.id} ref={(el) => { if (el) iconos.current.set(s.id, el); else iconos.current.delete(s.id); }} style={{ opacity: 0 }}
-              onClick={() => setNivel(s.nivel)} onPointerEnter={() => setSel(s)} onPointerLeave={() => setSel(null)} onFocus={() => { setNivel(s.nivel); setSel(s); }} onBlur={() => setSel(null)}
-              aria-label={`${nombre(s, idioma)}. ${t(s.uso)}`} className="absolute left-0 top-0 flex w-[150px] flex-col items-center gap-2 outline-none will-change-transform">
+            <button key={s.id} ref={(el) => { if (el) iconos.current.set(s.id, el); else iconos.current.delete(s.id); }} style={{ opacity: 0, pointerEvents: "none" }} tabIndex={fin || s.nivel === paso ? 0 : -1}
+              onPointerEnter={() => setSel(s)} onPointerLeave={() => setSel(null)} onFocus={() => setSel(s)} onBlur={() => setSel(null)}
+              aria-label={`${nombre(s, idioma)}. ${t(s.uso)}`} className={`absolute left-0 top-0 flex flex-col items-center gap-2 outline-none will-change-transform ${fin ? "w-[76px]" : "w-[150px]"}`}>
               <span className={`rounded-[15px] transition duration-300 ${on ? "scale-110" : "grayscale"}`}><Icono s={s} size={64} /></span>
-              <span className={`whitespace-nowrap text-[18px] font-medium leading-tight transition duration-300 ${s.nivel === nivel ? "opacity-100" : "opacity-0"} ${on ? "text-ac" : "text-tx"}`}>{corto(s, idioma)}</span>
+              <span className={`whitespace-nowrap text-[18px] font-medium leading-tight transition duration-300 ${fin ? "opacity-0" : ""} ${on ? "text-ac" : "text-tx"}`}>{corto(s, idioma)}</span>
             </button>
           );
         })}
-        <div className="pointer-events-none absolute inset-x-0 inset-y-0 z-30 mx-auto flex max-w-7xl flex-col justify-between px-10 pb-[3svh] pt-[max(9svh,84px)]">
-          <h2 className="font-display text-7xl font-extrabold tracking-[-0.045em]">{t(TEXTOS.stack.titulo)}</h2>
+        <div className="pointer-events-none absolute inset-0 z-30 mx-auto flex max-w-7xl flex-col justify-between px-10 pb-[3svh] pt-[max(9svh,84px)]">
+          <h2 className="font-display text-[min(4.5rem,5.2vw)] font-extrabold tracking-[-0.045em]">{t(TEXTOS.stack.titulo)}</h2>
           <div className="pointer-events-auto flex gap-x-10 self-center">
-            {NIVEL[idioma].map((n, k) => (
-              <button key={n} onClick={() => setNivel(k)} aria-pressed={k === nivel} className={`flex items-center gap-2.5 py-2 text-lg outline-none transition-colors focus-visible:text-ac ${k === nivel ? "font-semibold text-tx" : "text-tenue hover:text-suave"}`}>
-                <span aria-hidden className={`h-2 w-2 rounded-full transition ${k === nivel ? "bg-ac" : "scale-50 bg-tenue"}`} />{n}
+            {titulos.map((n, k) => (
+              <button key={n} onClick={() => ir(k)} aria-pressed={k === paso} className={`flex items-center gap-2.5 py-2 text-lg outline-none transition-colors focus-visible:text-ac ${k === paso ? "font-semibold text-tx" : "text-tenue hover:text-suave"}`}>
+                <span aria-hidden className={`h-2 w-2 rounded-full transition ${k === paso ? "bg-ac" : "scale-50 bg-tenue"}`} />{n}
               </button>
             ))}
           </div>
@@ -189,8 +196,8 @@ function Listado() {
 export default function Stack() {
   return (
     <section className="relative">
-      {/* El menú llega aquí: con los anillos ya abiertos */}
-      <div id="stack" aria-hidden className="absolute top-0 lg:top-[62svh] lg:motion-reduce:top-0" />
+      {/* El menú llega aquí, con el primer anillo dibujándose */}
+      <div id="stack" aria-hidden className="absolute top-0 lg:top-[110px]" />
       <Orbitas /><Listado />
     </section>
   );

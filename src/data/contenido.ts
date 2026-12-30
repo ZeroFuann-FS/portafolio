@@ -131,26 +131,36 @@ export const TEXTOS = {
   },
   stack: {
     titulo: { es: "Stack", en: "Stack" },
-    sub: { es: "Pasa el mouse por cada una para ver dónde la usé.", en: "Hover over each one to see where I used it." },
+    todos: { es: "Todo junto", en: "All together" },
+    niveles: [
+      { es: "Con esto hago casi todos mis proyectos.", en: "I build almost every project with these." },
+      { es: "Lo uso seguido, según lo que pida el proyecto.", en: "I use these often, depending on the project." },
+      { es: "Ya trabajé con esto y lo puedo retomar.", en: "I've worked with these and can pick them back up." },
+      { es: "Lo estoy aprendiendo con proyectos propios.", en: "I'm learning these through my own projects." },
+      { es: "Pasa el mouse por cada una para ver dónde la usé.", en: "Hover over each one to see where I used it." },
+    ],
     subCelular: { es: "Toca cada una para ver dónde la usé.", en: "Tap each one to see where I used it." },
   },
   ia: {
     titulo: { es: "Cómo trabajo", en: "How I work" },
     sub: { es: "Uso *herramientas de IA* todos los días para avanzar más rápido. Las decisiones y la revisión *las hago yo*.", en: "I use *AI tools* every day to move faster. The decisions and the review *are mine*." },
     pasos: [
-      { t: { es: "Entiendo", en: "I understand" }, d: { es: "Alitas Lita vendía por mensaje y la dueña contestaba lo mismo en cada pedido. *Primero platico con quien tiene el problema*, luego pienso en el código.", en: "Alitas Lita sold over chat and the owner answered the same questions on every order. *First I talk to whoever has the problem*, then I think about code." } },
-      { t: { es: "Diseño", en: "I design" }, d: { es: "El cliente arma su pedido, *llega ya escrito por WhatsApp* y la dueña ve todo en su panel. Qué se construye y qué no, lo decido yo.", en: "Customers build their order, *it arrives already written on WhatsApp* and the owner sees everything in her dashboard. What gets built is my call." } },
-      { t: { es: "Construyo con IA", en: "I build with AI" }, d: { es: "Le doy a la IA un pedido concreto, con el contexto del proyecto, y avanzo *en cambios chicos* que puedo revisar uno por uno.", en: "I give the AI a concrete request with the project's context and move *in small changes* I can review one by one." } },
-      { t: { es: "Reviso y entrego", en: "I review and ship" }, d: { es: "Pruebo todo antes de publicarlo y entrego con manuales. *Hoy el negocio ya lo usa* y la dueña cambia su menú sola.", en: "I test everything before shipping and hand it over with guides. *The business uses it today* and the owner updates her own menu." } },
+      { t: { es: "El problema", en: "The problem" }, d: { es: "La dueña contestaba *las mismas preguntas en cada pedido*, uno por uno, y anotaba las ventas aparte.", en: "The owner answered *the same questions on every order*, one by one, and kept sales somewhere else." } },
+      { t: { es: "Lo programo con IA", en: "I build it with AI" }, d: { es: "Decido qué se construye y avanzo con herramientas de IA, en partes chicas. *Reviso cada cambio antes de publicarlo.*", en: "I decide what gets built and move with AI tools, in small parts. *I review every change before shipping it.*" } },
+      { t: { es: "El cliente pide solo", en: "Easy ordering" }, d: { es: "Elige sus sabores, ve el total y *su pedido llega ya escrito por WhatsApp*.", en: "They pick their flavors, see the total and *the order arrives already written on WhatsApp*." } },
+      { t: { es: "Ella ve todo", en: "She sees it all" }, d: { es: "Pedidos, menú y ventas en un solo lugar. *Hoy el negocio ya lo usa* y ella cambia su menú sola.", en: "Orders, menu and sales in one place. *The business uses it today* and she updates her own menu." } },
     ],
-    // Caso real: Alitas Lita (repo alitas-lita-interfaz). El código es una versión corta de lo que hace el ticket
+    // Caso real: Alitas Lita (repo alitas-lita-interfaz). Los mensajes son ejemplos y el código, una versión corta de lo que hace el ticket
     caso: {
+      nombre: { es: "Un caso real, Alitas Lita", en: "A real case, Alitas Lita" },
+      bandeja: { es: "Mensajes", en: "Messages" },
       mensajes: [
-        { es: "¿Qué sabores tienes?", en: "What flavors do you have?" },
+        { es: "Hola, ¿qué sabores tienes?", en: "Hi, what flavors do you have?" },
         { es: "¿Cuánto cuestan las de 10?", en: "How much for 10 pieces?" },
+        { es: "¿Qué sabores hay hoy?", en: "Which flavors do you have today?" },
         { es: "¿Hacen envíos?", en: "Do you deliver?" },
+        { es: "Buenas, ¿cuánto las alitas?", en: "Hey, how much are the wings?" },
       ],
-      dibujo: [{ es: "Pedido", en: "Order" }, { es: "Ticket", en: "Ticket" }, { es: "Panel", en: "Dashboard" }],
       codigo: `// La promo se cobra sola, sin códigos
 const promo = promoActiva(producto, hoy);
 const { precio } = promo ?? producto;
@@ -161,6 +171,7 @@ if (ticket.completo) {
   await guardarPedido(ticket);
   enviarPorWhatsApp(ticket);
 }`,
+      pagina: { es: "Página de pedidos de Alitas Lita", en: "Alitas Lita ordering page" },
       panel: { es: "Panel de Alitas Lita", en: "Alitas Lita dashboard" },
     },
   },
