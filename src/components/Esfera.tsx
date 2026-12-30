@@ -1,5 +1,5 @@
 /* Anillos en 3D (la esfera de Alix). Se dibujan en dos mitades: la de atrás en un lienzo debajo
-   del contenido y la de enfrente encima, así el nombre, la foto o el año quedan atravesándolos. */
+   del contenido y la de enfrente encima, así el nombre o el año quedan atravesándolos. */
 import { useEffect, useRef } from "react";
 import type { MotionValue } from "motion/react";
 import {
@@ -11,7 +11,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 const FOV = 28, DIST = 7;
 const ALTO_VISTA = 2 * DIST * Math.tan((FOV * Math.PI) / 360); // unidades que caben a lo alto
 
-type Modo = "portada" | "retrato" | "camino";
+type Modo = "portada" | "camino";
 interface Pose { x?: number; y: number; rx: number; rz: number; s: number }
 interface Forma {
   anillos: number;
@@ -40,18 +40,6 @@ const FORMAS: Record<Modo, Forma> = {
       s: 1 + Math.sin(t * 1.5 - Math.abs(f) * 1.6) * 0.03 + a * 0.5,
     }),
     orbita: (a) => [1.2 + a * 0.6, 0.32],
-  },
-  // Tres órbitas alrededor de la foto, abajo de la cara para no taparla
-  retrato: {
-    anillos: 3,
-    radio: () => 1,
-    px: (w) => w * 0.74,
-    grupo: (a, m) => ({ rx: 0.3 + m.y * 0.12, rz: -0.16 - m.x * 0.14 + (1 - a) * 0.5, s: 0.55 + a * 0.45 }),
-    pose: (i, f, a, t) => ({
-      y: f * 0.09 * (3 - a * 2), rx: Math.sin(t * 0.6 + i) * 0.045, rz: Math.cos(t * 0.5 + i * 1.3) * 0.045,
-      s: 1 + i * 0.12 + Math.sin(t * 1.2 - i * 0.7) * 0.012,
-    }),
-    orbita: () => [1.24, 0.05],
   },
   // Un anillo por etapa, uno debajo de otro: suben conforme bajas y el que toca rodea al año
   camino: {

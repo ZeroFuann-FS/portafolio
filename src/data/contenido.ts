@@ -95,13 +95,13 @@ export const TEXTOS = {
         { es: "Bases con *Java, PHP y SQL*", en: "Foundations in *Java, PHP and SQL*" },
         { es: "*Nexus-TIC*, un orientador para elegir empresa de residencias", en: "*Nexus-TIC*, an advisor to pick a residency company" },
       ] },
-    { fecha: "2024", tag: { es: "Clientes", en: "Clients" }, titulo: { es: "Mi primer cliente", en: "My first client" }, img: "/img/manbal-laptop.webp",
+    { fecha: "2024", tag: { es: "Clientes", en: "Clients" }, titulo: { es: "Mi primer cliente", en: "My first client" },
       t: { es: "Grupo MANBAL, un despacho de topografía, me busca para hacer su sitio. Lo entrego en 2025 y después llegan FANA, Minea, Lupac y Alitas Lita.", en: "Grupo MANBAL, a surveying firm, hires me to build its site. I deliver it in 2025, and then come FANA, Minea, Lupac and Alitas Lita." },
       puntos: [
         { es: "Un *cotizador en línea* para medir terrenos", en: "An *online quote tool* for land surveys" },
         { es: "Trato directo, de la *primera reunión a publicarlo*", en: "Direct contact, from the *first meeting to launch*" },
       ] },
-    { fecha: "2025", tag: { es: "IA y negocio", en: "AI and business" }, titulo: { es: "SystCo IA y Pega", en: "SystCo AI and Pega" }, img: "/img/systco-laptop-oscuro.webp",
+    { fecha: "2025", tag: { es: "IA y negocio", en: "AI and business" }, titulo: { es: "SystCo IA y Pega", en: "SystCo AI and Pega" },
       t: { es: "Empiezo mi tesis en equipo de dos: un estacionamiento de Misantla que llevaba todo en una libreta. También me certifico como Pega Business Architect.", en: "I start my thesis in a team of two: a parking lot in Misantla that kept everything in a notebook. I also become a Certified Pega Business Architect." },
       puntos: [
         { es: "Entrada en *57 segundos*, contra 5 a 10 minutos en papel", en: "Check-in in *57 seconds*, versus 5 to 10 minutes on paper" },
@@ -114,13 +114,13 @@ export const TEXTOS = {
         { es: "Armé *prototipos en ciclos cortos* para validar con el equipo", en: "Built *prototypes in short cycles* to validate with the team" },
         { es: "*Revisé y probé* el código hecho con IA antes de entregarlo", en: "*Reviewed and tested* AI-generated code before shipping it" },
       ] },
-    { fecha: "2026", tag: { es: "Producto propio", en: "Own product" }, titulo: { es: "Lanzo Brío", en: "I launch Brío" }, img: "/img/brio-laptop-oscuro.webp",
+    { fecha: "2026", tag: { es: "Producto propio", en: "Own product" }, titulo: { es: "Lanzo Brío", en: "I launch Brío" },
       t: { es: "Una app gratis de comida, gym y hábitos que funciona sin internet. La hice para mí, y ahora otras personas la usan y me dicen qué mejorar.", en: "A free food, gym and habits app that works offline. I built it for myself, and now other people use it and tell me what to improve." },
       puntos: [
         { es: "Más de *120 recetas* con calorías y costo", en: "More than *120 recipes* with calories and cost" },
         { es: "Lo que reportan los usuarios se vuelve *mejora*", en: "What users report becomes an *improvement*" },
       ] },
-  ] as { fecha: string; tag: T; titulo: T; t: T; puntos: T[]; img?: string }[],
+  ] as { fecha: string; tag: T; titulo: T; t: T; puntos: T[] }[],
   proyectos: {
     titulo: { es: "Proyectos destacados", en: "Featured projects" },
     sub: { es: "Casos reales, con el problema que había, lo que construí y con qué.", en: "Real cases, with the problem, what I built and how." },

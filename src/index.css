@@ -44,6 +44,14 @@ p { text-wrap: pretty; }
 /* Números que no "bailan" al cambiar (contadores, fechas, caracteres) */
 .num { font-variant-numeric: tabular-nums; }
 
+/* Foto de Sobre mí: se funde hacia el texto y arriba y abajo con el fondo */
+.foto-fundida { mask-image: linear-gradient(transparent, #000 14%, #000 62%, transparent); }
+@media (width >= 64rem) {
+  .foto-fundida { mask-image: linear-gradient(90deg, #000 48%, transparent 98%), linear-gradient(transparent, #000 16%, #000 80%, transparent); mask-composite: intersect; }
+}
+/* En modo claro el fundido se ve lechoso: orilla limpia */
+[data-tema="claro"] .foto-fundida { mask-image: none; }
+
 /* Esqueleto mientras carga */
 @keyframes brillo-carga { to { background-position: -200% 0; } }
 .esqueleto {
