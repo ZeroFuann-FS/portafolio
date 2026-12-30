@@ -17,7 +17,7 @@ export function Marca({ size = 28 }: { size?: number }) {
 
 export function Logo() {
   return (
-    <a href="/" className="group inline-flex items-center gap-2.5 font-display text-[15px] font-bold tracking-[-0.02em] text-tx" aria-label="ZeroFuann, inicio"
+    <a href="/" className="group inline-flex items-center gap-2.5 font-logo text-[15px] font-bold tracking-[-0.02em] text-tx" aria-label="ZeroFuann, inicio"
       onClick={(e) => {
         // En el inicio, el logo sube al principio sin recargar
         if (location.pathname === "/") { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); }

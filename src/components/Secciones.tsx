@@ -165,7 +165,7 @@ function FraseViva({ texto }: { texto: string }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "start 35%"] });
   const palabras = `“${texto}”`.split(" ");
   return (
-    <p ref={ref} className="font-serif text-3xl italic leading-snug md:text-4xl">
+    <p ref={ref} className="text-3xl font-semibold tracking-[-0.02em] leading-snug md:text-4xl">
       {palabras.map((w, i) => <Palabra key={i} w={w} p={scrollYProgress} desde={i / palabras.length} hasta={(i + 1) / palabras.length} />)}
     </p>
   );

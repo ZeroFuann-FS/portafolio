@@ -25,7 +25,7 @@ export const TEXTOS = {
     contacto: { es: "Contacto", en: "Contact" },
   },
   hero: {
-    estado: { es: "Desarrollador full stack · abierto a oportunidades", en: "Full stack developer · open to opportunities" },
+    estado: { es: "Desarrollador full stack, abierto a oportunidades", en: "Full stack developer, open to opportunities" },
     linea1: { es: "Escucho el problema,", en: "I listen to the problem," },
     linea2: { es: "lo construyo con IA", en: "build it with AI" },
     linea3: { es: "y lo llevo a producción.", en: "and ship it to production." },

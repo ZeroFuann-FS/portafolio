@@ -1,28 +1,28 @@
 @import "tailwindcss";
 /* Fuentes alojadas en el sitio (sin Google Fonts: más rápido y sin rastreo de terceros) */
 @import "@fontsource-variable/unbounded";
-@import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource-variable/fraunces/opsz-italic.css";
+@import "@fontsource-variable/archivo/wdth.css";
 
-/* ---------- Tokens: oscuro (violeta nocturno) y claro (papel) ---------- */
+/* ---------- Tokens: negro y grises; el morado solo en detalles ---------- */
 :root, [data-tema="oscuro"] {
-  --bg: #0b0a10; --bg2: #110f18; --tarjeta: #13111b; --linea: #1d1a28; --borde: #2c2838;
-  --tx: #f1eff8; --suave: #b1acc4; --tenue: #8d88a3;
-  --ac: #a78bfa; --ac-fuerte: #8b5cf6; --ac-tx: #ffffff; --chip: #16122a; --brillo: rgba(139, 92, 246, 0.22);
+  --bg: #0a0a0b; --bg2: #0f0f11; --tarjeta: #131315; --linea: #1d1d20; --borde: #2b2b2e;
+  --tx: #f4f4f5; --suave: #b4b4ba; --tenue: #8e8e93;
+  --ac: #a78bfa; --ac-fuerte: #8b5cf6; --ac-tx: #ffffff; --chip: #18181b; --brillo: rgba(255, 255, 255, 0.06);
   color-scheme: dark;
 }
 [data-tema="claro"] {
-  --bg: #f5f2ec; --bg2: #efeae1; --tarjeta: #fbf9f5; --linea: #e4ded3; --borde: #d6cfc2;
-  --tx: #16131c; --suave: #4a4354; --tenue: #665e72;
-  --ac: #6d28d9; --ac-fuerte: #6d28d9; --ac-tx: #ffffff; --chip: #ece6f8; --brillo: rgba(109, 40, 217, 0.12);
+  --bg: #f4f4f5; --bg2: #ebebed; --tarjeta: #fbfbfc; --linea: #e1e1e4; --borde: #cfcfd4;
+  --tx: #0a0a0b; --suave: #45454b; --tenue: #63636b;
+  --ac: #6d28d9; --ac-fuerte: #6d28d9; --ac-tx: #ffffff; --chip: #e6e6e9; --brillo: rgba(0, 0, 0, 0.05);
   color-scheme: light;
 }
 
 @theme {
-  --font-display: "Unbounded Variable", system-ui, sans-serif;
-  --font-serif: "Fraunces Variable", Georgia, serif;
-  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-logo: "Unbounded Variable", system-ui, sans-serif; /* solo el logo y el nombre */
+  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --font-display--font-variation-settings: "wdth" 118;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   /* Un solo radio para tarjetas; lo de adentro usa radio exterior − relleno */
   --radius-card: 20px;
@@ -38,7 +38,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
 /* Etiqueta pequeña de sección: texto normal, sin mayúsculas forzadas ni fuente de código */
-.lab { font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--ac); }
+.lab { font-size: 13px; font-weight: 600; letter-spacing: .01em; color: var(--tenue); }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 /* Números que no "bailan" al cambiar (contadores, fechas, caracteres) */

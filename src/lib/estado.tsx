@@ -17,7 +17,7 @@ export function Proveedor({ children }: { children: ReactNode }) {
   // círculo del cambio de tema mostraba las letras con el color viejo y luego “regresaban” al nuevo)
   useLayoutEffect(() => {
     document.documentElement.dataset.tema = tema;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "oscuro" ? "#0b0a10" : "#f5f2ec");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "oscuro" ? "#0a0a0b" : "#f4f4f5");
   }, [tema]);
 
   const setIdioma = (i: Idioma) => { setI(i); guardar("zf:idioma", i); };

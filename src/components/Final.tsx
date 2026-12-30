@@ -335,7 +335,7 @@ export function LibroVisitas() {
           {lista === null && <div className="space-y-3 border-t border-borde pt-8" aria-hidden><div className="esqueleto h-6 w-full rounded" /><div className="esqueleto h-6 w-3/4 rounded" /></div>}
           {lista?.length === 0 && (
             <div className="border-t border-borde pt-8">
-              <p className="font-serif text-3xl italic leading-snug text-tenue md:text-4xl">{t(TEXTOS.visitas.vacio)}</p>
+              <p className="text-3xl font-semibold tracking-[-0.02em] leading-snug text-tenue md:text-4xl">{t(TEXTOS.visitas.vacio)}</p>
             </div>
           )}
           {/* Reseñas como citas, una debajo de otra, sin tarjetas */}
@@ -345,7 +345,7 @@ export function LibroVisitas() {
                 <Revelar key={c.id} delay={(i % 4) * 0.06}>
                   <figure className="border-b border-dashed border-borde py-8">
                     {c.estrellas ? <Estrellas valor={c.estrellas} tam={14} /> : null}
-                    <blockquote className="mt-3 font-serif text-2xl italic leading-snug">“{c.mensaje}”</blockquote>
+                    <blockquote className="mt-3 text-xl font-medium leading-snug">“{c.mensaje}”</blockquote>
                     <figcaption className="mt-4 flex flex-wrap gap-x-4 text-sm">
                       <span className="font-medium text-tx">{c.nombre}</span>
                       {c.rol && <span className="text-tenue">{c.rol}</span>}

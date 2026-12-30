@@ -104,7 +104,7 @@ function Panel({ session }: { session: Session }) {
         </div>
       </header>
 
-      <h1 className="mt-10 font-display text-4xl font-bold tracking-[-0.03em]">Hola, Jose Juan<span className="font-serif font-normal italic text-ac">.</span></h1>
+      <h1 className="mt-10 font-display text-4xl font-bold tracking-[-0.03em]">Hola, Jose Juan<span className="font-normal text-ac">.</span></h1>
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           ["Mensajes sin atender", sinAtender, sinAtender > 0],
@@ -113,7 +113,7 @@ function Panel({ session }: { session: Session }) {
           ["Promedio", aprobadas.length ? promedio.toFixed(1) + " ★" : "—", false],
         ].map(([l, v, alerta]) => (
           <div key={l as string} className={`rounded-2xl border p-4 ${alerta ? "border-ac bg-chip" : "border-borde bg-tarjeta"}`}>
-            <p className="font-serif text-4xl">{v as string}</p>
+            <p className="font-display text-4xl font-bold">{v as string}</p>
             <p className="mt-1 text-xs text-suave">{l as string}</p>
           </div>
         ))}
@@ -150,7 +150,7 @@ function Panel({ session }: { session: Session }) {
                     {m.tipo && <span className="rounded-full border border-borde px-2.5 py-0.5 font-mono text-[11px] text-suave">{m.tipo}</span>}
                     <span className="ml-auto font-mono text-xs text-tenue">{fecha(m.creado)}</span>
                   </div>
-                  <p className="mt-3 font-display text-xl font-bold">{m.nombre}{m.empresa && <span className="font-serif font-normal italic text-suave"> · {m.empresa}</span>}</p>
+                  <p className="mt-3 font-display text-xl font-bold">{m.nombre}{m.empresa && <span className="font-normal text-suave"> · {m.empresa}</span>}</p>
                   <p className="font-mono text-sm text-suave">{m.contacto}</p>
                   <p className="mt-4 whitespace-pre-wrap leading-relaxed">{m.mensaje}</p>
                   <div className="mt-5 flex flex-wrap gap-2">
@@ -182,7 +182,7 @@ function Panel({ session }: { session: Session }) {
                     {r.estrellas ? <Estrellas n={r.estrellas} /> : <span />}
                     <span className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] ${r.aprobado ? "bg-chip text-ac" : "border border-ac/50 text-ac"}`}>{r.aprobado ? "Publicada" : "Por aprobar"}</span>
                   </div>
-                  <p className="mt-3 flex-1 font-serif text-lg italic leading-snug">“{r.mensaje}”</p>
+                  <p className="mt-3 flex-1 text-lg font-medium leading-snug">“{r.mensaje}”</p>
                   <p className="mt-3 text-sm font-medium">{r.nombre}<span className="font-mono text-xs text-tenue">{r.rol ? ` · ${r.rol}` : ""} · {fecha(r.creado)}</span></p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button disabled={ocupado === r.id} className={r.aprobado ? btn : "rounded-lg bg-ac-fuerte px-3 py-1.5 font-mono text-xs font-semibold text-white"} onClick={() => cambiar("portafolio_comentarios", r.id, { aprobado: !r.aprobado })}>{r.aprobado ? "Ocultar" : "✓ Aprobar"}</button>
