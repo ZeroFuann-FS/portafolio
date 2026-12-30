@@ -1,7 +1,8 @@
 /* Proyectos: cada uno es una pantalla completa que se queda fija mientras la siguiente se le encima. */
 import { useEffect, useRef, useState, type PointerEvent as Puntero, type RefObject } from "react";
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { OTROS, PROYECTOS, TEXTOS, type Proyecto } from "../data/contenido";
+import { irA } from "../lib/desplazar";
 import { useEstado, useT } from "../lib/estado";
 import { Mezcla, Revelar } from "./efectos";
 import { IcoExterno } from "./iconos";
@@ -114,8 +115,8 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
   return (
     <article ref={ref} onPointerMove={mover} style={{ top }} className="sticky">
       <motion.div style={quieta ? undefined : { scale }} className="relative min-h-svh origin-top overflow-hidden rounded-t-[28px] border-t border-borde bg-bg2 lg:rounded-t-[44px]">
-        <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-5 pb-12 pt-10 md:px-10 lg:pb-[4svh] lg:pt-[max(8svh,88px)]">
-          <motion.h3 style={{ whiteSpace: "nowrap", x: quieta ? 0 : nombreX, fontSize: `min(${(118 / Math.max(p.nombre.length, 6.5)).toFixed(1)}vw, ${Math.round(1900 / Math.max(p.nombre.length, 6.5))}px, 27svh)` }}
+        <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-5 pb-24 pt-10 md:px-10 lg:pb-[76px] lg:pt-[max(7svh,72px)]">
+          <motion.h3 style={{ whiteSpace: "nowrap", x: quieta ? 0 : nombreX, fontSize: `min(${(118 / Math.max(p.nombre.length, 6.5)).toFixed(1)}vw, ${Math.round(1900 / Math.max(p.nombre.length, 6.5))}px, 21.5svh)` }}
             className="font-display font-extrabold leading-[0.95] tracking-[-0.055em]">{p.nombre}</motion.h3>
           <div className="relative z-10 grid flex-1 gap-x-14 gap-y-12 max-lg:mt-2 lg:grid-cols-[0.82fr_1.18fr]">
             <div className="flex flex-col justify-center max-lg:order-2 lg:pt-6">
@@ -138,6 +139,38 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
         {!quieta && <motion.div aria-hidden style={{ opacity: sombra }} className="pointer-events-none absolute inset-0 z-30 bg-black" />}
       </motion.div>
     </article>
+  );
+}
+
+type Marcas = RefObject<HTMLDivElement | null>[];
+
+/** Barra que se queda abajo mientras ves los proyectos: un clic y vas directo a cualquiera. */
+function Botones({ marcas }: { marcas: Marcas }) {
+  const t = useT();
+  const fila = useRef<HTMLDivElement>(null);
+  const [activo, setActivo] = useState(0);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", () => setActivo(Math.max(0, PROYECTOS.filter((_, i) => marcas[i].current!.getBoundingClientRect().top < innerHeight / 2).length - 1)));
+  // En celular la fila se recorre sola para que se vea el proyecto actual
+  useEffect(() => {
+    const f = fila.current!, b = f.children[activo] as HTMLElement;
+    f.scrollTo({ left: b.offsetLeft - (f.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+  }, [activo]);
+  // Mismo lugar al que llega el menú: el proyecto ya acomodado y sin que la barra de arriba lo tape
+  const ir = (i: number) => {
+    const m = marcas[i].current!, sobra = (m.nextElementSibling as HTMLElement).offsetHeight - innerHeight;
+    irA(m.getBoundingClientRect().top + scrollY.get() + (innerWidth < 1024 ? -50 : sobra > 60 ? 0 : Math.max(40, sobra)));
+  };
+  return (
+    <nav aria-label={t(TEXTOS.proyectos.titulo)} className="sticky bottom-0 z-40 border-t border-linea bg-bg2">
+      <div ref={fila} className="relative mx-auto flex w-full gap-x-7 overflow-x-auto px-5 [scrollbar-width:none] lg:w-fit lg:gap-x-10 [&::-webkit-scrollbar]:hidden">
+        {PROYECTOS.map((p, i) => (
+          <button key={p.id} onClick={() => ir(i)} aria-pressed={i === activo} className={`flex h-14 shrink-0 items-center gap-2.5 whitespace-nowrap text-lg outline-none transition-colors focus-visible:text-ac ${i === activo ? "font-semibold text-tx" : "text-tenue hover:text-suave"}`}>
+            <span aria-hidden className={`h-2 w-2 rounded-full transition ${i === activo ? "bg-ac" : "scale-50 bg-tenue"}`} />{p.nombre}
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -183,6 +216,7 @@ export default function Proyectos() {
           <div key={`p${p.id}`} aria-hidden className="h-[45svh] lg:h-[80svh]" />,
         ])}
         <div ref={marcas[PROYECTOS.length]} aria-hidden />
+        <Botones marcas={marcas} />
       </div>
       <Lista />
     </section>
