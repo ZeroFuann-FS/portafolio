@@ -1,13 +1,12 @@
-/* Cierre: la esfera de la portada se cierra y queda como el punto morado del título. Luego Contáctame y Sígueme, y el pie. */
-import { Suspense, lazy, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
+/* Cierre: la esfera de la portada se cierra y queda como el punto morado del título. En Contáctame vuelve a nacer del punto y se junta con cada campo que llenas. */
+import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { PERFIL, TEXTOS } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { enviarMensaje } from "../lib/servicios-externos";
 import { Relleno, Revelar } from "./efectos";
 import { BotonCopiar, Enviando, NotaPrivacidad, PalomitaDibujada, boton, campo } from "./formularios";
-import { IcoArriba, IcoDescargar, IcoEnviar, IcoExterno } from "./iconos";
-import { Logo } from "./Nav";
+import { IcoCorreo, IcoDescargar, IcoEnviar, IcoEsfera, IcoExterno, IcoGitHub, IcoInstagram, IcoLinkedIn, IcoYouTube } from "./iconos";
 
 const Esfera = lazy(() => import("./Esfera"));
 const X = TEXTOS.contacto;
@@ -40,7 +39,7 @@ function Cierre() {
           <motion.div style={quieta ? undefined : { opacity: abajo, y: abajoY }} className="mt-8 lg:mt-10">
             <p className="mx-auto max-w-[34ch] text-xl text-suave md:text-2xl">{t(X.sub)}</p>
             <p className="mt-6 flex flex-wrap items-center justify-center gap-x-5">
-              <a href={`mailto:${PERFIL.correo}`} className="inline-flex min-h-11 items-center text-[min(1.25rem,4.500vw)] font-semibold underline decoration-borde decoration-2 underline-offset-[7px] transition hover:decoration-ac">{PERFIL.correo}</a>
+              <a href={`mailto:${PERFIL.correo}`} className="inline-flex min-h-11 items-center gap-3 text-[min(1.25rem,4.500vw)] font-semibold underline decoration-borde decoration-2 underline-offset-[7px] transition hover:decoration-ac"><IcoCorreo size={22} className="shrink-0" />{PERFIL.correo}</a>
               <BotonCopiar texto={PERFIL.correo} />
             </p>
           </motion.div>
@@ -50,7 +49,7 @@ function Cierre() {
   );
 }
 
-function Formulario() {
+function Formulario({ onAvance }: { onAvance: (llenos: number, enviado: boolean) => void }) {
   const t = useT();
   const { idioma } = useEstado();
   const motivos = X.motivos[idioma];
@@ -58,6 +57,8 @@ function Formulario() {
   const [f, setF] = useState(vacio);
   const [motivo, setMotivo] = useState(0);
   const [estado, setEstado] = useState<"idle" | "enviando" | "ok" | "error">("idle");
+  const llenos = [f.nombre.trim(), /\S+@\S+\.\S+/.test(f.correo), f.mensaje.trim()].filter(Boolean).length;
+  useEffect(() => { onAvance(llenos, estado === "ok"); }, [llenos, estado, onAvance]);
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     if (f._honey) return;
@@ -105,61 +106,66 @@ function Formulario() {
 }
 
 const REDES = [
-  { n: "GitHub", u: "@ZeroFuann-FS", h: PERFIL.github, d: X.redGithub },
-  { n: "Instagram", u: "@zerofuann.dev", h: PERFIL.instagram, d: X.redInstagram },
-  { n: "YouTube", u: "@zerofuann-dev", h: PERFIL.youtube, d: X.redYoutube },
+  { n: "GitHub", u: "@ZeroFuann-FS", h: PERFIL.github, d: X.redGithub, Ico: IcoGitHub },
+  { n: "Instagram", u: "@zerofuann.dev", h: PERFIL.instagram, d: X.redInstagram, Ico: IcoInstagram },
+  { n: "YouTube", u: "@zerofuann-dev", h: PERFIL.youtube, d: X.redYoutube, Ico: IcoYouTube },
 ];
+
+function Contactame() {
+  const t = useT();
+  const { tema } = useEstado();
+  const quieta = useReducedMotion() ?? false;
+  const ref = useRef<HTMLDivElement>(null), zona = useRef<HTMLDivElement>(null);
+  const cerca = useInView(ref, { once: true, margin: "500px" });
+  const visto = useInView(zona, { amount: 0.4 });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 90%", "start 30%"] });
+  const [{ llenos, enviado }, setEstado] = useState({ llenos: 0, enviado: false });
+  const avisar = useRef((n: number, e: boolean) => setEstado({ llenos: n, enviado: e })).current;
+  // 1 = punto, 0.2 = anillos abiertos, 0.42 = esfera completa
+  const meta = quieta ? 0.42 : !visto || enviado ? 1 : 0.2 + (llenos / 3) * 0.22;
+  const avance = useSpring(meta, { stiffness: 42, damping: 15 });
+  useEffect(() => { avance.set(meta); }, [meta, avance]);
+  const enlace = "group flex min-h-14 items-center gap-4 text-xl font-semibold transition hover:text-ac";
+  return (
+    <div ref={ref} className="border-t border-borde pt-12">
+      <h3 style={{ whiteSpace: "nowrap" }} className="font-display text-[clamp(2.8rem,10.500vw,9rem)] font-extrabold leading-[1.05] tracking-[-0.055em]"><Relleno texto={t(X.contactame)} avance={scrollYProgress} /></h3>
+      <div className="mt-6 grid gap-x-14 gap-y-8 lg:mt-10 lg:grid-cols-[1fr_1.4fr]">
+        <div>
+          <div ref={zona} aria-hidden className="relative -mx-5 h-[300px] overflow-hidden lg:mx-0 lg:h-[390px]">
+            {cerca && <Suspense fallback={null}><Esfera modo="contacto" tema={tema} avance={avance} quieta={quieta} /></Suspense>}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-x-10 lg:flex-col">
+            <a href={PERFIL.linkedin} target="_blank" rel="noreferrer" className={enlace}><IcoLinkedIn size={28} />LinkedIn <IcoExterno size={17} className="text-tenue" /></a>
+            <a href={PERFIL.cv} download className={enlace}><IcoEsfera size={30} />{t(TEXTOS.hero.cv)} <IcoDescargar size={17} className="text-tenue" /></a>
+          </div>
+        </div>
+        <Revelar delay={0.08}><Formulario onAvance={avisar} /><p className="mt-6 text-base text-tenue">{t(X.nota)}</p></Revelar>
+      </div>
+    </div>
+  );
+}
 
 export default function Contacto() {
   const t = useT();
-  const enlace = "group inline-flex min-h-11 items-center gap-2.5 text-lg font-semibold transition hover:text-ac";
   return (
     <section>
       <Cierre />
       <div className="mx-auto max-w-7xl px-5 pb-24 pt-16 md:px-10 lg:pb-32">
-        <div className="grid gap-x-12 gap-y-10 border-t border-borde pt-12 lg:grid-cols-[1fr_1.4fr]">
-          <Revelar>
-            <h3 className="font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">{t(X.contactame)}</h3>
-            <p className="mt-4 max-w-[34ch] text-lg leading-relaxed text-tenue">{t(X.nota)}</p>
-            <div className="mt-6 flex flex-wrap gap-x-8 lg:flex-col lg:items-start">
-              <a href={PERFIL.linkedin} target="_blank" rel="noreferrer" className={enlace}>LinkedIn <IcoExterno size={17} /></a>
-              <a href={PERFIL.cv} download className={enlace}>{t(TEXTOS.hero.cv)} <IcoDescargar size={17} /></a>
-            </div>
-          </Revelar>
-          <Revelar delay={0.08}><Formulario /></Revelar>
-        </div>
-
+        <Contactame />
         <div className="mt-28">
           <Revelar><h3 className="mb-8 font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">{t(X.sigueme)}</h3></Revelar>
           <div className="border-b border-borde">
-            {REDES.map((r) => (
-              <a key={r.n} href={r.h} target="_blank" rel="noreferrer" className="group grid grid-cols-[1fr_auto] items-center gap-x-8 border-t border-borde py-6 md:grid-cols-[1fr_1fr_auto] md:py-7">
-                <span className="font-display text-[clamp(2rem,4.6vw,4.2rem)] font-extrabold leading-none tracking-[-0.045em] transition duration-500 ease-out group-hover:translate-x-3">{r.n}</span>
-                <span className="row-start-2 mt-3 text-lg text-tenue md:row-start-auto md:mt-0"><span className="block font-semibold text-tx">{r.u}</span>{t(r.d)}</span>
-                <IcoExterno size={30} className="text-tenue transition duration-500 ease-out group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-ac" />
+            {REDES.map(({ n, u, h, d, Ico }) => (
+              <a key={n} href={h} target="_blank" rel="noreferrer" className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-5 border-t border-borde py-6 md:grid-cols-[auto_1.2fr_1fr_auto] md:gap-x-8 md:py-7">
+                <Ico className="h-[clamp(2.1rem,4.200vw,3.800rem)] w-auto transition duration-500 ease-out group-hover:-rotate-6 group-hover:scale-110 group-hover:text-ac" />
+                <span className="font-display text-[clamp(1.900rem,4.600vw,4.200rem)] font-extrabold leading-none tracking-[-0.045em] transition duration-500 ease-out group-hover:translate-x-2">{n}</span>
+                <span className="col-span-2 row-start-2 mt-3 text-lg text-tenue md:col-span-1 md:row-start-auto md:mt-0"><span className="block font-semibold text-tx">{u}</span>{t(d)}</span>
+                <IcoExterno size={30} className="text-tenue transition duration-500 ease-out group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-ac max-md:col-start-3 max-md:row-start-1" />
               </a>
             ))}
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-export function Pie() {
-  const t = useT();
-  const { idioma } = useEstado();
-  return (
-    <footer className="border-t border-linea">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 py-9 text-[15px] text-tenue md:px-10">
-        <Logo />
-        <p className="num">© {new Date().getFullYear()} {PERFIL.nombreCompleto}</p>
-        <p>{t(TEXTOS.pie.lugar)}</p>
-        <a href="/privacidad" className="inline-flex min-h-11 items-center transition hover:text-tx">{idioma === "es" ? "Aviso de privacidad" : "Privacy notice"}</a>
-        <button onClick={() => scrollTo({ top: 0, behavior: "smooth" })} className="group inline-flex min-h-11 items-center gap-1.5 transition hover:text-tx">
-          {t(TEXTOS.pie.arriba)} <IcoArriba size={15} className="transition group-hover:-translate-y-0.5" />
-        </button>
-      </div>
-    </footer>
   );
 }

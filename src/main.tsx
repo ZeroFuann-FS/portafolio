@@ -12,7 +12,8 @@ import Stack from "./components/Stack";
 import ComoTrabajo from "./components/ComoTrabajo";
 import Experiencia from "./components/Experiencia";
 import Visitas from "./components/Visitas";
-import Contacto, { Pie } from "./components/Contacto";
+import Contacto from "./components/Contacto";
+import Pie from "./components/Pie";
 
 // El panel solo se descarga si alguien entra a /admin
 const Admin = lazy(() => import("./pages/Admin"));

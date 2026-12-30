@@ -13,7 +13,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 const FOV = 28, DIST = 7;
 const ALTO_VISTA = 2 * DIST * Math.tan((FOV * Math.PI) / 360); // unidades que caben a lo alto
 
-type Modo = "portada" | "camino" | "cierre";
+type Modo = "portada" | "camino" | "cierre" | "contacto";
 /** Dónde corta al año el anillo que lo va llenando: altura en px sobre el centro y pendiente */
 export interface Corte { y: number; pend: number }
 interface Pose { x?: number; y: number; rx: number; rz: number; s: number }
@@ -36,7 +36,7 @@ const suave = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x *
 const abierta = (a: number) => 1 - suave(a / 0.45);
 const cerrada = (a: number) => suave((a - 0.38) / 0.6);
 
-const FORMAS: Record<Modo, Forma> = {
+const BASE: Record<Exclude<Modo, "contacto">, Forma> = {
   // La esfera completa: al bajar, los anillos se abren
   portada: {
     anillos: 11,
@@ -78,6 +78,9 @@ const FORMAS: Record<Modo, Forma> = {
   },
 };
 
+// La misma del cierre, más chica: nace del punto, se junta con cada campo que llenas y al enviar vuelve a ser un punto
+const FORMAS: Record<Modo, Forma> = { ...BASE, contacto: { ...BASE.cierre, px: (w, h) => Math.min(h * 0.54, w * 0.52) } };
+
 interface Props {
   modo?: Modo;
   tema: "oscuro" | "claro";
@@ -117,7 +120,7 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
 
     const oscuro = tema === "oscuro";
     const metal = new MeshStandardMaterial({ color: new Color(oscuro ? "#8b8b93" : "#77777f"), metalness: 1, roughness: 0.16, envMapIntensity: oscuro ? 1.15 : 1.1 });
-    const morado = new Color(oscuro ? "#a78bfa" : modo === "cierre" ? "#6d28d9" : "#7c3aed");
+    const morado = new Color(oscuro ? "#a78bfa" : modo === "cierre" || modo === "contacto" ? "#6d28d9" : "#7c3aed");
     const grupo = new Group();
     escena.add(grupo);
     const anillos = Array.from({ length: forma.anillos }, (_, i) => {

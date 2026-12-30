@@ -37,6 +37,20 @@ export const IcoEnviar = ({ className, size = 18 }: P) => (
   </svg>
 );
 
+export const IcoYouTube = ({ className, size = 24 }: P) => (
+  <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <path fillRule="evenodd" d="M23.5 6.200a3 3 0 0 0-2.100-2.100C19.500 3.500 12 3.500 12 3.500s-7.500 0-9.400.6A3 3 0 0 0 .5 6.200 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.800 3 3 0 0 0 2.100 2.100c1.900.6 9.400.6 9.400.6s7.500 0 9.400-.6a3 3 0 0 0 2.100-2.100A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.800zM9.600 15.600V8.400l6.200 3.600z" />
+  </svg>
+);
+
+/** La esfera de anillos de la portada, en chiquito */
+export const IcoEsfera = ({ className, size = 24 }: P) => (
+  <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+    <g transform="rotate(-14 12 12)"><ellipse cx="12" cy="3.600" rx="4" ry="1.300" /><ellipse cx="12" cy="7.600" rx="8.200" ry="2.300" /><ellipse cx="12" cy="12" rx="10" ry="2.800" /><ellipse cx="12" cy="16.400" rx="8.200" ry="2.300" /><ellipse cx="12" cy="20.400" rx="4" ry="1.300" /></g>
+    <circle cx="19.500" cy="12.600" r="2.500" fill="var(--ac)" stroke="var(--bg)" strokeWidth="1" />
+  </svg>
+);
+
 /* Íconos de interfaz: mismo trazo (1.8), mismas puntas redondas, alineados al texto. */
 const Trazo = ({ className, size = 16, d }: P & { d: string }) => (
   <svg className={`inline-block shrink-0 ${className ?? ""}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

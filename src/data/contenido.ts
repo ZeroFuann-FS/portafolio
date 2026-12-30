@@ -211,7 +211,7 @@ if (ticket.completo) {
     enviado: { es: "¡Listo! Te respondo pronto.", en: "Done! I'll get back to you soon." },
     empresa: { es: "Empresa (opcional)", en: "Company (optional)" },
     motivo: { es: "¿De qué se trata?", en: "What's it about?" },
-    motivos: { es: ["Vacante", "Colaboración", "Solo saludar"], en: ["Job opening", "Collaboration", "Just saying hi"] },
+    motivos: { es: ["Vacante", "Colaboración"], en: ["Job opening", "Collaboration"] },
     contactame: { es: "Contáctame", en: "Contact me" },
     sigueme: { es: "Sígueme", en: "Follow me" },
     redGithub: { es: "El código de mis proyectos", en: "The code behind my projects" },
@@ -224,7 +224,7 @@ if (ticket.completo) {
     error: { es: "No se pudo enviar. Escríbeme directo al correo.", en: "Couldn't send it. Email me directly." },
   },
   pie: {
-    lugar: { es: "Diseñado y programado por mí", en: "Designed and built by me" },
+    lugar: { es: "Dirigido por mí, programado con herramientas de IA", en: "Directed by me, built with AI tools" },
     arriba: { es: "Volver arriba", en: "Back to top" },
   },
 };
