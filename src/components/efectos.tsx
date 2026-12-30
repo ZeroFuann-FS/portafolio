@@ -1,6 +1,6 @@
 /* Piezas de animación reutilizables. Todas respetan "reducir movimiento". */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { animate, motion, useInView, useReducedMotion } from "motion/react";
+import { animate, motion, useInView, useReducedMotion, useTransform, type MotionValue } from "motion/react";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -46,16 +46,24 @@ export function Contador({ valor, sufijo = "", sinAnimar = false }: { valor: num
   return <span ref={ref} className="num">{v}{sufijo}</span>;
 }
 
-
-
-
-/** Encabezado de sección: solo el título (los números "01, 02…" eran adorno). */
-export function Encabezado({ titulo, sub }: { n?: string; titulo: string; sub?: string }) {
+/** Encabezado de sección. */
+export function Encabezado({ titulo, sub }: { titulo: string; sub?: string }) {
   return (
     <Revelar className="mb-12 md:mb-16">
-      <h2 className="font-display text-4xl font-bold tracking-[-0.03em] md:text-6xl">{titulo}</h2>
-      {sub && <p className="mt-4 max-w-2xl text-lg text-suave">{sub}</p>}
+      <h2 className="font-display text-5xl font-extrabold tracking-[-0.045em] md:text-7xl">{titulo}</h2>
+      {sub && <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-tenue md:text-xl">{sub}</p>}
     </Revelar>
+  );
+}
+
+/** Texto apagado que se llena de izquierda a derecha según el avance (0 a 1). */
+export function Relleno({ texto, avance }: { texto: string; avance: MotionValue<number> }) {
+  const quieta = useReducedMotion() ?? false;
+  const lleno = useTransform(avance, [0, 1], ["0% 100%", "100% 100%"]);
+  if (quieta) return <>{texto}</>;
+  return (
+    <motion.span className="bg-clip-text bg-no-repeat pb-[0.12em] pr-[0.06em] text-transparent [box-decoration-break:clone]"
+      style={{ backgroundColor: "var(--borde)", backgroundImage: "linear-gradient(var(--tx), var(--tx))", backgroundSize: lleno }}>{texto}</motion.span>
   );
 }
 

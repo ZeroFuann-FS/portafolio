@@ -13,7 +13,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 const FOV = 28, DIST = 7;
 const ALTO_VISTA = 2 * DIST * Math.tan((FOV * Math.PI) / 360); // unidades que caben a lo alto
 
-type Modo = "portada" | "camino";
+type Modo = "portada" | "camino" | "cierre";
 /** Dónde corta al año el anillo que lo va llenando: altura en px sobre el centro y pendiente */
 export interface Corte { y: number; pend: number }
 interface Pose { x?: number; y: number; rx: number; rz: number; s: number }
@@ -30,6 +30,11 @@ interface Forma {
   /** Radio de la vuelta que da el punto morado, y cuánto sube y baja */
   orbita: (a: number) => [number, number];
 }
+
+const suave = (v: number) => { const x = Math.min(1, Math.max(0, v)); return x * x * (3 - 2 * x); };
+/** En “cierre”: qué tan abiertos siguen los anillos y cuánto se ha encogido la esfera */
+const abierta = (a: number) => 1 - suave(a / 0.45);
+const cerrada = (a: number) => suave((a - 0.38) / 0.6);
 
 const FORMAS: Record<Modo, Forma> = {
   // La esfera completa: al bajar, los anillos se abren
@@ -59,6 +64,18 @@ const FORMAS: Record<Modo, Forma> = {
     },
     orbita: () => [1, 0],
   },
+  // Al revés que la portada: los anillos se juntan, se encogen y queda solo el punto
+  cierre: {
+    anillos: 11,
+    radio: (f) => Math.sqrt(Math.max(0, 1 - f * f * 0.95)),
+    px: (w, h) => (w < 768 ? w * 0.8 : Math.min(h * 0.72, w * 0.5)),
+    grupo: (a, m) => ({ rx: 0.3 + m.y * 0.2 + abierta(a) * 0.5, rz: -m.x * 0.2 + abierta(a) * 0.35 + cerrada(a) * 1.4, s: 1 }),
+    pose: (_, f, a, t) => {
+      const o = abierta(a), c = 1 - cerrada(a);
+      return { y: f * 0.92 * (1 + o * 1.1) * c, rx: (Math.sin(t * 0.7 + f * 2.4) * 0.05 + o * f * 0.8) * c, rz: (Math.cos(t * 0.6 + f * 2) * 0.05 + o * f * 0.5) * c, s: Math.max(0.0001, (1 + o * 0.5) * c) };
+    },
+    orbita: (a) => [(1.2 + abierta(a) * 0.6) * (1 - cerrada(a)), 0.32 * (1 - cerrada(a))],
+  },
 };
 
 interface Props {
@@ -71,9 +88,11 @@ interface Props {
   centroY?: number;
   /** Solo en “camino”: aquí avisa por dónde va el anillo */
   corteAnio?: RefObject<Corte | null>;
+  /** Solo en “cierre”: el punto del título donde termina la esfera */
+  destino?: RefObject<HTMLElement | null>;
 }
 
-export default function Esfera({ modo = "portada", tema, avance, quieta, centroY = 0.5, corteAnio }: Props) {
+export default function Esfera({ modo = "portada", tema, avance, quieta, centroY = 0.5, corteAnio, destino }: Props) {
   const atras = useRef<HTMLCanvasElement>(null);
   const frente = useRef<HTMLCanvasElement>(null);
 
@@ -98,18 +117,18 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
 
     const oscuro = tema === "oscuro";
     const metal = new MeshStandardMaterial({ color: new Color(oscuro ? "#8b8b93" : "#77777f"), metalness: 1, roughness: 0.16, envMapIntensity: oscuro ? 1.15 : 1.1 });
-    const morado = new Color(oscuro ? "#a78bfa" : "#7c3aed");
+    const morado = new Color(oscuro ? "#a78bfa" : modo === "cierre" ? "#6d28d9" : "#7c3aed");
     const grupo = new Group();
     escena.add(grupo);
     const anillos = Array.from({ length: forma.anillos }, (_, i) => {
       const f = (i / (forma.anillos - 1)) * 2 - 1; // −1 abajo, 1 arriba
-      const m = new Mesh(new TorusGeometry(forma.radio(f), modo === "portada" ? 0.016 : 0.011, chico ? 8 : 14, chico ? 96 : 180), metal);
+      const m = new Mesh(new TorusGeometry(forma.radio(f), modo === "camino" ? 0.011 : 0.016, chico ? 8 : 14, chico ? 96 : 180), metal);
       const eje = new Group();
       m.rotation.x = Math.PI / 2;
       eje.add(m); grupo.add(eje);
       return { eje, f };
     });
-    const punto = new Mesh(new SphereGeometry(modo === "portada" ? 0.062 : 0.045, 24, 24), new MeshBasicMaterial({ color: morado, toneMapped: false }));
+    const punto = new Mesh(new SphereGeometry(modo === "camino" ? 0.045 : 0.062, 24, 24), new MeshBasicMaterial({ color: morado, toneMapped: false }));
     const luz = new PointLight(morado, oscuro ? 5 : 3, 3);
     grupo.add(punto); punto.add(luz);
 
@@ -149,6 +168,11 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
       });
       const v = t * 0.75 + 0.7, [d, sube] = forma.orbita(a);
       punto.position.set(Math.cos(v) * d, Math.sin(v * 0.5) * sube, Math.sin(v) * d);
+      if (modo === "cierre" && destino?.current) { // la esfera viaja hasta el punto del título y toma su tamaño
+        const d2 = destino.current.getBoundingClientRect(), c = lienzo.getBoundingClientRect(), k = cerrada(a), u = ALTO_VISTA / alto;
+        grupo.position.set((d2.left + d2.width / 2 - c.left - ancho / 2) * u * k, (alto / 2 - (d2.top + d2.height / 2 - c.top)) * u * k, 0);
+        punto.scale.setScalar(1 + ((d2.width * u) / 2 / 0.062 / radio - 1) * k);
+      }
       if (modo === "camino") {
         const i = Math.min(anillos.length - 1, Math.max(0, Math.floor(a))), eje = anillos[i].eje;
         if (i !== previo) { salto += anillos[previo].eje.position.y - eje.position.y; previo = i; }
@@ -188,7 +212,7 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
       if (corteAnio) corteAnio.current = null;
       entorno.dispose(); cuarto.dispose(); pmrem.dispose(); render.dispose();
     };
-  }, [modo, tema, avance, quieta, centroY, corteAnio]);
+  }, [modo, tema, avance, quieta, centroY, corteAnio, destino]);
 
   return (
     <>

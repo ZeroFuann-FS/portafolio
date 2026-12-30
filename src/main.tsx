@@ -10,7 +10,9 @@ import Proyectos from "./components/Proyectos";
 import SobreMi from "./components/SobreMi";
 import Stack from "./components/Stack";
 import ComoTrabajo from "./components/ComoTrabajo";
-import { Contacto, Experiencia, LibroVisitas, Pie } from "./components/Final";
+import Experiencia from "./components/Experiencia";
+import Visitas from "./components/Visitas";
+import Contacto, { Pie } from "./components/Contacto";
 
 // El panel solo se descarga si alguien entra a /admin
 const Admin = lazy(() => import("./pages/Admin"));
@@ -60,7 +62,7 @@ function App() {
           <Stack />
           <ComoTrabajo />
           <Experiencia />
-          <LibroVisitas />
+          <Visitas />
           <Contacto />
         </main>
         <Pie />
