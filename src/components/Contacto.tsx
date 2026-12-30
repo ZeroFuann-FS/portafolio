@@ -3,7 +3,7 @@ import { Suspense, lazy, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { PERFIL, TEXTOS } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
-import { enviarMensaje } from "../lib/servicios-externos";
+import { guardarMensaje } from "../lib/servicios-externos";
 import { Relleno, Revelar } from "./efectos";
 import { BotonCopiar, Enviando, NotaPrivacidad, PalomitaDibujada, boton, campo } from "./formularios";
 import { IcoCorreo, IcoDescargar, IcoEnviar, IcoEsfera, IcoExterno, IcoGitHub, IcoInstagram, IcoLinkedIn, IcoYouTube } from "./iconos";
@@ -62,7 +62,7 @@ function Formulario() {
     if (f._honey) return;
     setEstado("enviando");
     try {
-      await enviarMensaje({ origen: "portafolio", tipo: motivos[motivo], nombre: f.nombre, contacto: f.correo, empresa: f.empresa, mensaje: f.mensaje }, `Portafolio · ${motivos[motivo]} · ${f.nombre}`);
+      await guardarMensaje({ tipo: motivos[motivo], nombre: f.nombre, contacto: f.correo, empresa: f.empresa, mensaje: f.mensaje });
       setEstado("ok"); setF(vacio);
     } catch { setEstado("error"); }
   };

@@ -216,7 +216,7 @@ if (ticket.completo) {
     redGithub: { es: "El código de mis proyectos", en: "The code behind my projects" },
     redInstagram: { es: "Videos de lo que voy programando", en: "Videos of what I'm building" },
     redYoutube: { es: "Programación, sin rodeos", en: "Programming, straight to the point" },
-    nota: { es: "Tu mensaje llega directo a mi correo. No comparto tus datos.", en: "Your message goes straight to my inbox. I don't share your data." },
+    nota: { es: "Tu mensaje me llega directo a mí. No comparto tus datos.", en: "Your message comes straight to me. I don't share your data." },
     otraVez: { es: "Enviar otro mensaje", en: "Send another message" },
     copiar: { es: "Copiar", en: "Copy" },
     copiado: { es: "Copiado", en: "Copied" },

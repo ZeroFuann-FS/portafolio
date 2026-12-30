@@ -32,7 +32,7 @@ function Nombre() {
     return () => { cancelAnimationFrame(id); removeEventListener("pointermove", mover); };
   }, [reduce]);
   return (
-    <p aria-label="ZeroFuann." className="flex select-none items-end justify-center whitespace-nowrap font-logo text-[14.2vw] leading-[0.8] tracking-[-0.055em]">
+    <p role="img" aria-label="ZeroFuann" className="flex select-none items-end justify-center whitespace-nowrap font-logo text-[14.2vw] leading-[0.8] tracking-[-0.055em]">
       {LETRAS.map((l, i) => (
         <span key={i} ref={(el) => { spans.current[i] = el; }} aria-hidden className="inline-block transition-[font-variation-settings] duration-300 ease-out"
           style={{ fontVariationSettings: `"wght" ${pesos[i]}` } as CSSProperties}>{l}</span>

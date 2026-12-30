@@ -52,6 +52,7 @@ function Orbitas() {
   const caja = useRef<HTMLDivElement>(null);
   const escena = useRef<HTMLDivElement>(null);
   const lienzo = useRef<HTMLCanvasElement>(null);
+  const titulo = useRef<HTMLHeadingElement>(null);
   const iconos = useRef(new Map<string, HTMLButtonElement>());
   const [paso, setPaso] = useState(0);
   const [sel, setSel] = useState<Tecnologia | null>(null);
@@ -65,8 +66,9 @@ function Orbitas() {
     const c = lienzo.current!, ctx = c.getContext("2d")!, zona = escena.current!;
     const filas = NIVEL.es.map((_, k) => STACK.filter((s) => s.nivel === k));
     const giro = VUELTA.map((_, k) => k * 0.7), traza = [0, 0, 0, 0], radios = [1, 1, 1, 1], muestra = [0, 0, 0, 0];
-    let chico = 0, w = 0, h = 0, id = 0, visible = false, antes = 0, marcha = 1;
-    const medir = () => { const d = Math.min(devicePixelRatio, 2); w = zona.clientWidth; h = zona.clientHeight; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    let limX = 0, limY = 0, chico = 0, w = 0, h = 0, id = 0, visible = false, antes = 0, marcha = 1;
+    const medir = () => { const d = Math.min(devicePixelRatio, 2); w = zona.clientWidth; h = zona.clientHeight; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+      const r = titulo.current!.getBoundingClientRect(), z = zona.getBoundingClientRect(); limX = r.right - z.left; limY = r.bottom - z.top; };
     const pintar = (ms: number) => {
       const dt = Math.min(0.05, (ms - antes) / 1000); antes = ms;
       const { paso: p, pausa } = vivo.current, fin = p === TODOS;
@@ -95,10 +97,12 @@ function Orbitas() {
           // Cada ícono nace cuando la punta del trazo pasa por su lugar
           const falta = ((((corr - ini) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
           const nace = traza[k] >= 1 ? 1 : Math.max(0, Math.min(1, (q - falta) * 9)), ve = nace * muestra[k];
-          el.style.transform = `translate(${(cx + Math.cos(corr) * rx).toFixed(1)}px,${(cy + Math.sin(corr) * ry).toFixed(1)}px) translate(-50%,-32px) scale(${(talla * (0.96 + z * 0.1 - chico * 0.25) * (0.4 + ve * 0.6)).toFixed(3)})`;
-          el.style.opacity = (ve * (0.88 + z * 0.12)).toFixed(3);
+          // Al pasar por detrás del título se apaga, para que no se encimen
+          const px = cx + Math.cos(corr) * rx, py = cy + Math.sin(corr) * ry, libre = Math.max(0, Math.min(1, Math.max((px - limX - 34) / 50, (py - limY - 20) / 40)));
+          el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-32px) scale(${(talla * (0.96 + z * 0.1 - chico * 0.25) * (0.4 + ve * 0.6)).toFixed(3)})`;
+          el.style.opacity = (ve * libre * (0.88 + z * 0.12)).toFixed(3);
           el.style.zIndex = String(z > 0 ? 20 + k : 5);
-          el.style.pointerEvents = ve > 0.6 ? "auto" : "none";
+          el.style.pointerEvents = ve * libre > 0.6 ? "auto" : "none";
         });
         if (activo) { // el punto morado dibuja el anillo y luego lo recorre
           const v = traza[k] < 1 ? punta : ini - giro[k] * 3 + k * 2.1;
@@ -142,7 +146,7 @@ function Orbitas() {
           );
         })}
         <div className="pointer-events-none absolute inset-0 z-30 mx-auto flex max-w-7xl flex-col justify-between px-10 pb-[3svh] pt-[max(9svh,84px)]">
-          <h2 className="font-display text-[min(4.5rem,5.2vw)] font-extrabold tracking-[-0.045em]">{t(TEXTOS.stack.titulo)}</h2>
+          <h2 ref={titulo} className="w-fit font-display text-[min(4.5rem,5.2vw)] font-extrabold tracking-[-0.045em]">{t(TEXTOS.stack.titulo)}</h2>
           <div className="pointer-events-auto flex gap-x-10 self-center">
             {titulos.map((n, k) => (
               <button key={n} onClick={() => ir(k)} aria-pressed={k === paso} className={`flex items-center gap-2.5 py-2 text-lg outline-none transition-colors focus-visible:text-ac ${k === paso ? "font-semibold text-tx" : "text-tenue hover:text-suave"}`}>

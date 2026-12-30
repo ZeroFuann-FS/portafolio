@@ -1,22 +1,22 @@
-/* Aviso de privacidad: corto, claro y sin texto de abogado. Aplica al portafolio y a la página de servicios. */
+/* Aviso de privacidad: corto, claro y sin texto de abogado. */
 import { useEffect, type JSX } from "react";
 import { PERFIL } from "../data/contenido";
 import { Logo } from "../components/Nav";
 
-const ACTUALIZADO = "5 de diciembre de 2026";
+const ACTUALIZADO = "30 de diciembre de 2026";
 
 const APARTADOS: { t: string; p: (string | JSX.Element)[] }[] = [
   {
     t: "Quién recibe tus datos",
     p: [
-      `${PERFIL.nombreCompleto}, desarrollador web independiente en México, es el responsable de los datos que envías desde este sitio.`,
-      <>Para cualquier duda sobre tus datos me escribes a <a href={`mailto:${PERFIL.correo}`} className="text-ac underline-offset-4 hover:underline">{PERFIL.correo}</a>.</>,
+      `${PERFIL.nombreCompleto}, desarrollador full stack en México, es el responsable de los datos que envías desde este sitio.`,
+      <>Para cualquier duda sobre tus datos me escribes a <a href={`mailto:${PERFIL.correo}`} className="text-ac underline underline-offset-4">{PERFIL.correo}</a>.</>,
     ],
   },
   {
     t: "Qué datos pido",
     p: [
-      "Solo lo que tú escribes en los formularios: tu nombre, tu correo o WhatsApp, el nombre de tu negocio o empresa si lo pones, y tu mensaje.",
+      "Solo lo que tú escribes en los formularios: tu nombre, tu correo, el nombre de tu empresa si lo pones, y tu mensaje.",
       "En el libro de visitas pido tu nombre, tu puesto si quieres ponerlo, tu calificación y tu comentario.",
       "No pido datos sensibles ni bancarios, y no uso cookies ni herramientas de rastreo.",
     ],
@@ -24,7 +24,7 @@ const APARTADOS: { t: string; p: (string | JSX.Element)[] }[] = [
   {
     t: "Para qué los uso",
     p: [
-      "Para contestarte, darte una cotización y darle seguimiento a lo que me pidas. Nada más.",
+      "Para contestarte y dar seguimiento a lo que me escribas. Nada más.",
       "No te voy a mandar publicidad ni te voy a agregar a listas de correo.",
     ],
   },
@@ -37,7 +37,7 @@ const APARTADOS: { t: string; p: (string | JSX.Element)[] }[] = [
   {
     t: "Dónde se guardan",
     p: [
-      "Los mensajes se guardan en una base de datos de Supabase y también me llegan por correo a través de FormSubmit. El sitio está alojado en Vercel.",
+      "Los mensajes se guardan en una base de datos de Supabase que solo yo puedo leer. El sitio está alojado en Vercel.",
       "Estos servicios solo guardan o transportan la información para que yo la reciba. No vendo, no rento y no comparto tus datos con nadie más.",
     ],
   },
@@ -45,7 +45,7 @@ const APARTADOS: { t: string; p: (string | JSX.Element)[] }[] = [
     t: "Tus derechos",
     p: [
       "Puedes pedirme en cualquier momento ver qué datos tengo tuyos, corregirlos, borrarlos o dejar de usarlos. Estos son tus derechos ARCO (acceso, rectificación, cancelación y oposición).",
-      <>Solo mándame un correo a <a href={`mailto:${PERFIL.correo}`} className="text-ac underline-offset-4 hover:underline">{PERFIL.correo}</a> diciendo qué quieres hacer. Te respondo en un plazo máximo de 20 días hábiles.</>,
+      <>Solo mándame un correo a <a href={`mailto:${PERFIL.correo}`} className="text-ac underline underline-offset-4">{PERFIL.correo}</a> diciendo qué quieres hacer. Te respondo en un plazo máximo de 20 días hábiles.</>,
     ],
   },
   {

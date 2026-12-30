@@ -43,7 +43,7 @@ function Hoja({ i, entra }: { i: number; entra: MotionValue<number> }) {
       <p className="text-[clamp(.6rem,.85vw,.82rem)] text-[#63636b]">{t(h.d)}</p>
       <div className="mt-[14%] border-t border-[#0a0a0b]">
         {PARTES.map((p, k) => (
-          <div key={p} className={`flex flex-wrap items-baseline justify-between gap-x-2 border-b border-[#d4d4d8] py-[7%] ${k ? "text-[#77777f]" : ""}`}>
+          <div key={p} className={`flex flex-wrap items-baseline justify-between gap-x-2 border-b border-[#d4d4d8] py-[7%] ${k ? "text-[#63636b]" : ""}`}>
             <span className="text-[clamp(.58rem,.85vw,.82rem)]">{p}</span>
             <span className={`num text-[clamp(.75rem,1.2vw,1.15rem)] font-semibold ${!k && i === 2 ? "bg-[#6d28d9] px-1.5 text-white" : ""}`}>{h.c[k]}</span>
           </div>

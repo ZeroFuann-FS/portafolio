@@ -24,7 +24,8 @@ function FraseViva({ texto }: { texto: string }) {
 }
 function Palabra({ w, p, desde, hasta }: { w: string; p: MotionValue<number>; desde: number; hasta: number }) {
   const opacity = useTransform(p, [desde, hasta], [0.22, 1]);
-  return <motion.span style={{ opacity }}>{w} </motion.span>;
+  const quieta = useReducedMotion() ?? false;
+  return <motion.span style={quieta ? undefined : { opacity }}>{w} </motion.span>;
 }
 
 /** La foto en tiras que se acomodan al bajar; la tira bajo el mouse se pinta de color. */
@@ -88,7 +89,7 @@ function Camino() {
           <motion.span aria-hidden style={{ top: punto }} className="absolute left-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ac" />
           <ol>
             {etapas.map((h, i) => (
-              <li key={i} className={`flex flex-col justify-center py-10 pl-8 transition-opacity duration-500 lg:min-h-[72svh] lg:pl-14 ${i === activo ? "opacity-100" : "opacity-35"}`}>
+              <li key={i} className={`flex flex-col justify-center py-10 pl-8 transition-opacity duration-500 lg:min-h-[72svh] lg:pl-14 ${i === activo ? "opacity-100" : "opacity-35 motion-reduce:opacity-100"}`}>
                 <p className="num font-display text-5xl font-extrabold tracking-[-0.05em] lg:hidden">{h.fecha}</p>
                 <p className="mt-3 text-[15px] text-tenue lg:mt-0">{t(h.tag)}</p>
                 <p className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] md:text-4xl">{t(h.titulo)}</p>

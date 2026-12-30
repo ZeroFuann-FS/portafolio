@@ -14,19 +14,22 @@ Portafolio de **Jose Juan Juarez Martinez**, desarrollador full stack enfocado e
 ![Supabase](https://img.shields.io/badge/Supabase-RLS-8b5cf6?logo=supabase&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-en_línea-8b5cf6?logo=vercel&logoColor=white)
 
-<img src="docs/img/demo-inicio.webp" width="820" alt="Inicio del portafolio: muro con capturas reales de mis proyectos y el nombre que cambia de grosor al pasar el mouse" />
+<img src="docs/img/demo-inicio.webp" width="820" alt="Portada: el nombre ZeroFuann atravesando una esfera de anillos en 3D que se abre al bajar" />
 
 </div>
 
-El inicio es un muro con capturas reales de lo que he construido (Brío, SystCo IA, Nexus-TIC y los sitios de mis clientes). Al pasar el mouse por un nombre se ilumina ese proyecto en el muro, y las letras de ZeroFuann cambian de grosor según dónde esté el cursor. Más abajo, en “Cómo trabajo con IA”, está un caso real de [Brío](https://github.com/ZeroFuann-FS/brio): una usuaria reporta que no puede registrar empanadas de queso, lo reviso, hago el commit y queda publicado el mismo día.
+Es la página con la que busco trabajo. La esfera de anillos de la portada, hecha en 3D, se abre al bajar, reaparece en cada etapa de mi camino y al final se cierra hasta quedar como el punto de “Hablemos”.
 
 ## Qué tiene
 
-- **Portafolio** (`/`) en español e inglés, con modo claro y oscuro: proyectos como casos de estudio (problema → solución), stack con niveles honestos, línea de tiempo, experiencia y certificaciones verificables.
-- **Libro de visitas con estrellas:** cualquiera deja una reseña, pero solo se publican las que apruebo.
+- **Portafolio** (`/`) en español e inglés, con modo claro y oscuro.
+- **Proyectos** a pantalla completa que se apilan uno sobre otro, con botones para ir directo a cualquiera.
+- **Stack** en anillos: uno por nivel, de lo que más uso a lo que estoy estudiando, y dónde usé cada cosa.
+- **Cómo trabajo** con un caso real, [Alitas Lita](https://github.com/ZeroFuann-FS/alitas-lita-interfaz): del problema a la página que el negocio ya usa.
+- **Libro de visitas:** se firma completando una frase y solo se publica lo que apruebo.
 - **Panel privado** (`/admin`): aprobar reseñas y atender mensajes, con inicio de sesión de Supabase.
-- **Aviso de privacidad** (`/privacidad`): qué datos piden los formularios, para qué se usan y cómo pedir que se borren, con link en cada formulario y en el pie.
-- **Animaciones con calma:** frases que se encienden al bajar, líneas que se pintan, el nombre que responde al mouse y desplazamiento suave. Nada cambia solo mientras lees, y todo respeta “reducir movimiento”.
+- **Aviso de privacidad** (`/privacidad`): qué datos piden los formularios, para qué se usan y cómo pedir que se borren.
+- **Respeta “reducir movimiento”:** quien lo tiene activado ve todo el contenido sin animaciones.
 
 ## Capturas
 
@@ -40,11 +43,11 @@ El inicio es un muro con capturas reales de lo que he construido (Brío, SystCo 
 
 | Proyectos | Stack |
 |---|---|
-| <img src="docs/img/proyectos.webp" alt="Proyectos como casos de estudio" /> | <img src="docs/img/stack.webp" alt="Stack por categorías y niveles" /> |
+| <img src="docs/img/proyectos.webp" alt="Proyecto a pantalla completa" /> | <img src="docs/img/stack.webp" alt="Stack en anillos por nivel" /> |
 
-| Contacto |
-|---|
-| <img src="docs/img/contacto.webp" alt="Contacto con formulario" /> |
+| Cómo trabajo | Contacto |
+|---|---|
+| <img src="docs/img/como-trabajo.webp" alt="Persona tecleando frente al monitor con el caso de Alitas Lita" /> | <img src="docs/img/contacto.webp" alt="La esfera cerrándose en el punto de Hablemos" /> |
 
 <p align="center">
   <img src="docs/img/celular-inicio.webp" width="24%" alt="Inicio en celular" />
@@ -53,30 +56,29 @@ El inicio es un muro con capturas reales de lo que he construido (Brío, SystCo 
 
 ## Tecnología
 
-**React 19, TypeScript, Vite, Tailwind CSS 4, Motion, Lenis, Supabase (Postgres + RLS, Auth) y Vercel**
+**React 19, TypeScript, Vite, Tailwind CSS 4, Three.js, Motion, Lenis, Supabase (Postgres + RLS, Auth) y Vercel**
 
 ```mermaid
 flowchart LR
   V[Visitante] --> S[Sitio React<br/>Vercel]
   S -->|lee reseñas aprobadas| DB[(Supabase Postgres<br/>RLS)]
   S -->|reseñas y mensajes<br/>solo inserción| DB
-  S -->|copia al correo| FS[FormSubmit]
   A[Panel /admin] -->|login + es_admin| DB
 ```
 
 ## Decisiones técnicas
 
 - **Seguridad en la base de datos:** los visitantes solo pueden insertar (las reseñas llegan sin aprobar) y leer lo aprobado. Aprobar, leer mensajes o borrar exige ser administrador, verificado en Postgres con RLS.
-- **Ningún mensaje se pierde:** cada formulario se guarda en Supabase y además se envía por correo, y basta con que uno de los dos funcione.
-- **Datos personales fuera del repo:** el número de WhatsApp y las llaves viven en variables de entorno de Vercel, y las fotos se publican recortadas y sin metadatos.
+- **Mensajes privados:** el formulario solo puede insertar. Desde fuera nadie los puede leer, ni con la llave pública.
+- **Datos personales fuera del repo:** las llaves viven en variables de entorno de Vercel, y las fotos se publican recortadas y sin metadatos.
 - **Contenido separado del código:** todos los textos (ES/EN), proyectos y stack están en [`src/data/contenido.ts`](src/data/contenido.ts).
-- **Carga ligera:** el panel privado se descarga solo si alguien entra a `/admin`.
+- **Carga ligera:** Three.js se descarga aparte, así el nombre y los botones aparecen sin esperarlo. Las escenas se detienen cuando no se ven.
 
 ## Correr en local
 
 ```bash
 npm install
-cp .env.example .env.local   # llaves de Supabase y número de WhatsApp
+cp .env.example .env.local   # llaves de Supabase
 npm run dev
 ```
 
