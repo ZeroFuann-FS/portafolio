@@ -56,7 +56,6 @@ function Certificaciones() {
     return () => { removeEventListener("keydown", tecla); antes?.focus(); };
   }, [ver]);
 
-  const nombre = (c: Certificado) => <>{c.n}{c.curso && <span className="text-tenue"> ({t(TEXTOS.experiencia.curso)})</span>}</>;
   const fila = "group flex w-full items-baseline justify-between gap-5 py-1.5 text-left text-lg leading-snug transition hover:text-ac md:text-xl";
   const anio = (c: Certificado) => <span className="num flex shrink-0 items-center gap-2 text-base text-tenue">{!c.img && <IcoExterno size={14} />}{c.f}</span>;
   return (
@@ -70,8 +69,8 @@ function Certificaciones() {
               {lista.map((c) => (
                 <li key={c.n} onPointerEnter={(ev) => (c.img ? entra(c, ev) : setAsoma(null))}>
                   {c.img
-                    ? <button onClick={() => { setAsoma(null); setVer(c); }} className={fila}><span>{nombre(c)}</span>{anio(c)}</button>
-                    : <a href={c.url} target="_blank" rel="noreferrer" aria-label={`${c.n}. ${t(TEXTOS.experiencia.verificar)}`} className={fila}><span>{nombre(c)}</span>{anio(c)}</a>}
+                    ? <button onClick={() => { setAsoma(null); setVer(c); }} className={fila}><span>{c.n}</span>{anio(c)}</button>
+                    : <a href={c.url} target="_blank" rel="noreferrer" aria-label={`${c.n}. ${t(TEXTOS.experiencia.verificar)}`} className={fila}><span>{c.n}</span>{anio(c)}</a>}
                 </li>
               ))}
             </ul>

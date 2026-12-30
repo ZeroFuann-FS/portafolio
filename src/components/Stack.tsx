@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type JSX } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { PROYECTOS, STACK, TEXTOS, type Idioma, type Tecnologia } from "../data/contenido";
+import { irAlPaso } from "../lib/desplazar";
 import { useEstado, useT } from "../lib/estado";
 
 const NIVEL = {
@@ -58,10 +59,7 @@ function Orbitas() {
   useEffect(() => { vivo.current = { paso, pausa: !!sel }; }, [paso, sel]);
   const { scrollYProgress } = useScroll({ target: caja, offset: ["start start", "end end"] });
   useMotionValueEvent(scrollYProgress, "change", (v) => setPaso(Math.min(TODOS, Math.max(0, Math.floor(v * (TODOS + 1))))));
-  const ir = (k: number) => {
-    const r = caja.current!.getBoundingClientRect();
-    scrollTo({ top: r.top + scrollY + ((r.height - innerHeight) * (k + 0.4)) / (TODOS + 1), behavior: quieta ? "auto" : "smooth" });
-  };
+  const ir = (k: number) => irAlPaso(caja.current!, k, TODOS + 1);
 
   useEffect(() => {
     const c = lienzo.current!, ctx = c.getContext("2d")!, zona = escena.current!;

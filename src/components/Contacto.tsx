@@ -1,6 +1,6 @@
-/* Cierre: la esfera de la portada se cierra y queda como el punto morado del título. En Contáctame vuelve a nacer del punto y se junta con cada campo que llenas. */
-import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+/* Cierre: la esfera de la portada se cierra y queda como el punto morado del título. En Contáctame cruza la palabra y la va llenando. */
+import { Suspense, lazy, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { PERFIL, TEXTOS } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { enviarMensaje } from "../lib/servicios-externos";
@@ -49,7 +49,7 @@ function Cierre() {
   );
 }
 
-function Formulario({ onAvance }: { onAvance: (llenos: number, enviado: boolean) => void }) {
+function Formulario() {
   const t = useT();
   const { idioma } = useEstado();
   const motivos = X.motivos[idioma];
@@ -57,8 +57,6 @@ function Formulario({ onAvance }: { onAvance: (llenos: number, enviado: boolean)
   const [f, setF] = useState(vacio);
   const [motivo, setMotivo] = useState(0);
   const [estado, setEstado] = useState<"idle" | "enviando" | "ok" | "error">("idle");
-  const llenos = [f.nombre.trim(), /\S+@\S+\.\S+/.test(f.correo), f.mensaje.trim()].filter(Boolean).length;
-  useEffect(() => { onAvance(llenos, estado === "ok"); }, [llenos, estado, onAvance]);
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     if (f._honey) return;
@@ -115,31 +113,31 @@ function Contactame() {
   const t = useT();
   const { tema } = useEstado();
   const quieta = useReducedMotion() ?? false;
-  const ref = useRef<HTMLDivElement>(null), zona = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null), punto = useRef<HTMLSpanElement>(null);
   const cerca = useInView(ref, { once: true, margin: "500px" });
-  const visto = useInView(zona, { amount: 0.4 });
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 90%", "start 30%"] });
-  const [{ llenos, enviado }, setEstado] = useState({ llenos: 0, enviado: false });
-  const avisar = useRef((n: number, e: boolean) => setEstado({ llenos: n, enviado: e })).current;
-  // 1 = punto, 0.2 = anillos abiertos, 0.42 = esfera completa
-  const meta = quieta ? 0.42 : !visto || enviado ? 1 : 0.2 + (llenos / 3) * 0.22;
-  const avance = useSpring(meta, { stiffness: 42, damping: 15 });
-  useEffect(() => { avance.set(meta); }, [meta, avance]);
+  const { scrollYProgress: avance } = useScroll({ target: ref, offset: ["start 75%", "start 6%"] });
+  const queda = useTransform(() => (avance.get() > 0.985 ? 1 : 0));
   const enlace = "group flex min-h-14 items-center gap-4 text-xl font-semibold transition hover:text-ac";
   return (
-    <div ref={ref} className="border-t border-borde pt-12">
-      <h3 style={{ whiteSpace: "nowrap" }} className="font-display text-[clamp(2.8rem,10.500vw,9rem)] font-extrabold leading-[1.05] tracking-[-0.055em]"><Relleno texto={t(X.contactame)} avance={scrollYProgress} /></h3>
-      <div className="mt-6 grid gap-x-14 gap-y-8 lg:mt-10 lg:grid-cols-[1fr_1.4fr]">
-        <div>
-          <div ref={zona} aria-hidden className="relative -mx-5 h-[300px] overflow-hidden lg:mx-0 lg:h-[390px]">
-            {cerca && <Suspense fallback={null}><Esfera modo="contacto" tema={tema} avance={avance} quieta={quieta} /></Suspense>}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-x-10 lg:flex-col">
+    <div>
+      <div ref={ref} className="relative overflow-hidden py-[clamp(4.500rem,7vw,7.500rem)]">
+        {cerca && !quieta && <Suspense fallback={null}><Esfera modo="contacto" tema={tema} avance={avance} quieta={false} destino={punto} /></Suspense>}
+        <div className="relative z-10 mx-auto max-w-7xl px-5 md:px-10">
+          <h3 style={{ whiteSpace: "nowrap" }} className="w-fit font-display text-[clamp(2.700rem,11.500vw,10.200rem)] font-extrabold leading-[1.05] tracking-[-0.055em]">
+            <Relleno texto={t(X.contactame)} avance={avance} />
+            <motion.span ref={punto} aria-hidden style={quieta ? undefined : { opacity: queda }} className="ml-[0.02em] inline-block h-[0.17em] w-[0.17em] rounded-full bg-ac" />
+          </h3>
+        </div>
+      </div>
+      <div className="mx-auto grid max-w-7xl gap-x-14 gap-y-8 px-5 md:px-10 lg:grid-cols-[1fr_1.7fr]">
+        <Revelar>
+          <p className="max-w-[30ch] text-xl leading-relaxed text-tenue">{t(X.nota)}</p>
+          <div className="mt-5 flex flex-wrap gap-x-10 lg:flex-col">
             <a href={PERFIL.linkedin} target="_blank" rel="noreferrer" className={enlace}><IcoLinkedIn size={28} />LinkedIn <IcoExterno size={17} className="text-tenue" /></a>
             <a href={PERFIL.cv} download className={enlace}><IcoEsfera size={30} />{t(TEXTOS.hero.cv)} <IcoDescargar size={17} className="text-tenue" /></a>
           </div>
-        </div>
-        <Revelar delay={0.08}><Formulario onAvance={avisar} /><p className="mt-6 text-base text-tenue">{t(X.nota)}</p></Revelar>
+        </Revelar>
+        <Revelar delay={0.08}><Formulario /></Revelar>
       </div>
     </div>
   );
@@ -150,8 +148,8 @@ export default function Contacto() {
   return (
     <section>
       <Cierre />
-      <div className="mx-auto max-w-7xl px-5 pb-24 pt-16 md:px-10 lg:pb-32">
-        <Contactame />
+      <Contactame />
+      <div className="mx-auto max-w-7xl px-5 pb-24 md:px-10 lg:pb-32">
         <div className="mt-28">
           <Revelar><h3 className="mb-8 font-display text-4xl font-extrabold tracking-[-0.04em] md:text-6xl">{t(X.sigueme)}</h3></Revelar>
           <div className="border-b border-borde">

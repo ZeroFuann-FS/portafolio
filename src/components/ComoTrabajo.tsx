@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { TEXTOS } from "../data/contenido";
+import { irAlPaso } from "../lib/desplazar";
 import { useT } from "../lib/estado";
 import { Mezcla, Revelar, ease } from "./efectos";
 
@@ -105,6 +106,7 @@ export default function ComoTrabajo() {
   const [paso, setPaso] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   useMotionValueEvent(scrollYProgress, "change", (v) => setPaso(Math.min(pasos.length - 1, Math.max(0, Math.floor(v * pasos.length)))));
+  const ir = (k: number) => irAlPaso(ref.current!, k, pasos.length);
   const p = pasos[paso];
   const monitor = (
     <div className="relative aspect-[610/370] w-full overflow-hidden rounded-[14px] bg-[#0f0f12] shadow-[0_0_110px_-20px_rgba(200,200,215,.28)] ring-[7px] ring-[#26262a] [container-type:inline-size] lg:rounded-[18px] lg:ring-[10px]"><Pantalla paso={paso} /></div>
@@ -118,12 +120,13 @@ export default function ComoTrabajo() {
         </Revelar>
       </div>
       <div ref={ref} className="relative h-[400svh]">
-        <div className="sticky top-0 flex h-svh items-center overflow-hidden lg:pt-14">
+        <div className="sticky top-0 flex h-svh items-center overflow-hidden lg:pb-10 lg:pt-14">
           <div className="mx-auto flex w-full max-w-7xl flex-col px-5 md:px-10 lg:max-w-[1580px]">
-            <div className="relative mx-auto w-full [container-type:inline-size] lg:aspect-[2/1] lg:max-w-[calc((100svh-90px)*2)]">
-              <div className="relative z-10 min-h-[205px] lg:absolute lg:left-0 lg:top-0 lg:min-h-0 lg:w-[45%]">
+            <div className="relative mx-auto w-full [container-type:inline-size] lg:aspect-[2/1] lg:max-w-[calc((100svh-150px)*2)]">
+              <div className="relative z-10 min-h-[205px] pb-5 lg:pb-0 lg:absolute lg:left-0 lg:top-0 lg:min-h-0 lg:w-[45%]">
                 <p className="mb-3 text-[15px] text-tenue lg:text-[max(14px,1.25cqw)]">{t(TEXTOS.ia.caso.nombre)}</p>
-                <div className="flex w-32 gap-1.5" aria-hidden>{pasos.map((_, i) => <span key={i} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i <= paso ? "bg-ac" : "bg-borde"}`} />)}</div>
+                {/* Celular: cada raya se puede tocar */}
+                <div className="-my-3 flex gap-2 lg:hidden">{pasos.map((x, i) => <button key={i} onClick={() => ir(i)} aria-label={t(x.t)} aria-pressed={i === paso} className="flex h-11 flex-1 items-center"><span className={`h-[3px] w-full rounded-full transition-colors duration-500 ${i <= paso ? "bg-ac" : "bg-borde"}`} /></button>)}</div>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={paso} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.28, ease }}>
                     <h3 style={{ whiteSpace: "nowrap" }} className="mt-4 font-display text-[min(2.4rem,8.8cqw)] font-extrabold leading-none tracking-[-0.045em] lg:text-[4.1cqw]">{t(p.t)}</h3>
@@ -136,8 +139,16 @@ export default function ComoTrabajo() {
                 <div aria-hidden className="absolute left-1/2 top-full hidden h-[3.9cqw] w-[5%] -translate-x-1/2 bg-[#26262a] lg:block" />
               </div>
               <Persona paso={paso} caja="0 0 1280 640" className="hidden lg:absolute lg:inset-0 lg:block lg:h-full lg:w-full" />
-              <Persona paso={paso} caja="330 170 500 475" className="mx-auto mt-5 h-[30svh] lg:hidden" />
+              <Persona paso={paso} caja="330 170 500 475" className="mx-auto mt-5 h-[27svh] lg:hidden" />
             </div>
+          </div>
+          {/* Compu: clic para ir directo a cualquier paso */}
+          <div className="absolute inset-x-0 bottom-[2.5svh] z-30 hidden justify-center gap-x-10 lg:flex">
+            {pasos.map((x, i) => (
+              <button key={i} onClick={() => ir(i)} aria-pressed={i === paso} className={`flex min-h-11 items-center gap-2.5 text-lg outline-none transition-colors focus-visible:text-ac ${i === paso ? "font-semibold text-tx" : "text-tenue hover:text-suave"}`}>
+                <span aria-hidden className={`h-2 w-2 rounded-full transition ${i === paso ? "bg-ac" : "scale-50 bg-tenue"}`} />{t(x.t)}
+              </button>
+            ))}
           </div>
         </div>
       </div>

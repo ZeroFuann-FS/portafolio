@@ -78,8 +78,18 @@ const BASE: Record<Exclude<Modo, "contacto">, Forma> = {
   },
 };
 
-// La misma del cierre, más chica: nace del punto, se junta con cada campo que llenas y al enviar vuelve a ser un punto
-const FORMAS: Record<Modo, Forma> = { ...BASE, contacto: { ...BASE.cierre, px: (w, h) => Math.min(h * 0.54, w * 0.52) } };
+// Cruza “Contáctame” rodando de la primera letra a la última y ahí se vuelve el punto
+const encoge = (a: number) => suave((a - 0.62) / 0.36);
+const FORMAS: Record<Modo, Forma> = {
+  ...BASE,
+  contacto: {
+    ...BASE.cierre,
+    px: (w, h) => Math.min(h * 0.86, w * 0.42),
+    grupo: (a, m) => ({ rx: 0.35 + m.y * 0.15, rz: -a * 5.2, s: 1 }),
+    pose: (_, f, a, t) => ({ y: f * 0.92 * (1 - encoge(a)), rx: Math.sin(t * 0.7 + f * 2.4) * 0.05, rz: Math.cos(t * 0.6 + f * 2) * 0.05, s: Math.max(0.0001, 1 - encoge(a)) }),
+    orbita: (a) => [1.2 * (1 - encoge(a)), 0.32 * (1 - encoge(a))],
+  },
+};
 
 interface Props {
   modo?: Modo;
@@ -91,7 +101,7 @@ interface Props {
   centroY?: number;
   /** Solo en “camino”: aquí avisa por dónde va el anillo */
   corteAnio?: RefObject<Corte | null>;
-  /** Solo en “cierre”: el punto del título donde termina la esfera */
+  /** En “cierre” y “contacto”: el punto del título donde termina la esfera */
   destino?: RefObject<HTMLElement | null>;
 }
 
@@ -171,10 +181,12 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
       });
       const v = t * 0.75 + 0.7, [d, sube] = forma.orbita(a);
       punto.position.set(Math.cos(v) * d, Math.sin(v * 0.5) * sube, Math.sin(v) * d);
-      if (modo === "cierre" && destino?.current) { // la esfera viaja hasta el punto del título y toma su tamaño
-        const d2 = destino.current.getBoundingClientRect(), c = lienzo.getBoundingClientRect(), k = cerrada(a), u = ALTO_VISTA / alto;
-        grupo.position.set((d2.left + d2.width / 2 - c.left - ancho / 2) * u * k, (alto / 2 - (d2.top + d2.height / 2 - c.top)) * u * k, 0);
+      if (destino?.current) { // la esfera viaja hasta el punto del título y toma su tamaño
+        const d2 = destino.current.getBoundingClientRect(), c = lienzo.getBoundingClientRect(), u = ALTO_VISTA / alto, cruza = modo === "contacto";
+        const k = cruza ? encoge(a) : cerrada(a), x = d2.left + d2.width / 2, ini = cruza ? destino.current.parentElement!.getBoundingClientRect().left : c.left + ancho / 2;
+        grupo.position.set((ini + (x - ini) * (cruza ? a : k) - c.left - ancho / 2) * u, (alto / 2 - (d2.top + d2.height / 2 - c.top)) * u * k, 0);
         punto.scale.setScalar(1 + ((d2.width * u) / 2 / 0.062 / radio - 1) * k);
+        punto.visible = a <= 0.985; // al llegar queda solo el punto del título
       }
       if (modo === "camino") {
         const i = Math.min(anillos.length - 1, Math.max(0, Math.floor(a))), eje = anillos[i].eje;

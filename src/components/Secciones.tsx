@@ -61,7 +61,7 @@ function Detalle({ i, visto }: { i: number; visto: boolean }) {
       </div>
     );
   }
-  return <Rotador items={CERTIFICADOS.filter((c) => !c.curso || c.n.startsWith("HCIA")).map((c) => c.n.replace("Certified ", ""))} cada={2600} activo={visto} className="text-sm font-medium text-suave" />;
+  return <Rotador items={CERTIFICADOS.map((c) => c.n.replace("Certified ", ""))} cada={2600} activo={visto} className="text-sm font-medium text-suave" />;
 }
 
 export function Numeros() {

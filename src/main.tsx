@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import Lenis from "lenis";
 import { motion, useScroll, useSpring } from "motion/react";
 import "./index.css";
+import { registrar } from "./lib/desplazar";
 import { Proveedor } from "./lib/estado";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
@@ -23,10 +24,11 @@ function DesplazamientoSuave() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({ duration: 1.1, anchors: { offset: -70 } });
+    registrar(lenis);
     let id = 0;
     const raf = (t: number) => { lenis.raf(t); id = requestAnimationFrame(raf); };
     id = requestAnimationFrame(raf);
-    return () => { cancelAnimationFrame(id); lenis.destroy(); };
+    return () => { cancelAnimationFrame(id); registrar(null); lenis.destroy(); };
   }, []);
   return null;
 }

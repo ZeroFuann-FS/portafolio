@@ -60,7 +60,7 @@ export const TEXTOS = {
     { valor: 5, sufijo: "", t: { es: "negocios con los que he trabajado", en: "businesses I've worked with" } },
     { valor: 2024, sufijo: "", t: { es: "trabajando con clientes reales", en: "working with real clients" }, sinAnimar: true },
     { valor: 6, sufijo: "+", t: { es: "proyectos publicados en línea", en: "projects live online" } },
-    { valor: 5, sufijo: "", t: { es: "certificaciones (Pega, Anthropic, Huawei)", en: "certifications (Pega, Anthropic, Huawei)" } },
+    { valor: 4, sufijo: "", t: { es: "certificaciones (Pega, Anthropic)", en: "certifications (Pega, Anthropic)" } },
   ],
   sobreMi: {
     titulo: { es: "Sobre mí", en: "About me" },
@@ -178,9 +178,8 @@ if (ticket.completo) {
   },
   experiencia: {
     titulo: { es: "Experiencia", en: "Experience" },
-    certTitulo: { es: "Certificaciones y cursos", en: "Certifications and courses" },
+    certTitulo: { es: "Certificaciones", en: "Certifications" },
     reconocimientos: { es: "Reconocimientos", en: "Recognition" },
-    curso: { es: "curso", en: "course" },
     cerrar: { es: "Cerrar", en: "Close" },
     verificar: { es: "Verificar", en: "Verify" },
   },
@@ -388,7 +387,7 @@ export const STACK: Tecnologia[] = [
   { id: "postman", n: "Postman", icono: "/stack/postman.svg", cat: "herramientas", nivel: 2, uso: { es: "Probar APIs antes de conectarlas al frontend", en: "Testing APIs before wiring them to the frontend" } },
   { id: "figma", n: "Figma", icono: "/stack/figma.svg", cat: "herramientas", nivel: 2, uso: { es: "Bocetos y diseño de interfaces antes de programar", en: "Sketches and UI design before coding" } },
   { id: "canva", n: "Canva", icono: "/stack/canva.svg", cat: "herramientas", nivel: 2, uso: { es: "Gráficos y materiales para clientes y presentaciones", en: "Graphics and materials for clients and presentations" } },
-  { id: "arduino", n: "Arduino", icono: "/stack/arduino.svg", cat: "herramientas", nivel: 2, uso: { es: "Proyectos de IoT en la carrera y el curso HCIA-IoT", en: "IoT projects at university and the HCIA-IoT course" } },
+  { id: "arduino", n: "Arduino", icono: "/stack/arduino.svg", cat: "herramientas", nivel: 2, uso: { es: "Proyectos de IoT en la carrera", en: "IoT projects at university" } },
   // Metodologías y negocio
   { id: "scrum", n: "Scrum", simbolo: "scrum", cat: "metodo", nivel: 2, uso: { es: "Trabajo por sprints en proyectos en equipo", en: "Sprint-based work in team projects" } },
   { id: "pega", n: "Pega (visión de negocio)", en: "Pega (business side)", simbolo: "negocio", cat: "metodo", nivel: 2, uso: { es: "Certified Pega Business Architect, para alinear el software con el negocio", en: "Certified Pega Business Architect, aligning software with the business" } },
@@ -432,15 +431,11 @@ export const EXPERIENCIA = [
 ];
 
 /** Certificaciones y cursos. `img` = foto del certificado (sin metadatos) que se abre en grande; `url` = enlace oficial para verificar. */
-export const CERTIFICADOS: { n: string; e: string; f: string; url?: string; img?: string; curso?: boolean }[] = [
+export const CERTIFICADOS: { n: string; e: string; f: string; url?: string; img?: string }[] = [
   { n: "Certified Pega Business Architect", e: "Pegasystems", f: "2025", img: "/img/certificados/pega.webp" },
   { n: "Claude Code 101", e: "Anthropic", f: "2026", url: "https://verify.skilljar.com/c/c9y7v4ffoudj" },
   { n: "Claude Platform 101", e: "Anthropic", f: "2026", url: "https://verify.skilljar.com/c/fgozju7db5yq" },
   { n: "Claude 101", e: "Anthropic", f: "2026", url: "https://verify.skilljar.com/c/6pm7bappna2d" },
-  { n: "HCIA-IoT V3.0", e: "Huawei", f: "2026", img: "/img/certificados/huawei-hcia-iot.webp", curso: true },
-  { n: "Overview of IoT Technologies", e: "Huawei", f: "2026", img: "/img/certificados/huawei-iot.webp", curso: true },
-  { n: "Fundamentos de las redes inalámbricas", e: "TecNM", f: "2025", img: "/img/certificados/tecnm-redes.webp", url: "https://mooc.tecnm.mx/certificates/7ccdb7788e434ad4987e99b5a72b1e68", curso: true },
-  { n: "Introducción a las Tecnologías Emergentes", e: "Emtech y Santander", f: "2024", img: "/img/certificados/emtech-tecnologias-emergentes.webp", curso: true },
 ];
 
 /** Reconocimientos con SystCo IA (sin imagen: las constancias traen nombres de otras personas). */
