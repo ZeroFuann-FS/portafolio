@@ -53,7 +53,7 @@ function Hoja({ i, entra }: { i: number; entra: MotionValue<number> }) {
 }
 function Documentos({ entra }: { entra: MotionValue<number> }) {
   const t = useT();
-  const opacity = useTransform(entra, [0.8, 1], [0, 1]);
+  const opacity = useTransform(() => Math.max(0, (entra.get() - 0.8) * 5));
   return (
     <div className="py-[4%]">
       <div className="grid grid-cols-3 gap-[3%]">{HOJAS.map((_, i) => <Hoja key={i} i={i} entra={entra} />)}</div>
@@ -96,7 +96,8 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
   const { scrollYProgress: tapa } = useScroll({ target: sigue, offset: ["start end", "start start"] });
   const ultimo = i === PROYECTOS.length - 1;
   const scale = useTransform(tapa, [0, 1], [1, ultimo ? 1 : 0.92]);
-  const sombra = useTransform(tapa, [0, 1], [0, ultimo ? 0 : 0.7]);
+  // En forma de función: con rangos, el navegador anima la opacidad por su cuenta y con estas marcas la calcula mal
+  const sombra = useTransform(() => (ultimo ? 0 : tapa.get() * 0.7));
 
   // La pantalla llega acostada y se endereza; el mouse la inclina un poco
   const mx = useMotionValue(0), my = useMotionValue(0);
@@ -113,7 +114,7 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
   return (
     <article ref={ref} onPointerMove={mover} style={{ top }} className="sticky">
       <motion.div style={quieta ? undefined : { scale }} className="relative min-h-svh origin-top overflow-hidden rounded-t-[28px] border-t border-borde bg-bg2 lg:rounded-t-[44px]">
-        <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-5 pb-12 pt-10 md:px-10 lg:pb-[5svh] lg:pt-[7svh]">
+        <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-5 pb-12 pt-10 md:px-10 lg:pb-[4svh] lg:pt-[max(8svh,88px)]">
           <motion.h3 style={{ whiteSpace: "nowrap", x: quieta ? 0 : nombreX, fontSize: `min(${(118 / Math.max(p.nombre.length, 6.5)).toFixed(1)}vw, ${Math.round(1900 / Math.max(p.nombre.length, 6.5))}px, 27svh)` }}
             className="font-display font-extrabold leading-[0.95] tracking-[-0.055em]">{p.nombre}</motion.h3>
           <div className="relative z-10 grid flex-1 gap-x-14 gap-y-12 max-lg:mt-2 lg:grid-cols-[0.82fr_1.18fr]">
@@ -165,7 +166,7 @@ export default function Proyectos() {
   // Marcas sin alto antes de cada panel: miden el avance aunque el panel esté fijo
   const marcas = useRef(Array.from({ length: PROYECTOS.length + 1 }, () => ({ current: null as HTMLDivElement | null }))).current;
   return (
-    <section id="proyectos">
+    <section aria-label={t(TEXTOS.proyectos.titulo)}>
       <div className="mx-auto max-w-7xl px-5 pb-14 pt-20 md:px-10 md:pb-20">
         <Revelar>
           <h2 className="font-display text-5xl font-extrabold tracking-[-0.04em] md:text-7xl">{t(TEXTOS.proyectos.titulo)}</h2>
@@ -173,9 +174,13 @@ export default function Proyectos() {
         </Revelar>
       </div>
       <div className="relative">
+        {/* El menú llega aquí: con Brío ya acomodado, no a la mitad */}
+        <div id="proyectos" aria-hidden className="absolute top-[20px] lg:top-[110px]" />
         {PROYECTOS.flatMap((p, i) => [
           <div key={`m${p.id}`} ref={marcas[i]} aria-hidden />,
           <Panel key={p.id} p={p} i={i} marca={marcas[i]} sigue={marcas[i + 1]} />,
+          // Tramo en que el proyecto se queda quieto para leerlo
+          <div key={`p${p.id}`} aria-hidden className="h-[45svh] lg:h-[80svh]" />,
         ])}
         <div ref={marcas[PROYECTOS.length]} aria-hidden />
       </div>
