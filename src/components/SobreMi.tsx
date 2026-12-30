@@ -33,7 +33,7 @@ const TIRAS = 9;
 function Tira({ i, p, quieta }: { i: number; p: MotionValue<number>; quieta: boolean }) {
   const y = useTransform(p, [0, 1], [`${(i % 2 ? 1 : -1) * (18 + ((i * 37) % 30))}%`, "0%"]);
   return (
-    <motion.div style={quieta ? undefined : { y }} className="group relative h-full overflow-hidden">
+    <motion.div style={quieta ? undefined : { y }} className="group relative h-full overflow-hidden will-change-transform">
       <img src="/img/foto-noche.webp" alt="" loading="lazy" className="absolute top-0 h-full max-w-none object-cover object-[50%_40%] contrast-[1.15] grayscale transition-[filter] duration-700 group-hover:grayscale-0 group-hover:duration-200"
         style={{ width: `${TIRAS * 100}%`, left: `${-i * 100}%` }} />
     </motion.div>

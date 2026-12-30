@@ -1,6 +1,7 @@
 /* Piezas de animación reutilizables. Todas respetan "reducir movimiento". */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { animate, motion, useInView, useReducedMotion, useTransform, type MotionValue } from "motion/react";
+import { TACTIL } from "../lib/aparato";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -70,4 +71,18 @@ export function Relleno({ texto, avance }: { texto: string; avance: MotionValue<
 /** Texto en gris con lo importante en blanco: lo que va entre *asteriscos*. */
 export function Mezcla({ texto }: { texto: string }) {
   return <>{texto.split("*").map((p, i) => (i % 2 ? <strong key={i} className="font-semibold text-tx [word-spacing:0.08em]">{p}</strong> : p))}</>;
+}
+
+/** Cuándo crear una esfera 3D: al acercarse. En celular se adelanta mientras se lee la portada, para que no dé un tirón a media bajada. */
+export function useCerca(ref: RefObject<Element | null>, espera: number) {
+  const cerca = useInView(ref, { once: true, margin: "600px" });
+  const [antes, setAntes] = useState(false);
+  useEffect(() => {
+    if (!TACTIL) return;
+    let id = 0;
+    const contar = () => { clearTimeout(id); id = window.setTimeout(() => setAntes(true), espera); }; // cada movimiento lo aplaza
+    contar(); addEventListener("scroll", contar, { passive: true });
+    return () => { clearTimeout(id); removeEventListener("scroll", contar); };
+  }, [espera]);
+  return cerca || antes;
 }

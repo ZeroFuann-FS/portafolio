@@ -1,10 +1,10 @@
 /* Cierre: la esfera de la portada se cierra y queda como el punto morado del título. En Contáctame cruza la palabra y la va llenando. */
 import { Suspense, lazy, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { PERFIL, TEXTOS } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import { guardarMensaje } from "../lib/servicios-externos";
-import { Relleno, Revelar } from "./efectos";
+import { Relleno, Revelar, useCerca } from "./efectos";
 import { BotonCopiar, Enviando, NotaPrivacidad, PalomitaDibujada, boton, campo } from "./formularios";
 import { IcoCorreo, IcoDescargar, IcoEnviar, IcoEsfera, IcoExterno, IcoGitHub, IcoInstagram, IcoLinkedIn, IcoYouTube } from "./iconos";
 
@@ -17,7 +17,7 @@ function Cierre() {
   const quieta = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
   const punto = useRef<HTMLSpanElement>(null);
-  const cerca = useInView(ref, { once: true, margin: "600px" });
+  const cerca = useCerca(ref, 1500);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
   // Empieza cuando la zona asoma a la mitad y termina antes de soltarse, para que se alcance a leer
   const avance = useTransform(scrollYProgress, [0.22, 0.84], [0, 1]);
@@ -36,7 +36,7 @@ function Cierre() {
             {quieta ? t(X.titulo) : <Relleno texto={t(X.titulo)} avance={texto} />}
             <motion.span ref={punto} aria-hidden style={quieta ? undefined : { opacity: queda }} className="ml-[0.06em] inline-block h-[0.17em] w-[0.17em] rounded-full bg-ac" />
           </h2>
-          <motion.div style={quieta ? undefined : { opacity: abajo, y: abajoY }} className="mt-8 lg:mt-10">
+          <motion.div style={quieta ? undefined : { opacity: abajo, y: abajoY }} className="will-change-transform mt-8 lg:mt-10">
             <p className="mx-auto max-w-[34ch] text-xl text-suave md:text-2xl">{t(X.sub)}</p>
             <p className="mt-6 flex flex-wrap items-center justify-center gap-x-5">
               <a href={`mailto:${PERFIL.correo}`} className="inline-flex min-h-11 items-center gap-3 text-[min(1.25rem,4.500vw)] font-semibold underline decoration-borde decoration-2 underline-offset-[7px] transition hover:decoration-ac"><IcoCorreo size={22} className="shrink-0" />{PERFIL.correo}</a>
@@ -114,7 +114,7 @@ function Contactame() {
   const { tema } = useEstado();
   const quieta = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null), punto = useRef<HTMLSpanElement>(null);
-  const cerca = useInView(ref, { once: true, margin: "500px" });
+  const cerca = useCerca(ref, 2300);
   const { scrollYProgress: avance } = useScroll({ target: ref, offset: ["start 75%", "start 6%"] });
   const queda = useTransform(() => (avance.get() > 0.985 ? 1 : 0));
   const enlace = "group flex min-h-14 items-center gap-4 text-xl font-semibold transition hover:text-ac";

@@ -97,7 +97,7 @@ export default function Nav() {
 
   return (
     <motion.header animate={{ y: oculto ? -90 : 0 }} transition={{ duration: 0.35 }}
-      className={`fixed inset-x-0 top-0 z-50 transition-colors ${arriba ? "" : "border-b border-linea bg-bg/80 backdrop-blur-xl"}`}>
+      className={`fixed inset-x-0 top-0 z-50 transition-colors ${arriba ? "" : "border-b border-linea bg-bg/95 lg:bg-bg/80 lg:backdrop-blur-xl"}`}>
       <nav className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-5 md:px-10">
         <div className="flex items-center gap-3">
           <Logo />

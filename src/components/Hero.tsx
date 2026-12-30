@@ -56,10 +56,12 @@ export default function Hero() {
   return (
     <section ref={ref} className={`relative ${reduce ? "" : "h-[145svh]"}`}>
       <div className="sticky top-0 h-svh min-h-[560px] overflow-hidden">
-        <motion.div className="absolute inset-0 [mask-image:linear-gradient(#000_78%,transparent)]" style={reduce ? undefined : { opacity: apagar }}>
+        <motion.div className="absolute inset-0 will-change-[opacity]" style={reduce ? undefined : { opacity: apagar }}>
           <Suspense fallback={null}><Esfera tema={tema} avance={abrir} quieta={reduce} centroY={CENTRO} /></Suspense>
+          {/* Desvanecido de abajo: encima y no como máscara, que en Safari se recalcula en cada cuadro */}
+          <div aria-hidden className="absolute inset-x-0 bottom-0 z-[25] h-[22%] bg-gradient-to-t from-bg to-transparent" />
           <div className="absolute inset-x-0 z-10 -translate-y-1/2" style={{ top: `${CENTRO * 100}%` }}>
-            <motion.div style={reduce ? undefined : { y: nombreY }}><Nombre /></motion.div>
+            <motion.div className="will-change-transform" style={reduce ? undefined : { y: nombreY }}><Nombre /></motion.div>
           </div>
         </motion.div>
         <motion.div className="absolute inset-x-0 bottom-0 z-30" style={reduce ? undefined : { opacity: pie }}>
@@ -76,7 +78,7 @@ export default function Hero() {
                 <a href="#proyectos" className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-tx px-5 text-[15px] sm:px-6 font-semibold text-bg transition hover:opacity-90 active:scale-[0.97]">
                   {t(TEXTOS.hero.verProyectos)} <IcoFlecha size={17} className="transition group-hover:translate-x-1" />
                 </a>
-                <a href={PERFIL.cv} download className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-borde bg-bg/60 px-5 text-[15px] sm:px-6 font-semibold backdrop-blur transition hover:border-tenue active:scale-[0.97]">
+                <a href={PERFIL.cv} download className="group inline-flex h-12 items-center gap-2.5 rounded-full border border-borde bg-bg/60 px-5 text-[15px] sm:px-6 font-semibold lg:backdrop-blur transition hover:border-tenue active:scale-[0.97]">
                   {t(TEXTOS.hero.cv)} <IcoDescargar size={17} className="transition group-hover:translate-y-0.5" />
                 </a>
               </div>

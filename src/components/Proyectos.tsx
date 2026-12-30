@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent as Puntero, type RefObje
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { OTROS, PROYECTOS, TEXTOS, type Proyecto } from "../data/contenido";
 import { irA } from "../lib/desplazar";
+import { TACTIL } from "../lib/aparato";
 import { useEstado, useT } from "../lib/estado";
 import { Mezcla, Revelar } from "./efectos";
 import { IcoExterno } from "./iconos";
@@ -38,7 +39,7 @@ function Hoja({ i, entra }: { i: number; entra: MotionValue<number> }) {
   const x = useTransform(entra, [0.35, 1], [`${(1 - i) * 92}%`, "0%"]);
   const rotate = useTransform(entra, [0.35, 1], [(i - 1) * 9, (i - 1) * 2.5]);
   return (
-    <motion.div style={{ x, rotate }} className="bg-[#f6f6f7] px-[7%] pb-[14%] pt-[9%] text-[#0a0a0b] shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]">
+    <motion.div style={{ x, rotate }} className="will-change-transform bg-[#f6f6f7] px-[7%] pb-[14%] pt-[9%] text-[#0a0a0b] shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]">
       <p className="font-display text-[clamp(.72rem,1.35vw,1.25rem)] font-bold tracking-[-0.02em]">{t(h.t)}</p>
       <p className="text-[clamp(.6rem,.85vw,.82rem)] text-[#63636b]">{t(h.d)}</p>
       <div className="mt-[14%] border-t border-[#0a0a0b]">
@@ -85,12 +86,12 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
   const quieta = useReducedMotion() ?? false;
   const ref = useRef<HTMLElement>(null);
   // Si la pantalla es más chica que el panel, primero se termina de leer y luego se queda fijo
-  const [top, setTop] = useState(0);
+  // (con lvh y no con innerHeight: en iPhone cambia al esconderse la barra de Safari y la pantalla brincaba)
+  const [alto, setAlto] = useState(0);
   useEffect(() => {
-    const medir = () => setTop(Math.min(0, innerHeight - ref.current!.offsetHeight));
-    const o = new ResizeObserver(medir);
-    o.observe(ref.current!); addEventListener("resize", medir);
-    return () => { o.disconnect(); removeEventListener("resize", medir); };
+    const o = new ResizeObserver(() => setAlto(ref.current!.offsetHeight));
+    o.observe(ref.current!);
+    return () => o.disconnect();
   }, []);
 
   const { scrollYProgress: entra } = useScroll({ target: marca, offset: ["start end", "start start"] });
@@ -113,11 +114,11 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
   };
 
   return (
-    <article ref={ref} onPointerMove={mover} style={{ top }} className="sticky">
-      <motion.div style={quieta ? undefined : { scale }} className="relative min-h-svh origin-top overflow-hidden rounded-t-[28px] border-t border-borde bg-bg2 lg:rounded-t-[44px]">
+    <article ref={ref} onPointerMove={mover} style={{ top: `min(0px, calc(100lvh - ${alto}px))` }} className="sticky">
+      <motion.div style={quieta || TACTIL ? undefined : { scale }} className="relative min-h-svh origin-top overflow-hidden rounded-t-[28px] border-t border-borde bg-bg2 lg:rounded-t-[44px]">
         <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-5 pb-24 pt-10 md:px-10 lg:pb-[76px] lg:pt-[max(7svh,72px)]">
           <motion.h3 style={{ whiteSpace: "nowrap", x: quieta ? 0 : nombreX, fontSize: `min(${(118 / Math.max(p.nombre.length, 6.5)).toFixed(1)}vw, ${Math.round(1900 / Math.max(p.nombre.length, 6.5))}px, 21.5svh)` }}
-            className="font-display font-extrabold leading-[0.95] tracking-[-0.055em]">{p.nombre}</motion.h3>
+            className="will-change-transform font-display font-extrabold leading-[0.95] tracking-[-0.055em]">{p.nombre}</motion.h3>
           <div className="relative z-10 grid flex-1 gap-x-14 gap-y-12 max-lg:mt-2 lg:grid-cols-[0.82fr_1.18fr]">
             <div className="flex flex-col justify-center max-lg:order-2 lg:pt-6">
               <p className="text-[15px] text-tenue">{t(p.tipo)}</p>
@@ -130,13 +131,13 @@ function Panel({ p, i, marca, sigue }: { p: Proyecto; i: number; marca: RefObjec
               <Enlaces p={p} />
             </div>
             <div className="flex items-center [perspective:1500px] max-lg:mb-6 lg:-mt-[17svh]">
-              <motion.div style={quieta ? undefined : { rotateX, rotateY, y }} className="relative w-full [transform-style:preserve-3d]">
+              <motion.div style={quieta ? undefined : { rotateX, rotateY, y }} className="relative w-full will-change-transform [transform-style:preserve-3d]">
                 {p.img ? <Pantallas p={p} /> : <Documentos entra={entra} />}
               </motion.div>
             </div>
           </div>
         </div>
-        {!quieta && <motion.div aria-hidden style={{ opacity: sombra }} className="pointer-events-none absolute inset-0 z-30 bg-black" />}
+        {!quieta && <motion.div aria-hidden style={{ opacity: sombra }} className="pointer-events-none absolute inset-0 z-30 bg-black will-change-[opacity]" />}
       </motion.div>
     </article>
   );

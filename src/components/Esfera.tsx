@@ -1,5 +1,6 @@
 /* Anillos en 3D (la esfera de Alix). Se dibujan en dos mitades: la de atrás en un lienzo debajo
-   del contenido y la de enfrente encima, así el nombre o el año quedan atravesándolos. */
+   del contenido y la de enfrente encima, así el nombre o el año quedan atravesándolos.
+   Cada lienzo dibuja su mitad: copiar la imagen de uno a otro en cada cuadro trababa Safari. */
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import type { MotionValue } from "motion/react";
@@ -112,21 +113,24 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
   useEffect(() => {
     const forma = FORMAS[modo];
     const lienzo = frente.current!, fondo = atras.current!;
-    const ctx = fondo.getContext("2d");
-    let render: WebGLRenderer;
-    try { render = new WebGLRenderer({ canvas: lienzo, alpha: true, antialias: true, powerPreference: "high-performance" }); }
+    const nuevo = (canvas: HTMLCanvasElement) => new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+    let renders: WebGLRenderer[];
+    try { renders = [nuevo(fondo), nuevo(lienzo)]; }
     catch { return; } // sin WebGL la portada se queda solo con el nombre
     const chico = innerWidth < 768;
-    render.toneMapping = ACESFilmicToneMapping;
-    render.setClearColor(0x000000, 0);
-
     const escena = new Scene();
     const camara = new PerspectiveCamera(FOV, 1, 0.1, 30);
     camara.position.z = DIST;
-    const pmrem = new PMREMGenerator(render);
-    const cuarto = new RoomEnvironment();
-    const entorno = pmrem.fromScene(cuarto, 0.03);
-    escena.environment = entorno.texture;
+    // Una mitad por lienzo, cada una con su reflejo y su corte: −1 lo de atrás, 1 lo de enfrente
+    const mitades = renders.map((render, i) => {
+      render.toneMapping = ACESFilmicToneMapping;
+      render.setClearColor(0x000000, 0);
+      const pmrem = new PMREMGenerator(render), cuarto = new RoomEnvironment(), entorno = pmrem.fromScene(cuarto, 0.03);
+      cuarto.dispose(); pmrem.dispose();
+      // El corte va después del reflejo: si no, el reflejo sale a la mitad
+      render.clippingPlanes = [new Plane(new Vector3(0, 0, i ? 1 : -1), 0)];
+      return { render, entorno };
+    });
 
     const oscuro = tema === "oscuro";
     const metal = new MeshStandardMaterial({ color: new Color(oscuro ? "#8b8b93" : "#77777f"), metalness: 1, roughness: 0.16, envMapIntensity: oscuro ? 1.15 : 1.1 });
@@ -145,10 +149,6 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
     const luz = new PointLight(morado, oscuro ? 5 : 3, 3);
     grupo.add(punto); punto.add(luz);
 
-    // Un solo plano que se voltea: primero lo de atrás, luego lo de enfrente
-    const corte = new Plane(new Vector3(0, 0, -1), 0);
-    render.clippingPlanes = [corte];
-
     let ancho = 0, alto = 0, radio = 1;
     let previo = 0, salto = 0, antes = 0; // para que el punto pase de un anillo a otro sin brincar
     const normal = new Vector3(), centro = new Vector3();
@@ -156,8 +156,7 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
       const c = lienzo.parentElement!.getBoundingClientRect();
       ancho = c.width; alto = c.height;
       const dpr = Math.min(devicePixelRatio, chico ? 1.5 : 1.75);
-      render.setPixelRatio(dpr); render.setSize(ancho, alto, false);
-      fondo.width = lienzo.width; fondo.height = lienzo.height;
+      mitades.forEach(({ render }) => { render.setPixelRatio(dpr); render.setSize(ancho, alto, false); });
       camara.aspect = ancho / alto; camara.updateProjectionMatrix();
       radio = (forma.px(ancho, alto) / alto) * ALTO_VISTA / 2;
       grupo.position.y = (0.5 - centroY) * ALTO_VISTA;
@@ -200,9 +199,7 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
           corteAnio.current = { y: (centro.y - grupo.position.y + (normal.x * centro.x + normal.z * centro.z) / normal.y) * px, pend: -normal.x / normal.y };
         }
       }
-      corte.normal.z = -1; render.render(escena, camara);
-      if (ctx) { ctx.clearRect(0, 0, fondo.width, fondo.height); ctx.drawImage(lienzo, 0, 0); }
-      corte.normal.z = 1; render.render(escena, camara);
+      mitades.forEach(({ render, entorno }) => { escena.environment = entorno.texture; render.render(escena, camara); });
     };
 
     let id = 0, visible = true;
@@ -225,7 +222,7 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
       removeEventListener("pointermove", mover); document.removeEventListener("visibilitychange", arrancar);
       escena.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); o.material.dispose(); } });
       if (corteAnio) corteAnio.current = null;
-      entorno.dispose(); cuarto.dispose(); pmrem.dispose(); render.dispose();
+      mitades.forEach(({ render, entorno }) => { entorno.dispose(); render.dispose(); });
     };
   }, [modo, tema, avance, quieta, centroY, corteAnio, destino]);
 
