@@ -41,26 +41,26 @@ const FORMAS: Record<Modo, Forma> = {
     }),
     orbita: (a) => [1.2 + a * 0.6, 0.32],
   },
-  // Cuatro órbitas alrededor de la foto, a la altura del pecho para no tapar la cara
+  // Tres órbitas alrededor de la foto, abajo de la cara para no taparla
   retrato: {
-    anillos: 4,
+    anillos: 3,
     radio: () => 1,
-    px: (w) => w * 0.56,
-    grupo: (a, m) => ({ rx: 0.34 + m.y * 0.12, rz: -0.2 - m.x * 0.14 + (1 - a) * 0.5, s: 0.55 + a * 0.45 }),
+    px: (w) => w * 0.74,
+    grupo: (a, m) => ({ rx: 0.3 + m.y * 0.12, rz: -0.16 - m.x * 0.14 + (1 - a) * 0.5, s: 0.55 + a * 0.45 }),
     pose: (i, f, a, t) => ({
       y: f * 0.09 * (3 - a * 2), rx: Math.sin(t * 0.6 + i) * 0.045, rz: Math.cos(t * 0.5 + i * 1.3) * 0.045,
-      s: 1 + i * 0.19 + Math.sin(t * 1.2 - i * 0.7) * 0.012,
+      s: 1 + i * 0.12 + Math.sin(t * 1.2 - i * 0.7) * 0.012,
     }),
-    orbita: () => [1.57, 0.06],
+    orbita: () => [1.24, 0.05],
   },
   // Un anillo por etapa, uno debajo de otro: suben conforme bajas y el que toca rodea al año
   camino: {
-    anillos: 5,
+    anillos: 6,
     radio: () => 1,
     px: (w) => w * 0.76,
     grupo: (_, m) => ({ rx: 0.36 + m.y * 0.14, rz: -0.12 - m.x * 0.12, s: 1 }),
     pose: (i, _, a, t) => {
-      const d = a * 4 - i; // etapas de distancia con la que se está leyendo
+      const d = a * 5 - i; // etapas de distancia con la que se está leyendo
       const lejos = Math.min(1, Math.abs(d));
       return { y: Math.sign(d) * Math.pow(Math.abs(d), 0.8) * 0.62, rx: Math.sin(t * 0.7 + i) * 0.05, rz: Math.cos(t * 0.6 + i) * 0.05 + d * 0.06, s: 1 - lejos * 0.42 };
     },

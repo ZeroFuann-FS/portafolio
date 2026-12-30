@@ -81,13 +81,46 @@ export const TEXTOS = {
     ],
     lineaTitulo: { es: "Mi camino", en: "My path" },
   },
+  // En los puntos, lo que va entre *asteriscos* se ve en blanco
   linea: [
-    { fecha: "2022", tipo: "trabajo", tag: { es: "Primer trabajo", en: "First job" }, titulo: { es: "Servicio social", en: "Social service" }, t: { es: "Bases de datos de expedientes en la Jurisdicción Sanitaria IV.", en: "Record databases at Jurisdicción Sanitaria IV." } },
-    { fecha: "2022", tipo: "escuela", tag: { es: "Escuela", en: "School" }, titulo: { es: "Ingeniería en TICs", en: "ICT Engineering" }, t: { es: "Entro al Instituto Tecnológico Superior de Misantla.", en: "I start at Instituto Tecnológico Superior de Misantla." } },
-    { fecha: "2024", tipo: "trabajo", tag: { es: "Clientes", en: "Clients" }, titulo: { es: "Mi primer cliente", en: "My first client" }, t: { es: "Grupo MANBAL me busca para su sitio y lo entrego en 2025.", en: "Grupo MANBAL hires me for its site; delivered in 2025." } },
-    { fecha: "2025", tipo: "proyecto", tag: { es: "IA y negocio", en: "AI & business" }, titulo: { es: "SystCo IA y Pega", en: "SystCo AI and Pega" }, t: { es: "Visión por computadora y Certified Pega Business Architect.", en: "Computer vision and Certified Pega Business Architect." } },
-    { fecha: "2026", tipo: "proyecto", tag: { es: "Producto", en: "Product" }, titulo: { es: "Residencia y Brío", en: "Residency and Brío" }, t: { es: "Residencia profesional, certificaciones de Anthropic y lanzo Brío.", en: "Professional residency, Anthropic certifications and I launch Brío." } },
-  ],
+    { fecha: "2022", tag: { es: "Primer trabajo con datos", en: "First job with data" }, titulo: { es: "Servicio social", en: "Social service" },
+      t: { es: "En la Jurisdicción Sanitaria IV organicé expedientes clínicos durante la contingencia por COVID-19. Ahí vi por primera vez cuánto cambia un trabajo cuando la información está en orden.", en: "At Jurisdicción Sanitaria IV I organized clinical records during the COVID-19 contingency. That's where I first saw how much a job changes when the information is in order." },
+      puntos: [
+        { es: "Depuré bases de datos en *Excel y Access*", en: "Cleaned up databases in *Excel and Access*" },
+        { es: "Hice *reportes* para tomar decisiones", en: "Built *reports* for decision-making" },
+      ] },
+    { fecha: "2022", tag: { es: "Escuela", en: "School" }, titulo: { es: "Ingeniería en TICs", en: "ICT Engineering" },
+      t: { es: "Entro al Tecnológico de Misantla. Aquí aprendí a programar, a trabajar en equipo y a terminar proyectos que alguien más va a usar.", en: "I start at the Tecnológico de Misantla. This is where I learned to code, to work in a team and to finish projects someone else will use." },
+      puntos: [
+        { es: "Bases con *Java, PHP y SQL*", en: "Foundations in *Java, PHP and SQL*" },
+        { es: "*Nexus-TIC*, un orientador para elegir empresa de residencias", en: "*Nexus-TIC*, an advisor to pick a residency company" },
+      ] },
+    { fecha: "2024", tag: { es: "Clientes", en: "Clients" }, titulo: { es: "Mi primer cliente", en: "My first client" }, img: "/img/manbal-laptop.webp",
+      t: { es: "Grupo MANBAL, un despacho de topografía, me busca para hacer su sitio. Lo entrego en 2025 y después llegan FANA, Minea, Lupac y Alitas Lita.", en: "Grupo MANBAL, a surveying firm, hires me to build its site. I deliver it in 2025, and then come FANA, Minea, Lupac and Alitas Lita." },
+      puntos: [
+        { es: "Un *cotizador en línea* para medir terrenos", en: "An *online quote tool* for land surveys" },
+        { es: "Trato directo, de la *primera reunión a publicarlo*", en: "Direct contact, from the *first meeting to launch*" },
+      ] },
+    { fecha: "2025", tag: { es: "IA y negocio", en: "AI and business" }, titulo: { es: "SystCo IA y Pega", en: "SystCo AI and Pega" }, img: "/img/systco-laptop-oscuro.webp",
+      t: { es: "Empiezo mi tesis en equipo de dos: un estacionamiento de Misantla que llevaba todo en una libreta. También me certifico como Pega Business Architect.", en: "I start my thesis in a team of two: a parking lot in Misantla that kept everything in a notebook. I also become a Certified Pega Business Architect." },
+      puntos: [
+        { es: "Entrada en *57 segundos*, contra 5 a 10 minutos en papel", en: "Check-in in *57 seconds*, versus 5 to 10 minutes on paper" },
+        { es: "*30 de 30* cobros correctos en las pruebas", en: "*30 out of 30* fees correct in testing" },
+      ] },
+    { fecha: "2026", tag: { es: "Agosto a diciembre", en: "August to December" }, titulo: { es: "Residencia en Synesia Labs", en: "Residency at Synesia Labs" },
+      t: { es: "Entro al equipo de desarrollo como full stack, con un flujo asistido por IA, de los requerimientos a la entrega.", en: "I join the development team as a full stack developer, with an AI-assisted workflow, from requirements to delivery." },
+      puntos: [
+        { es: "Pasé requerimientos a *arquitectura, lógica e interfaces*", en: "Turned requirements into *architecture, logic and interfaces*" },
+        { es: "Armé *prototipos en ciclos cortos* para validar con el equipo", en: "Built *prototypes in short cycles* to validate with the team" },
+        { es: "*Revisé y probé* el código hecho con IA antes de entregarlo", en: "*Reviewed and tested* AI-generated code before shipping it" },
+      ] },
+    { fecha: "2026", tag: { es: "Producto propio", en: "Own product" }, titulo: { es: "Lanzo Brío", en: "I launch Brío" }, img: "/img/brio-laptop-oscuro.webp",
+      t: { es: "Una app gratis de comida, gym y hábitos que funciona sin internet. La hice para mí, y ahora otras personas la usan y me dicen qué mejorar.", en: "A free food, gym and habits app that works offline. I built it for myself, and now other people use it and tell me what to improve." },
+      puntos: [
+        { es: "Más de *120 recetas* con calorías y costo", en: "More than *120 recipes* with calories and cost" },
+        { es: "Lo que reportan los usuarios se vuelve *mejora*", en: "What users report becomes an *improvement*" },
+      ] },
+  ] as { fecha: string; tag: T; titulo: T; t: T; puntos: T[]; img?: string }[],
   proyectos: {
     titulo: { es: "Proyectos destacados", en: "Featured projects" },
     sub: { es: "Casos reales, con el problema que había, lo que construí y con qué.", en: "Real cases, with the problem, what I built and how." },

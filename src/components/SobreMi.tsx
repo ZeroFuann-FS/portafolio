@@ -29,7 +29,7 @@ function Palabra({ w, p, desde, hasta }: { w: string; p: MotionValue<number>; de
   return <motion.span style={{ opacity }}>{w} </motion.span>;
 }
 
-/** Foto recortada con los anillos pasando por detrás y por enfrente. */
+/** La foto completa, con los anillos rodeándola por detrás y por enfrente. */
 function Retrato() {
   const { tema } = useEstado();
   const reduce = useReducedMotion() ?? false;
@@ -37,10 +37,10 @@ function Retrato() {
   const cerca = useInView(ref, { once: true, margin: "600px" });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "center 55%"] });
   return (
-    <div ref={ref} className="relative mx-auto aspect-[1/0.92] w-full max-w-[640px] lg:-ml-8 lg:w-[calc(100%+4rem)] lg:max-w-none">
-      {cerca && <Suspense fallback={null}><Esfera modo="retrato" tema={tema} avance={scrollYProgress} quieta={reduce} centroY={0.66} /></Suspense>}
-      <img src="/img/busto.webp" alt="Jose Juan Juarez Martinez" loading="lazy" width={1011} height={784}
-        className="absolute bottom-[6%] left-1/2 z-10 w-[88%] -translate-x-1/2 grayscale contrast-[1.08] [mask-image:linear-gradient(#000_72%,transparent_98%)]" />
+    <div ref={ref} className="relative mx-auto aspect-[1/1.02] w-full max-w-[640px] lg:-ml-10 lg:w-[calc(100%+4rem)] lg:max-w-none">
+      {cerca && <Suspense fallback={null}><Esfera modo="retrato" tema={tema} avance={scrollYProgress} quieta={reduce} centroY={0.74} /></Suspense>}
+      <img src="/img/foto-noche.webp" alt="Jose Juan Juarez Martinez" loading="lazy" width={900} height={1125}
+        className="absolute left-1/2 top-[3%] z-10 h-[92%] w-auto -translate-x-1/2 rounded-card" />
     </div>
   );
 }
@@ -64,11 +64,11 @@ function Camino() {
   return (
     <div className="mt-20 md:mt-28">
       <Revelar><h3 className="font-display text-4xl font-extrabold tracking-[-0.035em] md:text-6xl">{t(TEXTOS.sobreMi.lineaTitulo)}</h3></Revelar>
-      <div className="relative mt-10 grid lg:-mt-10 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="relative mt-10 grid lg:-mt-10 lg:grid-cols-2">
         <div ref={ancha} className="hidden lg:block">
           <div className="sticky top-0 grid h-svh place-items-center [mask-image:linear-gradient(transparent_4%,#000_24%,#000_76%,transparent_96%)]">
             {cerca && <Suspense fallback={null}><Esfera modo="camino" tema={tema} avance={avance} quieta={reduce} /></Suspense>}
-            <div className="relative z-10 h-[1em] w-full font-display text-[clamp(7rem,12.5vw,11rem)] leading-none">
+            <div className="relative z-10 h-[1em] w-full font-display text-[clamp(7rem,11.5vw,10rem)] leading-none">
               <AnimatePresence initial={false}>
                 <motion.p key={anio} initial={reduce ? false : { y: "55%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduce ? undefined : { y: "-55%", opacity: 0 }} transition={{ duration: 0.45, ease }}
                   className="num absolute inset-0 text-center font-extrabold tracking-[-0.06em]">{anio}</motion.p>
@@ -77,16 +77,20 @@ function Camino() {
           </div>
         </div>
         {/* El margen deja la primera y la última etapa justo a la altura del año */}
-        <div className="lg:py-[19svh]"><div ref={ref} className="relative">
+        <div className="lg:py-[7svh]"><div ref={ref} className="relative">
           <div aria-hidden className="absolute inset-y-0 left-0 w-px bg-borde" />
           <motion.span aria-hidden style={{ top: punto }} className="absolute left-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ac" />
           <ol>
             {etapas.map((h, i) => (
-              <li key={i} className={`flex flex-col justify-center py-9 pl-8 transition-opacity duration-500 lg:min-h-[62svh] lg:pl-14 ${i === activo ? "opacity-100" : "opacity-35"}`}>
+              <li key={i} className={`flex flex-col justify-center py-10 pl-8 transition-opacity duration-500 lg:min-h-[86svh] lg:pl-14 ${i === activo ? "opacity-100" : "opacity-35"}`}>
                 <p className="num font-display text-5xl font-extrabold tracking-[-0.05em] lg:hidden">{h.fecha}</p>
                 <p className="mt-3 text-[15px] text-tenue lg:mt-0">{t(h.tag)}</p>
                 <p className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] md:text-4xl">{t(h.titulo)}</p>
-                <p className="mt-3 max-w-[42ch] text-[17px] leading-relaxed text-suave">{t(h.t)}</p>
+                <p className="mt-4 max-w-[54ch] text-[17px] leading-relaxed text-suave">{t(h.t)}</p>
+                <ul className="mt-6 max-w-[54ch] border-t border-linea">
+                  {h.puntos.map((p, j) => <li key={j} className="border-b border-linea py-3 text-[15px] leading-snug text-tenue"><Mezcla texto={t(p)} /></li>)}
+                </ul>
+                {h.img && <img src={h.img} alt="" loading="lazy" width={1400} height={875} className="mt-6 w-full max-w-[420px] rounded-xl border border-borde" />}
               </li>
             ))}
           </ol>
