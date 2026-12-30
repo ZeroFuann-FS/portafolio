@@ -1,5 +1,5 @@
 /* Anillos en 3D (la esfera de Alix). Se dibujan en dos mitades: la de atrás en un lienzo debajo
-   del contenido y la de enfrente encima, así el nombre o el año quedan atravesándolos. */
+   del contenido y la de enfrente encima, así el nombre queda atravesándolos. */
 import { useEffect, useRef } from "react";
 import type { MotionValue } from "motion/react";
 import {
@@ -11,7 +11,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 const FOV = 28, DIST = 7;
 const ALTO_VISTA = 2 * DIST * Math.tan((FOV * Math.PI) / 360); // unidades que caben a lo alto
 
-type Modo = "portada" | "camino";
+type Modo = "portada";
 interface Pose { x?: number; y: number; rx: number; rz: number; s: number }
 interface Forma {
   anillos: number;
@@ -40,19 +40,6 @@ const FORMAS: Record<Modo, Forma> = {
       s: 1 + Math.sin(t * 1.5 - Math.abs(f) * 1.6) * 0.03 + a * 0.5,
     }),
     orbita: (a) => [1.2 + a * 0.6, 0.32],
-  },
-  // Un anillo por etapa, uno debajo de otro: suben conforme bajas y el que toca rodea al año
-  camino: {
-    anillos: 6,
-    radio: () => 1,
-    px: (w) => w * 0.76,
-    grupo: (_, m) => ({ rx: 0.36 + m.y * 0.14, rz: -0.12 - m.x * 0.12, s: 1 }),
-    pose: (i, _, a, t) => {
-      const d = a * 5 - i; // etapas de distancia con la que se está leyendo
-      const lejos = Math.min(1, Math.abs(d));
-      return { y: Math.sign(d) * Math.pow(Math.abs(d), 0.8) * 0.62, rx: Math.sin(t * 0.7 + i) * 0.05, rz: Math.cos(t * 0.6 + i) * 0.05 + d * 0.06, s: 1 - lejos * 0.42 };
-    },
-    orbita: () => [1, 0],
   },
 };
 
