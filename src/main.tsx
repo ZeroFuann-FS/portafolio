@@ -6,7 +6,7 @@ import "./index.css";
 import { Proveedor } from "./lib/estado";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
-import { Proyectos } from "./components/Secciones";
+import Proyectos from "./components/Proyectos";
 import SobreMi from "./components/SobreMi";
 import Stack from "./components/Stack";
 import { ConIA, Contacto, Experiencia, LibroVisitas, Pie } from "./components/Final";

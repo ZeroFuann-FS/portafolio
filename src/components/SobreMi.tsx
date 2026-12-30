@@ -5,15 +5,11 @@ import { TEXTOS } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
 import Anio from "./Anio";
 import type { Corte } from "./Esfera";
-import { Revelar } from "./efectos";
+import { Mezcla, Revelar } from "./efectos";
 
 const Esfera = lazy(() => import("./Esfera"));
 import { Numeros } from "./Secciones";
 
-/** Texto en gris con lo importante en blanco: lo que va entre *asteriscos*. */
-function Mezcla({ texto }: { texto: string }) {
-  return <>{texto.split("*").map((p, i) => (i % 2 ? <strong key={i} className="font-semibold text-tx [word-spacing:0.08em]">{p}</strong> : p))}</>;
-}
 
 /** Frase que se enciende palabra por palabra conforme bajas. */
 function FraseViva({ texto }: { texto: string }) {

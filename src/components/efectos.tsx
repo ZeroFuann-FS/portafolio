@@ -58,3 +58,8 @@ export function Encabezado({ titulo, sub }: { n?: string; titulo: string; sub?: 
     </Revelar>
   );
 }
+
+/** Texto en gris con lo importante en blanco: lo que va entre *asteriscos*. */
+export function Mezcla({ texto }: { texto: string }) {
+  return <>{texto.split("*").map((p, i) => (i % 2 ? <strong key={i} className="font-semibold text-tx [word-spacing:0.08em]">{p}</strong> : p))}</>;
+}

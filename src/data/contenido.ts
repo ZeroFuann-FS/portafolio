@@ -122,13 +122,10 @@ export const TEXTOS = {
       ] },
   ] as { fecha: string; tag: T; titulo: T; t: T; puntos: T[] }[],
   proyectos: {
-    titulo: { es: "Proyectos destacados", en: "Featured projects" },
-    sub: { es: "Casos reales, con el problema que había, lo que construí y con qué.", en: "Real cases, with the problem, what I built and how." },
-    problema: { es: "El problema", en: "The problem" },
-    solucion: { es: "Lo que construí", en: "What I built" },
+    titulo: { es: "Proyectos", en: "Projects" },
+    sub: { es: "Qué problema había, qué construí y qué cambió.", en: "What the problem was, what I built and what changed." },
     verSitio: { es: "Ver en vivo", en: "Live site" },
     verCodigo: { es: "Código", en: "Code" },
-    verVitrina: { es: "Capturas y resultados", en: "Screenshots & results" },
     verCapturas: { es: "Ver capturas", en: "Screenshots" },
     otros: { es: "Otros proyectos", en: "Other projects" },
   },
@@ -219,16 +216,16 @@ export const TEXTOS = {
 
 export interface Proyecto {
   id: string;
+  /** Nombre gigante de fondo */
   nombre: string;
   tipo: T;
-  anio: string;
-  /** Si el negocio ya cerró u otra aclaración honesta; se muestra bajo el tipo. */
-  estado?: T;
+  /** Una o dos frases cada uno; *entre asteriscos* va resaltado */
   problema: T;
   solucion: T;
   logros: T[];
   tec: string[];
-  img: string;
+  /** Sin imagen se dibujan sus documentos (Conciliador) */
+  img?: string;
   imgClaro?: string;
   movil?: string;
   vivo?: string;
@@ -239,130 +236,95 @@ export interface Proyecto {
 
 export const PROYECTOS: Proyecto[] = [
   {
-    id: "brio", nombre: "Brío", anio: "2026",
-    tipo: { es: "Producto propio · App web de salud", en: "Own product · Health web app" },
-    problema: {
-      es: "Para llevar comida, gym y hábitos hacían falta tres apps de pago, ninguna pensada para comida mexicana ni para quien no tiene refri o cocina con poco.",
-      en: "Tracking food, gym and habits took three paid apps, none designed for Mexican food or for people on a tight budget.",
-    },
-    solucion: {
-      es: "Una sola app, gratis, que funciona sin internet. Tiene registro de comida con buscador y escáner, menú semanal por reglas, lista del súper que descuenta la despensa, rutinas de gym, hábitos y avisos push.",
-      en: "One free app that works offline, with food logging with search and barcode scanner, rule-based weekly menu, a shopping list that subtracts your pantry, gym routines, habits and push notifications.",
-    },
+    id: "brio", nombre: "Brío",
+    tipo: { es: "Producto propio, 2026", en: "Own product, 2026" },
+    problema: { es: "Para llevar comida, gym y hábitos hacían falta tres apps de pago, y ninguna pensada para comida mexicana.", en: "Tracking food, gym and habits took three paid apps, and none was designed for Mexican food." },
+    solucion: { es: "*Una sola app, gratis, que funciona sin internet.* Tiene buscador y escáner de comida, menú semanal, lista del súper, rutinas de gym y avisos.", en: "*One free app that works offline.* It has food search and a barcode scanner, a weekly menu, a shopping list, gym routines and notifications." },
     logros: [
-      { es: "Usuarios reales que me dan comentarios y los convierto en mejoras", en: "Real users whose feedback I turn into improvements" },
-      { es: "Datos sincronizados de forma segura con Postgres y RLS", en: "Data synced securely with Postgres and RLS" },
-      { es: "Más de 120 recetas con calorías y costo calculados", en: "120+ recipes with calculated calories and cost" },
+      { es: "La usan *otras personas* y sus comentarios se vuelven mejoras", en: "*Other people* use it and their feedback becomes improvements" },
+      { es: "Más de *120 recetas* con calorías y costo", en: "More than *120 recipes* with calories and cost" },
+      { es: "Cada quien ve *solo sus datos*, protegidos con RLS", en: "Everyone sees *only their own data*, protected with RLS" },
     ],
     tec: ["React", "TypeScript", "Supabase", "PostgreSQL", "PWA", "Vercel"],
     img: "/img/brio-laptop-oscuro.webp", imgClaro: "/img/brio-laptop-claro.webp", movil: "/img/brio-hoy.webp",
     vivo: "https://mi-brio.vercel.app/conoce", codigo: "https://github.com/ZeroFuann-FS/brio",
   },
   {
-    id: "alitas", nombre: "Alitas Lita", anio: "2026",
-    tipo: { es: "Cliente · Pedidos y panel de ventas", en: "Client · Ordering site and sales dashboard" },
-    problema: {
-      es: "Un negocio de alitas vendía por Instagram y WhatsApp, y cada pedido se armaba a mano por mensaje. Las ventas y los gastos se anotaban en un Excel aparte.",
-      en: "A chicken wings business sold through Instagram and WhatsApp, and every order was put together by hand over chat. Sales and expenses lived in a separate spreadsheet.",
-    },
-    solucion: {
-      es: "Una página donde el cliente arma su pedido con hasta dos sabores y antojitos, y se manda por WhatsApp ya escrito. Además un panel para la dueña con menú, promos, pedidos en vivo, gastos e historial con ganancia, que ella usa desde el celular.",
-      en: "A site where customers build their order with up to two flavors and sides, and it is sent over WhatsApp already written. Plus a dashboard for the owner with menu, promos, live orders, expenses and profit history, which she uses from her phone.",
-    },
+    id: "conciliador", nombre: "Conciliador",
+    tipo: { es: "Proyecto propio de datos, 2026", en: "Own data project, 2026" },
+    problema: { es: "Al importar piezas, la misma compra queda en tres documentos. Si no dicen lo mismo, puede acabar en una multa.", en: "When parts are imported, the same purchase lives in three documents. If they don't match, it can end in a fine." },
+    solucion: { es: "*Compara los tres documentos y avisa qué no cuadra.* Revisa cantidades, valores, partes que faltan y códigos de aduana, y deja un reporte en Excel.", en: "*It compares the three documents and flags what doesn't match.* It checks quantities, values, missing parts and customs codes, and leaves an Excel report." },
     logros: [
-      { es: "En uso por el negocio, que ya no depende de nadie para cambiar su menú", en: "In daily use by the business, which updates its own menu" },
-      { es: "Promos que el ticket cobra solo, sin códigos", en: "Promos applied automatically to the ticket, no codes" },
-      { es: "Datos de clientes protegidos con RLS y borrados a los 90 días", en: "Customer data protected with RLS and deleted after 90 days" },
+      { es: "Corre solo con *n8n*, con horario o con un clic", en: "Runs on its own with *n8n*, on a schedule or with one click" },
+      { es: "*43 pruebas* automáticas cuidan que las reglas no fallen", en: "*43 automated tests* make sure the rules hold" },
+      { es: "Las mismas reglas en *Python* y en *SQL Server*", en: "The same rules in *Python* and in *SQL Server*" },
     ],
-    tec: ["React", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Cloudflare Pages"],
-    img: "/img/alitas-laptop.webp", movil: "/img/alitas-celular.webp",
-    vivo: "https://alitas-lita.pages.dev", codigo: "https://github.com/ZeroFuann-FS/alitas-lita-interfaz", vitrina: true,
+    tec: ["Python", "pandas", "SQL Server", "n8n", "pytest", "Podman"],
+    codigo: "https://github.com/ZeroFuann-FS/conciliador-importaciones",
   },
   {
-    id: "systco", nombre: "SystCo IA", anio: "2026",
-    tipo: { es: "Proyecto de tesis · Estacionamiento con visión por computadora", en: "Thesis project · Parking system with computer vision" },
-    problema: {
-      es: "En un estacionamiento de Misantla todo se anotaba en una libreta. Registrar un auto tomaba de 5 a 10 minutos, el cobro se calculaba de cabeza y si la libreta se perdía, se perdía todo.",
-      en: "A parking lot in Misantla kept everything in a notebook. Logging a car took 5 to 10 minutes, fees were worked out by hand and losing the notebook meant losing everything.",
-    },
-    solucion: {
-      es: "Lo construimos en equipo de dos: diseñé y programé la interfaz y también participé en el backend. La cámara llena sola el tipo de vehículo y la placa, el cobro sale automático con tarifa y tolerancia, y el cliente recibe su ticket con QR por WhatsApp. Tiene perfiles de encargado, administrador y cliente.",
-      en: "We built it as a team of two: I designed and built the interface and also worked on the backend. The camera fills in the vehicle type and plate, the fee is calculated automatically with rate and grace period, and the customer gets a QR ticket on WhatsApp. It has attendant, admin and customer profiles.",
-    },
+    id: "systco", nombre: "SystCo IA",
+    tipo: { es: "Tesis en equipo de dos, 2026", en: "Thesis, team of two, 2026" },
+    problema: { es: "Un estacionamiento de Misantla anotaba todo en una libreta. Registrar un auto tomaba de 5 a 10 minutos.", en: "A parking lot in Misantla kept everything in a notebook. Logging a car took 5 to 10 minutes." },
+    solucion: { es: "*La cámara reconoce el vehículo y su placa*, el cobro sale solo y el cliente recibe su ticket con QR por WhatsApp. Hice toda la interfaz y participé en el backend.", en: "*The camera recognizes the vehicle and its plate*, the fee is calculated automatically and the customer gets a QR ticket on WhatsApp. I built the whole interface and worked on the backend." },
     logros: [
-      { es: "Registro de entrada en 57 segundos, contra 5 a 10 minutos en papel", en: "Check-in in 57 seconds, versus 5 to 10 minutes on paper" },
-      { es: "30 de 30 cobros correctos en las pruebas", en: "30 out of 30 fees correct in testing" },
-      { es: "Interfaz completa hecha por mí y participación en el backend con Laravel y MySQL", en: "Built the whole interface and worked on the Laravel and MySQL backend" },
+      { es: "Registro de entrada en *57 segundos*", en: "Check-in in *57 seconds*" },
+      { es: "*30 de 30* cobros correctos en las pruebas", en: "*30 out of 30* fees correct in testing" },
+      { es: "Perfiles de encargado, administrador y cliente", en: "Attendant, admin and customer profiles" },
     ],
     tec: ["Vue.js", "Vite", "Laravel", "MySQL", "Python"],
     img: "/img/systco-laptop-oscuro.webp", imgClaro: "/img/systco-laptop-claro.webp", movil: "/img/systco-celular.webp",
     codigo: "https://github.com/ZeroFuann-FS/systco-ia-interfaz", vitrina: true,
   },
   {
-    id: "nexus", nombre: "Nexus-TIC", anio: "2026",
-    tipo: { es: "Proyecto escolar · Orientador con voz", en: "School project · Voice career advisor" },
-    problema: {
-      es: "Los estudiantes de TICs no sabían qué empresa elegir para su residencia ni cuál encajaba con lo que les gusta.",
-      en: "ICT students didn't know which company to choose for their residency or which one matched their interests.",
-    },
-    solucion: {
-      es: "Un chat de diagnóstico de cinco preguntas que compara tu perfil con cada empresa y las ordena por compatibilidad, con voz opcional y en español e inglés.",
-      en: "A five-question diagnostic chat that compares your profile with each company and ranks them by match, with optional voice, in Spanish and English.",
-    },
+    id: "nexus", nombre: "Nexus-TIC",
+    tipo: { es: "Proyecto escolar, 2026", en: "School project, 2026" },
+    problema: { es: "Los estudiantes de TICs no sabían qué empresa elegir para su residencia.", en: "ICT students didn't know which company to choose for their residency." },
+    solucion: { es: "*Un chat de cinco preguntas que compara tu perfil con cada empresa* y las ordena por compatibilidad, con voz si la quieres.", en: "*A five-question chat that compares your profile with each company* and ranks them by match, with voice if you want it." },
     logros: [
-      { es: "Voz opcional en el navegador, femenina, masculina o solo texto", en: "Optional in-browser voice, female, male or text only" },
-      { es: "Resultados con porcentaje de compatibilidad y ficha en PDF", en: "Results with a match percentage and a PDF summary" },
-      { es: "Bilingüe español / inglés, modo claro y oscuro", en: "Bilingual Spanish / English, light and dark mode" },
+      { es: "Resultados con *porcentaje de compatibilidad* y ficha en PDF", en: "Results with a *match percentage* and a PDF summary" },
+      { es: "Voz femenina, masculina o solo texto", en: "Female voice, male voice or text only" },
+      { es: "En *español e inglés*, claro y oscuro", en: "In *Spanish and English*, light and dark" },
     ],
     tec: ["React", "TypeScript", "Framer Motion", "Web Speech API"],
     img: "/img/nexus-laptop.webp", movil: "/img/nexus-celular.webp",
     vivo: "https://nexus-tic.vercel.app", codigo: "https://github.com/ZeroFuann-FS/nexus-tic",
   },
   {
-    id: "lupac", nombre: "Lupac Industrial", anio: "",
-    tipo: { es: "Cliente · Catálogo industrial", en: "Client · Industrial catalog" },
-    problema: {
-      es: "Una empresa de maquinaria industrial necesitaba que la encontraran en Google y mostrar su catálogo sin depender de PDFs.",
-      en: "An industrial machinery company needed to be found on Google and show its catalog without relying on PDFs.",
-    },
-    solucion: {
-      es: "Un sitio rápido con catálogo por modelos y enfoque en SEO, adaptable al celular y publicado con dominio propio.",
-      en: "A fast site with a model-based catalog and SEO focus, mobile-friendly and live on its own domain.",
-    },
+    id: "alitas", nombre: "Alitas Lita",
+    tipo: { es: "Cliente, 2026", en: "Client, 2026" },
+    problema: { es: "Cada pedido se armaba a mano por mensaje, y las ventas se anotaban en un Excel aparte.", en: "Every order was put together by hand over chat, and sales lived in a separate spreadsheet." },
+    solucion: { es: "*El cliente arma su pedido y llega ya escrito por WhatsApp.* La dueña maneja menú, promos, pedidos y ganancias en un panel, desde su celular.", en: "*Customers build their order and it arrives already written on WhatsApp.* The owner runs the menu, promos, orders and profit from a dashboard on her phone." },
     logros: [
-      { es: "En línea con dominio propio (lu-pac.com)", en: "Live on its own domain (lu-pac.com)" },
-      { es: "Catálogo organizado por modelos", en: "Catalog organized by model" },
+      { es: "La dueña *cambia su menú sola*, sin depender de nadie", en: "The owner *updates her own menu*, without relying on anyone" },
+      { es: "Las promos *se cobran solas*, sin códigos", en: "Promos are *applied automatically*, no codes" },
+      { es: "Los datos de clientes *se borran a los 90 días*", en: "Customer data is *deleted after 90 days*" },
+    ],
+    tec: ["React", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Cloudflare Pages"],
+    img: "/img/alitas-laptop.webp", movil: "/img/alitas-celular.webp",
+    vivo: "https://alitas-lita.pages.dev", codigo: "https://github.com/ZeroFuann-FS/alitas-lita-interfaz", vitrina: true,
+  },
+  {
+    id: "lupac", nombre: "Lupac",
+    tipo: { es: "Cliente, maquinaria industrial", en: "Client, industrial machinery" },
+    problema: { es: "Una empresa de maquinaria necesitaba que la encontraran en Google y dejar de mandar su catálogo en PDF.", en: "A machinery company needed to be found on Google and stop sending its catalog as a PDF." },
+    solucion: { es: "*Un sitio rápido con el catálogo ordenado por modelos*, hecho para aparecer en buscadores y verse bien en celular.", en: "*A fast site with the catalog organized by model*, built to show up in search and look right on phones." },
+    logros: [
+      { es: "En línea con *dominio propio*, lu-pac.com", en: "Live on its *own domain*, lu-pac.com" },
+      { es: "Catálogo que se consulta *sin descargar nada*", en: "A catalog you can browse *without downloads*" },
     ],
     tec: ["React", "Vite", "Tailwind CSS", "SEO"],
     img: "/img/lupac-laptop.webp", movil: "/img/lupac-celular.webp",
     vivo: "https://lu-pac.com", codigo: "https://github.com/ZeroFuann-FS/lupac-industrial",
   },
-  {
-    id: "minea", nombre: "Minea Company", anio: "2026",
-    tipo: { es: "Cliente · Tienda en línea", en: "Client · Online store" },
-    estado: { es: "La microempresa ya cerró; el sitio sigue en línea como muestra.", en: "The business has closed; the site stays online as a showcase." },
-    problema: {
-      es: "Una microempresa de dulces artesanales tomaba pedidos a mano y su catálogo vivía en fotos sueltas.",
-      en: "A small artisan candy business took orders by hand and its catalog lived in scattered photos.",
-    },
-    solucion: {
-      es: "Una tienda en línea con catálogo y un carrito que arma el pedido listo para WhatsApp, pensada primero para celular.",
-      en: "An online store with a catalog and a cart that builds the order ready for WhatsApp, designed mobile first.",
-    },
-    logros: [
-      { es: "Carrito que arma el pedido con productos, cantidades y total", en: "A cart that builds the order with products, quantities and total" },
-      { es: "Catálogo que se consulta desde cualquier lugar", en: "A catalog anyone can browse from anywhere" },
-    ],
-    tec: ["React", "TypeScript", "Tailwind CSS"],
-    img: "/img/minea-laptop.webp", movil: "/img/minea-celular.webp",
-    vivo: "https://minea05-company.vercel.app", codigo: "https://github.com/ZeroFuann-FS/minea-company",
-  },
 ];
 
+/** Los demás, en lista corta */
 export const OTROS = [
-  { nombre: "Grupo MANBAL", t: { es: "Despacho topográfico con cotizador de medición de terrenos (mi primer cliente; el negocio ya cerró)", en: "Surveying firm with a land measurement quote tool (my first client; the business has closed)" }, tec: "HTML · CSS · JavaScript", url: "https://zerofuann-fs.github.io/manbal/", img: "/img/manbal-laptop.webp" },
-  { nombre: "FANA", t: { es: "Sitio informativo de ingeniería vial (el negocio ya cerró)", en: "Road engineering informational site (the business has closed)" }, tec: "HTML · CSS · JavaScript", url: "https://zerofuann-fs.github.io/fana/", img: "/img/fana-laptop.webp" },
-  { nombre: "Plantillas de portafolio", t: { es: "Dos plantillas libres (HTML y React) para que otros armen el suyo", en: "Two free templates (HTML and React) for others to build theirs" }, tec: "HTML · React · MIT", url: "https://github.com/ZeroFuann-FS/plantilla-portafolio-react", img: "" },
+  { nombre: "Minea Company", t: { es: "Tienda de dulces artesanales con pedido por WhatsApp. El negocio ya cerró.", en: "Artisan candy store with WhatsApp orders. The business has closed." }, tec: "React · TypeScript", url: "https://minea05-company.vercel.app", img: "/img/minea-laptop.webp" },
+  { nombre: "Grupo MANBAL", t: { es: "Despacho de topografía con cotizador, mi primer cliente. El negocio ya cerró.", en: "Surveying firm with a quote tool, my first client. The business has closed." }, tec: "HTML · JavaScript", url: "https://zerofuann-fs.github.io/manbal/", img: "/img/manbal-laptop.webp" },
+  { nombre: "FANA", t: { es: "Sitio informativo de ingeniería vial. El negocio ya cerró.", en: "Road engineering informational site. The business has closed." }, tec: "HTML · JavaScript", url: "https://zerofuann-fs.github.io/fana/", img: "/img/fana-laptop.webp" },
+  { nombre: "Plantillas de portafolio", t: { es: "Dos plantillas libres para que otros armen el suyo.", en: "Two free templates for others to build theirs." }, tec: "HTML · React", url: "https://github.com/ZeroFuann-FS/plantilla-portafolio-react", img: "" },
 ];
 
 /**
