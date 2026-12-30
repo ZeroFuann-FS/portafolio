@@ -1,7 +1,9 @@
 /* Anillos en 3D (la esfera de Alix). Se dibujan en dos mitades: la de atrás en un lienzo debajo
-   del contenido y la de enfrente encima, así el nombre queda atravesándolos. */
+   del contenido y la de enfrente encima, así el nombre o el año quedan atravesándolos. */
 import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 import type { MotionValue } from "motion/react";
+import { TEXTOS } from "../data/contenido";
 import {
   ACESFilmicToneMapping, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Plane, PMREMGenerator,
   PointLight, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer,
@@ -11,7 +13,9 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 const FOV = 28, DIST = 7;
 const ALTO_VISTA = 2 * DIST * Math.tan((FOV * Math.PI) / 360); // unidades que caben a lo alto
 
-type Modo = "portada";
+type Modo = "portada" | "camino";
+/** Dónde corta al año el anillo que lo va llenando: altura en px sobre el centro y pendiente */
+export interface Corte { y: number; pend: number }
 interface Pose { x?: number; y: number; rx: number; rz: number; s: number }
 interface Forma {
   anillos: number;
@@ -41,6 +45,20 @@ const FORMAS: Record<Modo, Forma> = {
     }),
     orbita: (a) => [1.2 + a * 0.6, 0.32],
   },
+  // Un anillo por año. a = año que se lee + cuánto lleva: sube por el número, lo llena y se va arriba
+  camino: {
+    anillos: new Set(TEXTOS.linea.map((h) => h.fecha)).size,
+    radio: () => 1,
+    px: (w) => w * 0.9,
+    grupo: (_, m) => ({ rx: 0.3 + m.y * 0.08, rz: -0.06 - m.x * 0.05, s: 1 }),
+    pose: (i, _, a, t) => {
+      const d = a - i, fuera = d < 0 ? d : Math.max(0, d - 1); // años de distancia, antes o después
+      const sube = Math.min(1, Math.max(0, d / 0.85)) * 2 - 1;
+      const lejos = Math.min(1, Math.abs(fuera));
+      return { y: sube * 0.32 + Math.sign(fuera) * Math.pow(Math.abs(fuera), 0.8) * 0.4, rx: Math.sin(t * 0.7 + i) * 0.04, rz: Math.cos(t * 0.6 + i) * 0.02 + fuera * 0.06, s: 1 - lejos * 0.34 };
+    },
+    orbita: () => [1, 0],
+  },
 };
 
 interface Props {
@@ -51,9 +69,11 @@ interface Props {
   quieta: boolean;
   /** Altura del centro (0 arriba, 1 abajo) */
   centroY?: number;
+  /** Solo en “camino”: aquí avisa por dónde va el anillo */
+  corteAnio?: RefObject<Corte | null>;
 }
 
-export default function Esfera({ modo = "portada", tema, avance, quieta, centroY = 0.5 }: Props) {
+export default function Esfera({ modo = "portada", tema, avance, quieta, centroY = 0.5, corteAnio }: Props) {
   const atras = useRef<HTMLCanvasElement>(null);
   const frente = useRef<HTMLCanvasElement>(null);
 
@@ -98,6 +118,8 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
     render.clippingPlanes = [corte];
 
     let ancho = 0, alto = 0, radio = 1;
+    let previo = 0, salto = 0, antes = 0; // para que el punto pase de un anillo a otro sin brincar
+    const normal = new Vector3(), centro = new Vector3();
     const medir = () => {
       const c = lienzo.parentElement!.getBoundingClientRect();
       ancho = c.width; alto = c.height;
@@ -127,6 +149,18 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
       });
       const v = t * 0.75 + 0.7, [d, sube] = forma.orbita(a);
       punto.position.set(Math.cos(v) * d, Math.sin(v * 0.5) * sube, Math.sin(v) * d);
+      if (modo === "camino") {
+        const i = Math.min(anillos.length - 1, Math.max(0, Math.floor(a))), eje = anillos[i].eje;
+        if (i !== previo) { salto += anillos[previo].eje.position.y - eje.position.y; previo = i; }
+        salto *= Math.exp(-(t - antes) * 7); antes = t;
+        punto.position.applyEuler(eje.rotation).multiplyScalar(eje.scale.x).add(eje.position); punto.position.y += salto;
+        if (corteAnio) { // recta donde el plano del anillo cruza el plano del número (z = 0)
+          grupo.updateMatrixWorld(true);
+          normal.set(0, 1, 0).transformDirection(eje.matrixWorld); centro.setFromMatrixPosition(eje.matrixWorld);
+          const px = alto / ALTO_VISTA;
+          corteAnio.current = { y: (centro.y - grupo.position.y + (normal.x * centro.x + normal.z * centro.z) / normal.y) * px, pend: -normal.x / normal.y };
+        }
+      }
       corte.normal.z = -1; render.render(escena, camara);
       if (ctx) { ctx.clearRect(0, 0, fondo.width, fondo.height); ctx.drawImage(lienzo, 0, 0); }
       corte.normal.z = 1; render.render(escena, camara);
@@ -151,9 +185,10 @@ export default function Esfera({ modo = "portada", tema, avance, quieta, centroY
       cancelAnimationFrame(id); mira.disconnect(); tam.disconnect();
       removeEventListener("pointermove", mover); document.removeEventListener("visibilitychange", arrancar);
       escena.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); o.material.dispose(); } });
+      if (corteAnio) corteAnio.current = null;
       entorno.dispose(); cuarto.dispose(); pmrem.dispose(); render.dispose();
     };
-  }, [modo, tema, avance, quieta, centroY]);
+  }, [modo, tema, avance, quieta, centroY, corteAnio]);
 
   return (
     <>

@@ -1,10 +1,13 @@
-/* Sobre mí: la foto en tiras que se acomodan, y “Mi camino”, con el año que se va llenando. */
-import { useRef, useState } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+/* Sobre mí: la foto en tiras que se acomodan, y “Mi camino”, con un anillo por año que sube y lo va llenando. */
+import { Suspense, lazy, useRef, useState } from "react";
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { TEXTOS } from "../data/contenido";
-import { useT } from "../lib/estado";
+import { useEstado, useT } from "../lib/estado";
 import Anio from "./Anio";
+import type { Corte } from "./Esfera";
 import { Revelar } from "./efectos";
+
+const Esfera = lazy(() => import("./Esfera"));
 import { Numeros } from "./Secciones";
 
 /** Texto en gris con lo importante en blanco: lo que va entre *asteriscos*. */
@@ -53,27 +56,35 @@ function Retrato() {
 /** Etapas que comparten año: el año se llena a lo largo de todas ellas. */
 const tramo = (i: number) => {
   const f = TEXTOS.linea.map((h) => h.fecha), ini = f.indexOf(f[i]);
-  return { ini, total: f.lastIndexOf(f[i]) - ini + 1 };
+  return { ini, total: f.lastIndexOf(f[i]) - ini + 1, cual: new Set(f.slice(0, ini)).size };
 };
 
 /** “Mi camino”: el año se queda fijo y se llena mientras lees sus etapas. */
 function Camino() {
   const t = useT();
+  const { tema } = useEstado();
   const quieta = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
+  const ancha = useRef<HTMLDivElement>(null); // en celular está oculta: nunca se ve, así que ni se descarga
+  const cerca = useInView(ancha, { once: true, margin: "600px" });
+  const anillo = useRef<Corte | null>(null);
   const etapas = TEXTOS.linea, n = etapas.length;
   const [activo, setActivo] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start center", "end center"] });
   const cual = (v: number) => Math.min(n - 1, Math.max(0, Math.floor(v * n)));
   const nivel = useTransform(scrollYProgress, (v) => { const { ini, total } = tramo(cual(v)); return (v * n - ini) / total / 0.85; });
+  const avance = useTransform(scrollYProgress, (v) => { const { ini, total, cual: k } = tramo(cual(v)); return k + (v * n - ini) / total; });
   const punto = useTransform(scrollYProgress, (v) => `${v * 100}%`);
   useMotionValueEvent(scrollYProgress, "change", (v) => setActivo(cual(v)));
   return (
     <div className="mt-20 md:mt-28">
       <Revelar><h3 className="font-display text-4xl font-extrabold tracking-[-0.035em] md:text-6xl">{t(TEXTOS.sobreMi.lineaTitulo)}</h3></Revelar>
       <div className="relative mt-10 grid lg:-mt-10 lg:grid-cols-2">
-        <div className="hidden lg:block">
-          <div className="sticky top-0 grid h-svh items-center pr-10"><Anio anio={etapas[activo].fecha} nivel={nivel} quieta={quieta} /></div>
+        <div ref={ancha} className="hidden lg:block">
+          <div className="sticky top-0 grid h-svh items-center [mask-image:linear-gradient(transparent_4%,#000_22%,#000_78%,transparent_96%)]">
+            {cerca && <Suspense fallback={null}><Esfera modo="camino" tema={tema} avance={avance} quieta={quieta} corteAnio={anillo} /></Suspense>}
+            <Anio anio={etapas[activo].fecha} nivel={nivel} anillo={anillo} quieta={quieta} />
+          </div>
         </div>
         {/* El margen deja la primera y la última etapa justo a la altura del año */}
         <div className="lg:py-[14svh]"><div ref={ref} className="relative">

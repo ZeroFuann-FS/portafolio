@@ -1,11 +1,12 @@
-/* Año gigante de “Mi camino”: empieza en contorno y se llena conforme lees. Donde pasa el mouse se deshace
+/* Año gigante de “Mi camino”: empieza en contorno y el anillo que sube lo va llenando. Donde pasa el mouse se deshace
    en puntos, y al cambiar de año los puntos forman el siguiente. */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import type { MotionValue } from "motion/react";
+import type { Corte } from "./Esfera";
 
 const P = 4200, RADIO = 95;
 
-export default function Anio({ anio, nivel, quieta }: { anio: string; nivel: MotionValue<number>; quieta: boolean }) {
+export default function Anio({ anio, nivel, anillo, quieta }: { anio: string; nivel: MotionValue<number>; anillo: RefObject<Corte | null>; quieta: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const poner = useRef<(a: string) => void>(() => {});
 
@@ -26,7 +27,7 @@ export default function Anio({ anio, nivel, quieta }: { anio: string; nivel: Mot
     const formar = () => {
       if (!w || !texto) return;
       tam = 100; letra(ctx);
-      tam = Math.min((w * 0.94 * 100) / ctx.measureText("2026").width, h * 0.9); letra(ctx);
+      tam = Math.min((w * 0.72 * 100) / ctx.measureText("2026").width, h * 0.9); letra(ctx);
       const t = ctx.measureText(texto); ancho = t.width;
       const alto = t.actualBoundingBoxAscent + t.actualBoundingBoxDescent;
       arriba = (h - alto) / 2; abajo = arriba + alto;
@@ -52,17 +53,19 @@ export default function Anio({ anio, nivel, quieta }: { anio: string; nivel: Mot
       suelto = suelto < 0.004 ? 0 : suelto * 0.955;
       hueco += ((m.encima ? 1 : 0) - hueco) * 0.12; if (hueco < 0.004) hueco = 0;
       const css = getComputedStyle(document.documentElement), tx = css.getPropertyValue("--tx"), tenue = css.getPropertyValue("--tenue"), ac = css.getPropertyValue("--ac");
+      const al = quieta ? null : anillo.current; // sin WebGL no hay anillo: queda la línea
       // Si nada cambió no se vuelve a dibujar
-      const firma = `${texto}|${n.toFixed(4)}|${tx}`;
+      const firma = `${texto}|${n.toFixed(4)}|${al?.y.toFixed(1)}|${al?.pend.toFixed(3)}|${tx}`;
       if (!suelto && !hueco && firma === previo) return;
       previo = suelto || hueco ? "" : firma;
 
-      const corte = abajo - (abajo - arriba) * n, base = abajo - ctx.measureText(texto).actualBoundingBoxDescent;
+      const corte = (px: number) => (al ? h / 2 - al.y - al.pend * (px - w / 2) : abajo - (abajo - arriba) * n);
+      const base = abajo - ctx.measureText(texto).actualBoundingBoxDescent;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
       letra(ctx); ctx.lineWidth = 1.4; ctx.lineJoin = "round";
       ctx.globalAlpha = 1 - Math.min(1, suelto * 1.6);
       ctx.strokeStyle = tenue; ctx.strokeText(texto, w / 2, base);
-      ctx.save(); ctx.beginPath(); ctx.rect(0, corte, w, h); ctx.clip(); ctx.fillStyle = tx; ctx.fillText(texto, w / 2, base); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.moveTo(0, corte(0)); ctx.lineTo(w, corte(w)); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.clip(); ctx.fillStyle = tx; ctx.fillText(texto, w / 2, base); ctx.restore();
       if (hueco) { // el mouse borra el número sólido y deja ver los puntos
         const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, RADIO * 1.5);
         g.addColorStop(0, "#000"); g.addColorStop(0.7, "#000"); g.addColorStop(1, "transparent");
@@ -77,15 +80,15 @@ export default function Anio({ anio, nivel, quieta }: { anio: string; nivel: Mot
           vx[i] = (vx[i] + (mx[i] - x[i]) * 0.02) * 0.85; vy[i] = (vy[i] + (my[i] - y[i]) * 0.02) * 0.85;
           x[i] += vx[i]; y[i] += vy[i];
           if (suelto < 0.1 && Math.hypot(mx[i] - m.x, my[i] - m.y) > RADIO * 1.5) continue;
-          const r = i % 45 ? 1.7 : 2.6, en = i % 45 ? (my[i] >= corte ? lleno : vacio) : morado;
+          const r = i % 45 ? 1.7 : 2.6, en = i % 45 ? (my[i] >= corte(mx[i]) ? lleno : vacio) : morado;
           en.moveTo(x[i] + r, y[i]); en.arc(x[i], y[i], r, 0, 6.3);
         }
         ctx.globalAlpha = Math.min(1, Math.max(suelto * 3, hueco));
         ctx.fillStyle = tx; ctx.fill(lleno); ctx.fillStyle = tenue; ctx.fill(vacio); ctx.fillStyle = ac; ctx.fill(morado);
       }
-      // La línea que marca hasta dónde va
+      if (al) { ctx.globalAlpha = 1; return; }
       ctx.globalAlpha = Math.min(1, n * 12, (1 - n) * 12) * (1 - Math.min(1, suelto * 2));
-      ctx.fillStyle = ac; ctx.fillRect((w - ancho) / 2 - 14, corte - 1, ancho + 28, 2); ctx.globalAlpha = 1;
+      ctx.fillStyle = ac; ctx.fillRect((w - ancho) / 2 - 14, corte(0) - 1, ancho + 28, 2); ctx.globalAlpha = 1;
     };
 
     poner.current = (a) => {
@@ -103,8 +106,8 @@ export default function Anio({ anio, nivel, quieta }: { anio: string; nivel: Mot
     document.fonts.load('800 100px "Archivo Variable"').then(medir);
     mira.observe(c); tamano.observe(c); c.addEventListener("pointermove", mover); c.addEventListener("pointerleave", salir);
     return () => { cancelAnimationFrame(id); mira.disconnect(); tamano.disconnect(); c.removeEventListener("pointermove", mover); c.removeEventListener("pointerleave", salir); };
-  }, [nivel, quieta]);
+  }, [nivel, anillo, quieta]);
 
-  useEffect(() => { poner.current(anio); }, [anio, nivel, quieta]);
-  return <canvas ref={ref} role="img" aria-label={anio} className="h-[54svh] w-full" />;
+  useEffect(() => { poner.current(anio); }, [anio, nivel, anillo, quieta]);
+  return <canvas ref={ref} role="img" aria-label={anio} className="relative z-10 h-[54svh] w-full" />;
 }
