@@ -131,45 +131,32 @@ export const TEXTOS = {
   },
   stack: {
     titulo: { es: "Stack", en: "Stack" },
-    sub: { es: "Pasa el mouse (o toca) cada tecnología para ver dónde la usé.", en: "Hover (or tap) each technology to see where I used it." },
+    sub: { es: "Pasa el mouse por cada una para ver dónde la usé.", en: "Hover over each one to see where I used it." },
+    subCelular: { es: "Toca cada una para ver dónde la usé.", en: "Tap each one to see where I used it." },
   },
   ia: {
-    titulo: { es: "Cómo trabajo con IA", en: "How I work with AI" },
-    sub: {
-      es: "Uso Claude y Claude Code todos los días. Me ayudan a avanzar más rápido, pero las decisiones y la revisión las hago yo.",
-      en: "I use Claude and Claude Code every day. They help me move faster, but the decisions and the review are mine.",
-    },
+    titulo: { es: "Cómo trabajo", en: "How I work" },
+    sub: { es: "Uso *herramientas de IA* todos los días para avanzar más rápido. Las decisiones y la revisión *las hago yo*.", en: "I use *AI tools* every day to move faster. The decisions and the review *are mine*." },
     pasos: [
-      { n: "01", t: { es: "Entiendo", en: "Understand" }, d: { es: "Antes de abrir el editor platico con quien tiene el problema, le pido un ejemplo real y dejamos claro cómo vamos a saber que ya quedó.", en: "Before opening the editor I talk to whoever has the problem, ask for a real example and agree on how we'll know it's fixed." } },
-      { n: "02", t: { es: "Diseño", en: "Design" }, d: { es: "Busco dónde vive el problema en el código, qué se puede romper y qué es lo mínimo que lo resuelve bien. Esas decisiones las tomo yo.", en: "I find where the problem lives in the code, what could break and the smallest change that solves it well. Those calls are mine." } },
-      { n: "03", t: { es: "Construyo con IA", en: "Build with AI" }, d: { es: "Le paso a Claude Code un pedido concreto, con el contexto del proyecto, y avanzo en cambios chicos que puedo revisar uno por uno.", en: "I give Claude Code a concrete request with the project's context and move in small changes I can review one by one." } },
-      { n: "04", t: { es: "Reviso y pruebo", en: "Review and test" }, d: { es: "Leo cada línea que cambió, pruebo lo que antes ya funcionaba y lo uso en mi celular antes de publicarlo.", en: "I read every changed line, test what already worked and use it on my phone before shipping." } },
+      { t: { es: "Entiendo", en: "I understand" }, d: { es: "Una usuaria me escribió porque *no encontraba las empanadas de queso* para registrar su comida. Me dijo qué había escrito y con eso di con la causa.", en: "A user wrote to me because *she couldn't find cheese empanadas* to log her meal. She told me what she had typed and that led me to the cause." } },
+      { t: { es: "Diseño", en: "I design" }, d: { es: "Eran dos problemas, faltaba comida de aquí y el buscador comparaba palabra por palabra. *Decido qué cambiar y qué no se puede romper.*", en: "There were two problems, local food was missing and search compared word by word. *I decide what to change and what can't break.*" } },
+      { t: { es: "Construyo con IA", en: "I build with AI" }, d: { es: "Le doy a la IA un pedido concreto, con el contexto del proyecto, y avanzo *en cambios chicos* que puedo revisar uno por uno.", en: "I give the AI a concrete request with the project's context and move *in small changes* I can review one by one." } },
+      { t: { es: "Reviso", en: "I review" }, d: { es: "Leo lo que cambió, pruebo que lo de antes siga igual y lo uso en mi celular. *Quedó publicado el mismo día.*", en: "I read what changed, check that everything else still works and use it on my phone. *It shipped the same day.*" } },
     ],
-    // Caso real de Brío (commit 8be145e, 15 nov 2026) que se muestra paso a paso a la derecha
+    // Caso real de Brío (commit 8be145e, 15 nov 2026)
     caso: {
-      titulo: { es: "Un caso real de Brío", en: "A real case from Brío" },
-      entiendo: {
-        usuaria: { es: "Usuaria de Brío", en: "Brío user" },
-        reporte: { es: "Oye, quise registrar mi comida y no me salían las empanadas de queso. Puse “empanada”, “empanadas de queso” y nada.", en: "Hey, I tried to log my meal and cheese empanadas wouldn't show up. I typed “empanada”, “cheese empanadas” and nothing." },
-        yo: { es: "Yo", en: "Me" },
-        respuesta: { es: "Gracias por avisarme. Ya vi qué pasa: no estaban en el catálogo y el buscador pedía el nombre exacto. Hoy mismo lo arreglo.", en: "Thanks for letting me know. I see it: they weren't in the catalog and search needed the exact name. I'm fixing it today." },
-        listo: { es: "Queda listo cuando cualquier forma de escribirlo encuentre la empanada a la primera.", en: "It's done when any way of typing it finds the empanada on the first try." },
-      },
+      titulo: { es: "Un caso real, el buscador de Brío", en: "A real case, Brío's search" },
+      busqueda: { es: "empanadas de queso", en: "empanadas de queso" },
+      nada: { es: "Sin resultados", en: "No results" },
       diseno: [
-        { es: "El catálogo casi no tenía comida de aquí. Agregar empanadas, picadas, garnachas, memelas y molotes con sus calorías por pieza.", en: "The catalog barely had local food. Add empanadas, picadas, garnachas, memelas and molotes with calories per piece." },
-        { es: "El buscador comparaba palabra por palabra. Que ignore “de” y “con”, y si no encuentra todo, que muestre lo más parecido.", en: "Search compared word by word. Make it ignore “of” and “with”, and show the closest match when nothing matches fully." },
-        { es: "Lo que no se puede romper: las búsquedas que la gente ya hace todos los días, como “pollo” o “huevo”.", en: "What can't break: the searches people already do every day, like “chicken” or “egg”." },
+        { es: "Agregar *comida de aquí*", en: "Add *local food*" },
+        { es: "Ignorar palabras como *“de” y “con”*", en: "Ignore words like *“de” and “con”*" },
+        { es: "No tocar lo que ya funciona, como *“pollo”*", en: "Leave what already works alone, like *“pollo”*" },
       ],
-      construyo: {
-        pedido: { es: "en src/data/alimentos.ts agrega empanadas (queso, carne y horneada) y antojitos veracruzanos con kcal por pieza. En la búsqueda ignora “de” y “con” y, si no hay coincidencia completa, regresa lo más parecido", en: "in src/data/alimentos.ts add empanadas (cheese, meat and baked) and Veracruz street food with kcal per piece. In search, ignore “of” and “with” and, if there's no full match, return the closest one" },
-        cambios: { es: "28 alimentos nuevos: empanadas, picadas, garnachas, memelas, molotes, tamal de elote y más", en: "28 new foods: empanadas, picadas, garnachas, memelas, molotes, corn tamal and more" },
-        cambios2: { es: "búsqueda: ignora “de” y “con”, y si no hay coincidencia exacta muestra lo más parecido", en: "search: ignores “of” and “with”, and shows the closest match when there's no exact one" },
-      },
-      reviso: [
-        { es: "“empanadas de queso” → Empanada de queso (frita), primer resultado", en: "“cheese empanadas” → Cheese empanada (fried), first result" },
-        { es: "“empanada” sola → salen las tres empanadas", en: "just “empanada” → all three empanadas show up" },
-        { es: "“pollo” y “huevo” → los mismos resultados de antes", en: "“chicken” and “egg” → same results as before" },
-        { es: "Probado en mi celular y publicado el mismo día", en: "Tested on my phone and shipped the same day" },
+      nuevos: { es: "alimentos nuevos, entre empanadas, picadas, garnachas, memelas y molotes. Y un buscador que muestra lo más parecido.", en: "new foods, including empanadas, picadas, garnachas, memelas and molotes. Plus a search that shows the closest match." },
+      resultados: [
+        { es: "Empanada de queso (frita)", en: "Empanada de queso (frita)" },
+        { es: "Empanada horneada (queso, pollo o carne)", en: "Empanada horneada (queso, pollo o carne)" },
       ],
     },
   },
@@ -333,7 +320,7 @@ export const OTROS = [
  * icono: archivo en /public/stack; si no hay logo, se muestra un ícono sencillo (simbolo).
  */
 export type CategoriaStack = "lenguajes" | "frontend" | "backend" | "ia" | "herramientas" | "metodo";
-export interface Tecnologia { id: string; n: string; icono?: string; simbolo?: string; cat: CategoriaStack; nivel: 0 | 1 | 2 | 3; uso: T }
+export interface Tecnologia { id: string; n: string; /** Nombre en inglés, si cambia */ en?: string; icono?: string; simbolo?: string; cat: CategoriaStack; nivel: 0 | 1 | 2 | 3; uso: T }
 export const STACK: Tecnologia[] = [
   // Lenguajes
   { id: "ts", n: "TypeScript", icono: "/stack/ts.svg", cat: "lenguajes", nivel: 0, uso: { es: "Mi lenguaje principal en Brío, Nexus-TIC y este portafolio", en: "My main language in Brío, Nexus-TIC and this portfolio" } },
@@ -349,7 +336,7 @@ export const STACK: Tecnologia[] = [
   { id: "vite", n: "Vite", icono: "/stack/vite.svg", cat: "frontend", nivel: 1, uso: { es: "Empaquetador de mis apps de React", en: "Bundler for my React apps" } },
   { id: "vue", n: "Vue.js", icono: "/stack/vue.svg", cat: "frontend", nivel: 1, uso: { es: "Frontend de SystCo IA (visión por computadora)", en: "SystCo AI frontend (computer vision)" } },
   { id: "bootstrap", n: "Bootstrap", icono: "/stack/bootstrap.svg", cat: "frontend", nivel: 2, uso: { es: "Maquetación rápida en proyectos anteriores", en: "Fast layouts in earlier projects" } },
-  { id: "motion", n: "Animaciones (Motion)", simbolo: "motion", cat: "frontend", nivel: 3, uso: { es: "Las uso en Nexus-TIC y este portafolio; las estoy estudiando a fondo", en: "Used in Nexus-TIC and this portfolio; studying them in depth" } },
+  { id: "motion", n: "Animaciones (Motion)", en: "Animation (Motion)", simbolo: "motion", cat: "frontend", nivel: 3, uso: { es: "Las uso en Nexus-TIC y este portafolio; las estoy estudiando a fondo", en: "Used in Nexus-TIC and this portfolio; studying them in depth" } },
   { id: "pwa", n: "PWA", icono: "/stack/pwa.svg", cat: "frontend", nivel: 3, uso: { es: "Brío funciona sin internet y se instala como app; estoy profundizando", en: "Brío works offline and installs as an app; going deeper" } },
   // Backend y datos
   { id: "supabase", n: "Supabase", icono: "/stack/supabase.svg", cat: "backend", nivel: 0, uso: { es: "Base de datos, login y seguridad de Brío, Alitas Lita y este portafolio", en: "Database, auth and security for Brío, Alitas Lita and this portfolio" } },
@@ -360,12 +347,12 @@ export const STACK: Tecnologia[] = [
   { id: "mysql", n: "MySQL", icono: "/stack/mysql.svg", cat: "backend", nivel: 2, uso: { es: "Base de datos de SystCo IA y proyectos de la escuela", en: "SystCo AI's database and school projects" } },
   { id: "sqlserver", n: "SQL Server", simbolo: "datos", cat: "backend", nivel: 3, uso: { es: "Lo estoy aprendiendo ahora con un proyecto propio de datos", en: "Learning it now with my own data project" } },
   // IA y visión
-  { id: "claude", n: "Claude y Claude Code", icono: "/stack/claude.svg", cat: "ia", nivel: 0, uso: { es: "Mi herramienta diaria en el trabajo y en Brío; certificado por Anthropic", en: "My daily tool at work and on Brío; Anthropic certified" } },
-  { id: "n8n", n: "n8n (automatización)", simbolo: "flujo", cat: "ia", nivel: 3, uso: { es: "Lo estoy aprendiendo para automatizar procesos con IA", en: "Learning it to automate processes with AI" } },
+  { id: "claude", n: "Herramientas de IA", en: "AI tools", simbolo: "ia", cat: "ia", nivel: 0, uso: { es: "Las uso todos los días, sobre todo Claude Code. Certificado por Anthropic", en: "I use them every day, mostly Claude Code. Anthropic certified" } },
+  { id: "n8n", n: "n8n (automatización)", en: "n8n (automation)", simbolo: "flujo", cat: "ia", nivel: 3, uso: { es: "Lo estoy aprendiendo para automatizar procesos con IA", en: "Learning it to automate processes with AI" } },
   { id: "prompts", n: "Prompt engineering", simbolo: "prompt", cat: "ia", nivel: 1, uso: { es: "Traducir requerimientos en instrucciones claras para la IA", en: "Turning requirements into clear instructions for AI" } },
   { id: "yolo", n: "YOLO", simbolo: "vision", cat: "ia", nivel: 2, uso: { es: "Integré su detección de vehículos en la interfaz de SystCo IA", en: "Wired its vehicle detection into SystCo AI's interface" } },
   // Herramientas y despliegue
-  { id: "git", n: "Git y GitHub", icono: "/stack/github.svg", cat: "herramientas", nivel: 1, uso: { es: "Crear y subir proyectos, historial claro y revisar cambios", en: "Creating and pushing projects, clean history, reviewing changes" } },
+  { id: "git", n: "Git y GitHub", en: "Git and GitHub", icono: "/stack/github.svg", cat: "herramientas", nivel: 1, uso: { es: "Crear y subir proyectos, historial claro y revisar cambios", en: "Creating and pushing projects, clean history, reviewing changes" } },
   { id: "vercel", n: "Vercel", icono: "/stack/vercel.svg", cat: "herramientas", nivel: 0, uso: { es: "Publico todo aquí, con deploy automático desde GitHub", en: "Where I ship everything, auto-deployed from GitHub" } },
   { id: "vscode", n: "VS Code", icono: "/stack/vscode.svg", cat: "herramientas", nivel: 0, uso: { es: "Mi editor de todos los días", en: "My everyday editor" } },
   { id: "docker", n: "Docker", icono: "/stack/docker.svg", cat: "herramientas", nivel: 2, uso: { es: "Contenedores para levantar entornos de desarrollo", en: "Containers to spin up dev environments" } },
@@ -376,8 +363,8 @@ export const STACK: Tecnologia[] = [
   { id: "arduino", n: "Arduino", icono: "/stack/arduino.svg", cat: "herramientas", nivel: 2, uso: { es: "Proyectos de IoT en la carrera y el curso HCIA-IoT", en: "IoT projects at university and the HCIA-IoT course" } },
   // Metodologías y negocio
   { id: "scrum", n: "Scrum", simbolo: "scrum", cat: "metodo", nivel: 2, uso: { es: "Trabajo por sprints en proyectos en equipo", en: "Sprint-based work in team projects" } },
-  { id: "pega", n: "Pega (visión de negocio)", simbolo: "negocio", cat: "metodo", nivel: 2, uso: { es: "Certified Pega Business Architect, para alinear el software con el negocio", en: "Certified Pega Business Architect, aligning software with the business" } },
-  { id: "clientes", n: "Trato con clientes", simbolo: "clientes", cat: "metodo", nivel: 0, uso: { es: "Levantar requerimientos y entregar de punta a punta desde 2024", en: "Gathering requirements and delivering end to end since 2024" } },
+  { id: "pega", n: "Pega (visión de negocio)", en: "Pega (business side)", simbolo: "negocio", cat: "metodo", nivel: 2, uso: { es: "Certified Pega Business Architect, para alinear el software con el negocio", en: "Certified Pega Business Architect, aligning software with the business" } },
+  { id: "clientes", n: "Trato con clientes", en: "Client work", simbolo: "clientes", cat: "metodo", nivel: 0, uso: { es: "Levantar requerimientos y entregar de punta a punta desde 2024", en: "Gathering requirements and delivering end to end since 2024" } },
 ];
 
 export const EXPERIENCIA = [

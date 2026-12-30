@@ -1,20 +1,9 @@
-/* Stack: un renglón por nivel (de lo que más uso a lo que estudio), filtro por categoría y una franja con el detalle. */
-import { useState, type JSX } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { PROYECTOS, STACK, TEXTOS, type CategoriaStack, type Tecnologia } from "../data/contenido";
+/* Stack: los anillos de la esfera se abren y cada uno es un nivel, de lo que más uso a lo que estudio. */
+import { useEffect, useRef, useState, type JSX } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { PROYECTOS, STACK, TEXTOS, type Idioma, type Tecnologia } from "../data/contenido";
 import { useEstado, useT } from "../lib/estado";
-import { Encabezado, Revelar } from "./efectos";
 
-
-const CATEGORIAS: { id: "todo" | CategoriaStack; t: Record<"es" | "en", string> }[] = [
-  { id: "todo", t: { es: "Todo", en: "All" } },
-  { id: "lenguajes", t: { es: "Lenguajes", en: "Languages" } },
-  { id: "frontend", t: { es: "Frontend", en: "Frontend" } },
-  { id: "backend", t: { es: "Backend y datos", en: "Backend & data" } },
-  { id: "ia", t: { es: "IA y visión", en: "AI & vision" } },
-  { id: "herramientas", t: { es: "Herramientas", en: "Tools" } },
-  { id: "metodo", t: { es: "Método y negocio", en: "Method & business" } },
-];
 const NIVEL = {
   es: ["Lo que más uso", "Uso frecuente", "Lo he usado", "Estudiándolo ahora"],
   en: ["My core stack", "Use often", "Have used", "Studying it now"],
@@ -36,7 +25,7 @@ const SIMBOLOS: Record<string, JSX.Element> = {
 function Icono({ s, size = 40 }: { s: Tecnologia; size?: number }) {
   if (s.icono) return <img src={s.icono} alt="" style={{ width: size, height: size }} />;
   return (
-    <span className="grid place-items-center rounded-[22%] bg-chip text-ac" style={{ width: size, height: size }}>
+    <span className="grid place-items-center rounded-[22%] bg-chip text-suave" style={{ width: size, height: size }}>
       <svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{SIMBOLOS[s.simbolo ?? "ia"]}</svg>
     </span>
   );
@@ -47,84 +36,159 @@ const proyectosDe = (s: Tecnologia) => {
   return PROYECTOS.filter((p) => p.tec.some((x) => x.toLowerCase().startsWith(clave)));
 };
 
-/** Globito con el detalle, pegado a la tecnología: se ve justo donde está el mouse, sin mover nada de lugar. */
-function Globo({ s, derecha }: { s: Tecnologia; derecha: boolean }) {
+/** En las órbitas va el nombre corto: sin lo que está entre paréntesis */
+const corto = (s: Tecnologia, idioma: Idioma) => nombre(s, idioma).replace(/ \(.*\)/, "");
+const nombre = (s: Tecnologia, idioma: Idioma) => (idioma === "en" && s.en) || s.n;
+/* Tamaño de cada anillo ya abierto, de adentro hacia afuera, y segundos que tarda una vuelta */
+const ANILLOS = [{ r: 0.52, vuelta: 150 }, { r: 0.67, vuelta: 190 }, { r: 0.84, vuelta: 260 }, { r: 1, vuelta: 320 }];
+
+/** Escritorio: los anillos llegan cerrados como esfera y se abren en órbitas. En el centro se lee el detalle. */
+function Orbitas() {
+  const t = useT();
+  const { idioma, tema } = useEstado();
+  const quieta = useReducedMotion() ?? false;
+  const caja = useRef<HTMLDivElement>(null);
+  const escena = useRef<HTMLDivElement>(null);
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  const iconos = useRef(new Map<string, HTMLButtonElement>());
+  const [nivel, setNivel] = useState(0);
+  const [sel, setSel] = useState<Tecnologia | null>(null);
+  const vivo = useRef({ nivel: 0, pausa: false }); // lo que lee la animación sin volver a montarse
+  useEffect(() => { vivo.current = { nivel, pausa: !!sel }; }, [nivel, sel]);
+  const { scrollYProgress } = useScroll({ target: caja, offset: ["start 75%", "end end"] });
+  const centro = useTransform(() => (quieta ? 1 : Math.max(0, Math.min(1, scrollYProgress.get() * 5 - 2.6))));
+
+  useEffect(() => {
+    const c = lienzo.current!, ctx = c.getContext("2d")!, zona = escena.current!;
+    const filas = NIVEL.es.map((_, k) => STACK.filter((s) => s.nivel === k));
+    const giro = ANILLOS.map((_, k) => k * 0.7), enfoque = ANILLOS.map((_, k) => (k ? 0 : 1));
+    const raton = { x: 0, y: 0 }, meta = { x: 0, y: 0 };
+    let w = 0, h = 0, id = 0, visible = false, antes = 0, marcha = 1;
+    const medir = () => { const d = Math.min(devicePixelRatio, 2); w = zona.clientWidth; h = zona.clientHeight; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const pintar = (ms: number) => {
+      const dt = Math.min(0.05, (ms - antes) / 1000); antes = ms;
+      const v = vivo.current;
+      marcha += ((v.pausa ? 0 : 1) - marcha) * 0.1;
+      raton.x += (meta.x - raton.x) * 0.05; raton.y += (meta.y - raton.y) * 0.05;
+      const p = quieta ? 1 : Math.min(1, scrollYProgress.get() * 1.7), a = p * p * (3 - 2 * p);
+      const RX = Math.min(w * 0.45, 640), RY = Math.min(h * 0.39, RX * 0.5) * (1 + raton.y * 0.05), bola = h * 0.27;
+      const claro = tema === "claro";
+      ctx.clearRect(0, 0, w, h);
+      ANILLOS.forEach((an, k) => {
+        enfoque[k] += ((v.nivel === k ? 1 : 0) - enfoque[k]) * (quieta ? 1 : 0.1);
+        if (!quieta) giro[k] += (dt * marcha * Math.PI * 2) / an.vuelta;
+        // Cerrados: cuatro cortes de una esfera. Abiertos: órbitas una dentro de otra
+        const f = 0.75 - k * 0.5, corte = bola * Math.sqrt(1 - f * f);
+        const rx = corte + (an.r * RX - corte) * a, ry = corte * 0.3 + (an.r * RY - corte * 0.3) * a;
+        const cx = w / 2, cy = h / 2 + f * bola * (1 - a), ladea = raton.x * 0.03 - 0.05 * (1 - a), cs = Math.cos(ladea), sn = Math.sin(ladea);
+        const metal = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+        [[0, 0.25], [0.3, 0.9], [0.5, 0.35], [0.75, 1], [1, 0.3]].forEach(([q, b]) => { const n = claro ? 40 + (1 - b) * 130 : 60 + b * 175; metal.addColorStop(q, `rgb(${n},${n},${n + 4})`); });
+        ctx.strokeStyle = metal; ctx.lineWidth = 1 + enfoque[k] * 1.4 + (1 - a) * 2.4; ctx.globalAlpha = 0.28 + enfoque[k] * 0.62 + (1 - a) * 0.5 * (1 - enfoque[k]);
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, ladea, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+        const lugar = (an2: number) => { const x = Math.cos(an2) * rx, y = Math.sin(an2) * ry; return [cx + x * cs - y * sn, cy + x * sn + y * cs]; };
+        // Se reparten por distancia y no por ángulo, para que no se amontonen en las orillas
+        filas[k].forEach((s, i) => {
+          const el = iconos.current.get(s.id); if (!el) return;
+          const an2 = giro[k] + (i / filas[k].length) * Math.PI * 2, z = Math.sin(an2);
+          const corr = an2 + 0.24 * Math.sin(2 * an2) * a, [x, y] = lugar(corr);
+          const nace = Math.max(0, Math.min(1, (a - 0.35) * 2.2 - (i / filas[k].length) * 0.35));
+          el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-18px) scale(${((0.88 + z * 0.14) * (0.5 + nace * 0.5)).toFixed(3)})`;
+          el.style.opacity = String(nace * (0.3 + enfoque[k] * 0.7) * (0.86 + z * 0.14));
+          el.style.zIndex = String(z > 0 ? 20 + k : 5);
+          el.style.pointerEvents = nace > 0.6 ? "auto" : "none";
+        });
+        if (enfoque[k] > 0.02) { // el punto morado va en el anillo elegido
+          const [x, y] = lugar(-giro[k] * 3 + 2.4);
+          ctx.globalAlpha = enfoque[k]; ctx.fillStyle = getComputedStyle(c).getPropertyValue("--ac"); ctx.beginPath(); ctx.arc(x, y, 6 + (1 - a) * 5, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+        }
+      });
+    };
+    const ciclo = (ms: number) => { pintar(ms); id = visible ? requestAnimationFrame(ciclo) : 0; };
+    const mira = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !id) { antes = performance.now(); id = requestAnimationFrame(ciclo); } });
+    const tam = new ResizeObserver(medir);
+    const mover = (e: PointerEvent) => { if (!quieta && e.pointerType === "mouse") { meta.x = (e.clientX / innerWidth) * 2 - 1; meta.y = (e.clientY / innerHeight) * 2 - 1; } };
+    medir(); mira.observe(zona); tam.observe(zona); addEventListener("pointermove", mover, { passive: true });
+    return () => { visible = false; cancelAnimationFrame(id); mira.disconnect(); tam.disconnect(); removeEventListener("pointermove", mover); };
+  }, [quieta, tema, scrollYProgress]);
+
+  // Solo los proyectos que la descripción no menciona ya
+  const usados = sel ? proyectosDe(sel).filter((p) => !t(sel.uso).includes(p.nombre)) : [];
+  return (
+    <div ref={caja} className={`relative hidden lg:block ${quieta ? "h-svh" : "h-[190svh]"}`}>
+      <div ref={escena} className="sticky top-0 h-svh overflow-hidden">
+        <canvas ref={lienzo} aria-hidden className="absolute inset-0 h-full w-full" />
+        <motion.div style={{ opacity: centro }} aria-live="polite" className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[min(24vw,380px)] -translate-x-1/2 -translate-y-1/2 text-center">
+          <p className="font-display text-[clamp(1.5rem,2.3vw,2.3rem)] font-extrabold leading-[1.05] tracking-[-0.035em]">{sel ? nombre(sel, idioma) : NIVEL[idioma][nivel]}</p>
+          <p className="mt-2.5 text-[15px] leading-snug text-tenue">{sel ? t(sel.uso) : t(TEXTOS.stack.sub)}</p>
+          {usados.length > 0 && <p className="mt-2 text-[15px] font-semibold text-tx">{usados.map((p) => p.nombre).join(", ")}</p>}
+        </motion.div>
+        {STACK.map((s) => {
+          const on = sel?.id === s.id;
+          return (
+            <button key={s.id} ref={(el) => { if (el) iconos.current.set(s.id, el); else iconos.current.delete(s.id); }} style={{ opacity: 0 }}
+              onPointerEnter={() => { setNivel(s.nivel); setSel(s); }} onPointerLeave={() => setSel(null)} onFocus={() => { setNivel(s.nivel); setSel(s); }} onBlur={() => setSel(null)}
+              aria-label={`${nombre(s, idioma)}. ${t(s.uso)}`} className="absolute left-0 top-0 flex w-[120px] flex-col items-center gap-1.5 outline-none will-change-transform">
+              <span className={`rounded-[9px] transition duration-300 ${on ? "scale-125" : "grayscale"}`}><Icono s={s} size={36} /></span>
+              <span className={`text-[13px] leading-tight transition duration-300 ${s.nivel === nivel ? "opacity-100" : "opacity-0"} ${on ? "font-semibold text-tx" : "text-suave"}`}>{corto(s, idioma)}</span>
+            </button>
+          );
+        })}
+        <div className="pointer-events-none absolute inset-x-0 inset-y-0 z-30 mx-auto flex max-w-7xl flex-col justify-between px-10 pb-[5svh] pt-[max(9svh,88px)]">
+          <h2 className="font-display text-7xl font-extrabold tracking-[-0.045em]">{t(TEXTOS.stack.titulo)}</h2>
+          <div className="pointer-events-auto flex flex-col items-start self-start">
+            {NIVEL[idioma].map((n, k) => (
+              <button key={n} onClick={() => setNivel(k)} onPointerEnter={() => setNivel(k)} aria-pressed={k === nivel} className={`flex items-center gap-3 py-1.5 text-[15px] outline-none transition-colors focus-visible:text-ac ${k === nivel ? "font-semibold text-tx" : "text-tenue hover:text-suave"}`}>
+                <span aria-hidden className={`h-2 w-2 rounded-full transition ${k === nivel ? "bg-ac" : "scale-50 bg-tenue"}`} />{n}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Celular: los mismos niveles en lista, que se lee mejor en una pantalla angosta. */
+function Listado() {
   const t = useT();
   const { idioma } = useEstado();
-  const usados = proyectosDe(s);
+  const [sel, setSel] = useState<string | null>(null);
   return (
-    <motion.div role="tooltip" initial={{ opacity: 0, y: 6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.18 }}
-      className={`pointer-events-none absolute top-full z-30 mt-3 w-[min(320px,80vw)] rounded-xl border border-borde bg-bg2/95 p-4 text-left shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] backdrop-blur ${derecha ? "right-0" : "left-0"}`}>
-      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ac">{NIVEL[idioma][s.nivel]}</p>
-      <p className="mt-1.5 text-[15px] leading-snug text-tx">{t(s.uso)}</p>
-      {usados.length > 0 && <p className="mt-2.5 flex flex-wrap gap-x-3 text-[13px] text-suave">{usados.map((p) => <span key={p.id}>{p.nombre}</span>)}</p>}
-    </motion.div>
+    <div className="px-5 py-20 md:px-10 lg:hidden">
+      <h2 className="font-display text-5xl font-extrabold tracking-[-0.04em] md:text-7xl">{t(TEXTOS.stack.titulo)}</h2>
+      <p className="mt-4 text-[17px] text-tenue">{t(TEXTOS.stack.subCelular)}</p>
+      {NIVEL[idioma].map((n, k) => {
+        const fila = STACK.filter((s) => s.nivel === k), abierto = fila.find((s) => s.id === sel);
+        return (
+          <div key={n} className="mt-10 border-t border-linea pt-6">
+            <h3 className="font-display text-xl font-bold tracking-[-0.025em]">{n}</h3>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
+              {fila.map((s) => (
+                <button key={s.id} onClick={() => setSel(sel === s.id ? null : s.id)} aria-expanded={sel === s.id} className={`inline-flex min-h-11 items-center gap-2.5 text-[15px] transition-colors ${sel === s.id ? "font-semibold text-tx" : "text-suave"}`}>
+                  <span className={sel === s.id ? "" : "grayscale"}><Icono s={s} size={26} /></span>{corto(s, idioma)}
+                </button>
+              ))}
+            </div>
+            <AnimatePresence initial={false}>
+              {abierto && (
+                <motion.p key={abierto.id} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden text-[15px] leading-relaxed text-tenue">
+                  <span className="block pt-3">{t(abierto.uso)}</span>
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
 export default function Stack() {
-  const t = useT();
-  const { idioma } = useEstado();
-  const [cat, setCat] = useState<"todo" | CategoriaStack>("todo");
-  const [sel, setSel] = useState<{ id: string; derecha: boolean } | null>(null);
-  const enCat = (s: Tecnologia) => cat === "todo" || s.cat === cat;
-  const abrir = (id: string, el: HTMLElement) => setSel({ id, derecha: el.getBoundingClientRect().left > innerWidth * 0.62 });
-
   return (
-    <section id="stack" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-24 md:px-10" onMouseLeave={() => setSel(null)}>
-      <Encabezado n="03" titulo={t(TEXTOS.stack.titulo)} sub={t(TEXTOS.stack.sub)} />
-
-      {/* Filtro: texto con subrayado; lo que no es de la categoría se apaga, no desaparece */}
-      <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-medium md:gap-x-0">
-        {CATEGORIAS.map((c, i) => (
-          <span key={c.id} className="flex items-center">
-            {i > 0 && <span aria-hidden className="mx-3 hidden text-tenue/60 md:inline">/</span>}
-            <button onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className={`relative rounded py-1 outline-none transition focus-visible:ring-2 focus-visible:ring-ac ${cat === c.id ? "text-ac" : "text-suave hover:text-tx"}`}>
-              {c.t[idioma]}
-              <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-ac transition-transform duration-300 ${cat === c.id ? "scale-x-100" : "scale-x-0"}`} />
-            </button>
-          </span>
-        ))}
-      </div>
-
-      {/* Un renglón por nivel: así se lee de un vistazo qué domino y qué estoy aprendiendo */}
-      <div className="border-t border-borde">
-        {NIVEL[idioma].map((nombreNivel, nivel) => {
-          const fila = STACK.filter((s) => s.nivel === nivel);
-          if (!fila.length) return null;
-          return (
-            <Revelar key={nivel} delay={nivel * 0.06}>
-              <div className="grid gap-x-10 gap-y-4 border-b border-borde py-7 md:grid-cols-[200px_1fr]">
-                <div className="flex items-baseline gap-3 md:block">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ac">{String(nivel + 1).padStart(2, "0")}</p>
-                  <p className="font-display text-lg font-bold tracking-[-0.02em] md:mt-1.5">{nombreNivel}</p>
-                </div>
-                <div className="flex flex-wrap gap-x-6 gap-y-4">
-                  {fila.map((s) => {
-                    const on = sel?.id === s.id;
-                    const apagado = !enCat(s);
-                    return (
-                      <span key={s.id} className="relative">
-                        <button onMouseEnter={(e) => abrir(s.id, e.currentTarget)} onMouseLeave={() => setSel(null)}
-                          onFocus={(e) => abrir(s.id, e.currentTarget)} onBlur={() => setSel(null)}
-                          onClick={(e) => (on ? setSel(null) : abrir(s.id, e.currentTarget))} aria-expanded={on}
-                          className={`group inline-flex items-center gap-2.5 rounded-md outline-none transition duration-300 focus-visible:ring-2 focus-visible:ring-ac ${apagado ? "opacity-20" : "opacity-100"}`}>
-                          <span className={`transition duration-300 group-hover:-translate-y-1 ${on ? "-translate-y-1" : ""} ${nivel === 3 ? "opacity-70" : ""}`}><Icono s={s} size={30} /></span>
-                          <span className={`relative text-[15px] transition ${on ? "text-ac" : "text-suave group-hover:text-tx"}`}>
-                            {s.n}
-                            <span aria-hidden className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-ac transition-transform duration-300 ${on ? "scale-x-100" : "scale-x-0"}`} />
-                          </span>
-                        </button>
-                        <AnimatePresence>{on && sel && <Globo s={s} derecha={sel.derecha} />}</AnimatePresence>
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            </Revelar>
-          );
-        })}
-      </div>
+    <section className="relative">
+      {/* El menú llega aquí: con los anillos ya abiertos */}
+      <div id="stack" aria-hidden className="absolute top-0 lg:top-[62svh] lg:motion-reduce:top-0" />
+      <Orbitas /><Listado />
     </section>
   );
 }

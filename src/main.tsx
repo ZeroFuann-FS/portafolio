@@ -9,7 +9,8 @@ import Hero from "./components/Hero";
 import Proyectos from "./components/Proyectos";
 import SobreMi from "./components/SobreMi";
 import Stack from "./components/Stack";
-import { ConIA, Contacto, Experiencia, LibroVisitas, Pie } from "./components/Final";
+import ComoTrabajo from "./components/ComoTrabajo";
+import { Contacto, Experiencia, LibroVisitas, Pie } from "./components/Final";
 
 // El panel solo se descarga si alguien entra a /admin
 const Admin = lazy(() => import("./pages/Admin"));
@@ -57,7 +58,7 @@ function App() {
           <SobreMi />
           <Proyectos />
           <Stack />
-          <ConIA />
+          <ComoTrabajo />
           <Experiencia />
           <LibroVisitas />
           <Contacto />
